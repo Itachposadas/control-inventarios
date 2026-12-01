@@ -26,3 +26,6 @@ backend/uploads/
 
 # Respaldos locales de la base de datos
 respaldos/
+
+# Respaldos cifrados y descifrados (nunca al repositorio)
+*.sql.enc
