@@ -27,7 +27,7 @@ export default function AvisosPreventivo({ historial }) {
   if (!datos || datos.avisos.length === 0) return null;
 
   return (
-    <div className="mb-5 bg-white rounded-2xl border border-slate-200 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
+    <div data-tour="preventivo" className="mb-5 bg-white rounded-2xl border border-slate-200 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
       <div className="px-5 py-4 border-b border-slate-100 flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="text-base font-semibold text-slate-900">Mantenimiento preventivo</h2>

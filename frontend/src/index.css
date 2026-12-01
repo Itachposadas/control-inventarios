@@ -120,3 +120,50 @@ button:not(:disabled):active {
   --tw-ring-color: rgb(220 38 38 / 0.15);
   border-color: rgb(220 38 38);
 }
+
+/* ─── Recorrido guiado (Driver.js): burbujas con la paleta del sistema ─── */
+.driver-popover.recorrido {
+  font-family: "Inter", system-ui, sans-serif;
+  border-radius: 14px;
+  padding: 18px 18px 14px;
+  max-width: 320px;
+  box-shadow: 0 12px 32px rgb(15 23 42 / 0.18);
+}
+.driver-popover.recorrido .driver-popover-title {
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  color: #0f172a;
+}
+.driver-popover.recorrido .driver-popover-description {
+  font-family: inherit;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: #475569;
+}
+.driver-popover.recorrido .driver-popover-progress-text {
+  font-size: 12px;
+  color: #64748b;
+}
+.driver-popover.recorrido .driver-popover-footer button {
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  text-shadow: none;
+  border-radius: 8px;
+  padding: 6px 12px;
+  border: 1px solid #e2e8f0;
+  background: #fff;
+  color: #334155;
+}
+.driver-popover.recorrido .driver-popover-footer .driver-popover-next-btn {
+  background: #9f2241;
+  border-color: #9f2241;
+  color: #fff;
+}
+.driver-popover.recorrido .driver-popover-footer .driver-popover-next-btn:hover {
+  background: #7d1a33;
+}
+.driver-popover.recorrido .driver-popover-close-btn {
+  color: #94a3b8;
+}

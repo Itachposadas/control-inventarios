@@ -57,7 +57,7 @@ export default function OrdenesCompra() {
       title="Órdenes de compra"
       subtitle="Refacciones que pide parque vehicular para las reparaciones"
     >
-      <div className="mb-4 inline-flex p-1 rounded-xl bg-slate-100 border border-slate-200">
+      <div data-tour="pestanas" className="mb-4 inline-flex p-1 rounded-xl bg-slate-100 border border-slate-200">
         {PESTANAS.map((t) => (
           <button
             key={t.valor}
@@ -83,7 +83,7 @@ export default function OrdenesCompra() {
           <p className="mt-4 text-sm font-medium text-slate-700">{VACIO[estado]}</p>
         </div>
       ) : (
-        <ul className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+        <ul data-tour="lista" className="grid grid-cols-1 xl:grid-cols-2 gap-4">
           {items.map((o) => {
             const v = o.vehiculo || {};
             return (

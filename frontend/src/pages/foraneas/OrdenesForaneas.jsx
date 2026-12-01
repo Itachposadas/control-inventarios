@@ -59,7 +59,7 @@ export default function OrdenesForaneas() {
       title="Taller foráneo"
       subtitle="Órdenes de reparación en talleres externos"
     >
-      <div className="mb-5 inline-flex p-1 rounded-xl bg-slate-100 border border-slate-200">
+      <div data-tour="pestanas" className="mb-5 inline-flex p-1 rounded-xl bg-slate-100 border border-slate-200">
         {[
           { valor: false, label: "En proceso" },
           { valor: true, label: "Entregadas" },
@@ -76,7 +76,7 @@ export default function OrdenesForaneas() {
         ))}
       </div>
 
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-[0_1px_3px_rgba(15,23,42,0.04)] p-4 mb-5">
+      <div data-tour="filtros" className="bg-white rounded-2xl border border-slate-200 shadow-[0_1px_3px_rgba(15,23,42,0.04)] p-4 mb-5">
         <div className="flex flex-col sm:flex-row gap-3">
           <div className="relative flex-1">
             <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
@@ -88,7 +88,7 @@ export default function OrdenesForaneas() {
             />
           </div>
           {esMecanico && (
-            <Boton onClick={() => setEligiendo(true)} icono={<Plus size={16} />} className="shrink-0">
+            <Boton data-tour="nuevo" onClick={() => setEligiendo(true)} icono={<Plus size={16} />} className="shrink-0">
               Nueva orden
             </Boton>
           )}

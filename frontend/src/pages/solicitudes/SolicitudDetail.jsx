@@ -256,7 +256,7 @@ export default function SolicitudDetail() {
       </button>
 
       {/* Encabezado */}
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-[0_1px_3px_rgba(15,23,42,0.04)] p-5 mb-5">
+      <div data-tour="encabezado" className="bg-white rounded-2xl border border-slate-200 shadow-[0_1px_3px_rgba(15,23,42,0.04)] p-5 mb-5">
         <div className="flex flex-col sm:flex-row sm:items-center gap-4">
           <div className="w-14 h-14 rounded-2xl bg-institucional/10 flex items-center justify-center text-institucional shrink-0">
             <CarFront size={28} />
@@ -299,6 +299,7 @@ export default function SolicitudDetail() {
       {/* ¿Qué sigue? (mecánico) */}
       {esMecanico && esSuya && (
         <div
+          data-tour="que-sigue"
           className={`rounded-2xl border-2 p-5 mb-5 flex flex-col sm:flex-row sm:items-center gap-4 ${
             entregada ? "border-emerald-200 bg-emerald-50" : "border-institucional/30 bg-institucional/[0.04]"
           }`}
@@ -337,7 +338,7 @@ export default function SolicitudDetail() {
           </Section>
 
           {/* 1. Diagnóstico */}
-          <div ref={refs.diagnostico} className="scroll-mt-24">
+          <div data-tour="diagnostico" ref={refs.diagnostico} className="scroll-mt-24">
             <PasoDiagnostico s={s} editable={puedeLlenar && s.estado === "diagnostico"} onGuardado={pasoGuardado} />
           </div>
 
@@ -483,7 +484,7 @@ export default function SolicitudDetail() {
 
         {/* ═════ Columna lateral ═════ */}
         <div className="space-y-5">
-          <Section title="Avance">
+          <Section data-tour="avance" title="Avance">
             <ol className="space-y-2.5">
               {ESTADOS.map((e, i) => {
                 const hecho = i < idx || (entregada && i === idx);
@@ -527,7 +528,7 @@ export default function SolicitudDetail() {
           </Section>
 
           {esAdmin && (
-            <Section title="Administración" subtitle="Solo el administrador puede modificar esto">
+            <Section data-tour="administracion" title="Administración" subtitle="Solo el administrador puede modificar esto">
               <div className="space-y-4">
                 <Field label="Mecánico asignado">
                   <select
@@ -569,7 +570,7 @@ export default function SolicitudDetail() {
             </Section>
           )}
 
-          <Section title="Bitácora" subtitle="Movimientos de este servicio">
+          <Section data-tour="bitacora" title="Bitácora" subtitle="Movimientos de este servicio">
             <ul className="space-y-3">
               {[...s.eventos].reverse().map((e) => (
                 <li key={e.id} className="text-sm">

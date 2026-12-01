@@ -48,7 +48,7 @@ export default function Almacen() {
       title="Almacén"
       subtitle={puedeCapturar ? "Existencias y movimientos del almacén del taller" : "Consulta de existencias y movimientos"}
     >
-      <div className="mb-5 inline-flex p-1 rounded-xl bg-slate-100 border border-slate-200">
+      <div data-tour="pestanas" className="mb-5 inline-flex p-1 rounded-xl bg-slate-100 border border-slate-200">
         {PESTANAS.map((p) => (
           <button
             key={p.key}
@@ -117,7 +117,7 @@ function Existencias({ puedeCapturar }) {
             />
           </div>
           {puedeCapturar && (
-            <div className="flex flex-wrap gap-2 shrink-0">
+            <div data-tour="botones" className="flex flex-wrap gap-2 shrink-0">
               <Boton variante="contorno" onClick={() => setVentana({ tipo: "nuevo" })} icono={<Plus size={16} />}
                      className="flex-1 sm:flex-none whitespace-nowrap">
                 Nuevo material

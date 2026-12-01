@@ -9,6 +9,7 @@
 export function Cifras({ etiqueta, children, className = "" }) {
   return (
     <section
+      data-tour="cifras"
       aria-label={etiqueta}
       className={`rounded-2xl border border-slate-200 overflow-hidden grid grid-cols-2 lg:grid-cols-4 gap-px bg-slate-200 ${className}`}
     >

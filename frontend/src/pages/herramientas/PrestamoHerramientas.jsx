@@ -37,7 +37,7 @@ export default function PrestamoHerramientas() {
       title="Préstamo de herramientas"
       subtitle="Quién tiene qué herramienta del taller"
     >
-      <div className="mb-5 inline-flex p-1 rounded-xl bg-slate-100 border border-slate-200">
+      <div data-tour="pestanas" className="mb-5 inline-flex p-1 rounded-xl bg-slate-100 border border-slate-200">
         {PESTANAS.map((p) => (
           <button
             key={p.key}
@@ -140,7 +140,7 @@ function Prestamos({ estado }) {
             />
           </div>
           {activos && (
-            <Boton onClick={() => setNuevo(true)} icono={<Plus size={16} />} className="shrink-0">
+            <Boton data-tour="nuevo" onClick={() => setNuevo(true)} icono={<Plus size={16} />} className="shrink-0">
               Nuevo préstamo
             </Boton>
           )}
@@ -177,7 +177,7 @@ function Prestamos({ estado }) {
           )}
         </div>
       ) : (
-        <div className="stagger grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
+        <div data-tour="lista" className="stagger grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
           {visibles.map((p) => (
             <TarjetaPrestamo
               key={p.id}

@@ -121,7 +121,7 @@ export default function Seguimiento() {
       <div className="space-y-4">
         {/* Buscador y filtro */}
         <div className="bg-white rounded-2xl border border-slate-200 p-4 flex flex-col sm:flex-row gap-3">
-          <div className="relative flex-1">
+          <div data-tour="buscar" className="relative flex-1">
             <Search size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 pointer-events-none" />
             <input
               value={q}
@@ -132,7 +132,7 @@ export default function Seguimiento() {
                          focus:outline-none focus:border-institucional/60 focus:ring-4 focus:ring-institucional/10 transition"
             />
           </div>
-          <div className="flex rounded-xl bg-slate-100 p-1 shrink-0" role="group" aria-label="Filtrar solicitudes">
+          <div data-tour="filtro" className="flex rounded-xl bg-slate-100 p-1 shrink-0" role="group" aria-label="Filtrar solicitudes">
             {FILTROS.map((f) => (
               <button
                 key={f.value}
@@ -162,8 +162,8 @@ export default function Seguimiento() {
           </div>
         ) : (
           <ul className="space-y-3">
-            {filtradas.map((p) => (
-              <Tarjeta key={p.id} p={p} />
+            {filtradas.map((p, i) => (
+              <Tarjeta key={p.id} p={p} primera={i === 0} />
             ))}
           </ul>
         )}
@@ -174,14 +174,14 @@ export default function Seguimiento() {
 
 /* ───── Una solicitud ───── */
 
-function Tarjeta({ p }) {
+function Tarjeta({ p, primera }) {
   const v = p.vehiculo || {};
   const etapa = etapaDe(p);
   const { texto, tono } = situacion(p);
 
   return (
     <li className="bg-white rounded-2xl border border-slate-200 shadow-[0_1px_3px_rgba(15,23,42,0.04)] overflow-hidden">
-      <div className="p-4 sm:p-5">
+      <div data-tour={primera ? "tarjeta" : undefined} className="p-4 sm:p-5">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div className="min-w-0">
             <p className="font-mono font-semibold text-institucional tracking-wide">{p.folio}</p>
@@ -238,7 +238,7 @@ function Tarjeta({ p }) {
         )}
       </div>
 
-      <FormatoSolicitud p={p} />
+      <FormatoSolicitud p={p} primera={primera} />
     </li>
   );
 }
@@ -267,7 +267,7 @@ function Vigencia({ p }) {
 }
 
 // Carta de solicitud que envió el área (se pide al momento con los datos de la unidad).
-function FormatoSolicitud({ p }) {
+function FormatoSolicitud({ p, primera }) {
   const [ocupado, setOcupado] = useState(null);
   const [error, setError] = useState("");
 
@@ -290,7 +290,7 @@ function FormatoSolicitud({ p }) {
     ocupado === accion ? <Loader2 size={14} className="animate-spin" /> : <Icono size={14} />;
 
   return (
-    <div className="border-t border-slate-100 bg-slate-50/70 px-4 sm:px-5 py-3">
+    <div data-tour={primera ? "carta" : undefined} className="border-t border-slate-100 bg-slate-50/70 px-4 sm:px-5 py-3">
       <div className="flex flex-wrap items-center gap-3">
         {/* La fecha y quién solicitó ya están arriba en la tarjeta */}
         <p className="mr-auto inline-flex items-center gap-2 text-sm font-semibold text-slate-800">

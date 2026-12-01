@@ -25,7 +25,7 @@ import TablaMateriales from "../../components/peticiones/TablaMateriales";
 import { descargarSolicitudPdf } from "../../utils/pdfs";
 import {
   Loader2, Inbox, CarFront, XCircle, Building2, Clock, FileDown, UserRound,
-  CheckCircle2, ArrowRight, Search, Archive, ArrowLeft,
+  CheckCircle2, ArrowRight, Search, Archive, ArrowLeft, Eye,
 } from "lucide-react";
 import { useCamposVacios } from "../../hooks/useCamposVacios";
 import ConfirmModal from "../../components/ConfirmModal";
@@ -151,6 +151,17 @@ export default function PeticionesAreas() {
   const hayFiltro = Boolean(buscar || area || plazo);
   const vencidas = datos?.vencidas; // { en_bandeja, archivadas } solo en la pestaña Vencidas
 
+  // "Ver carta": la pestaña se abre en el clic para que el navegador no la bloquee
+  const verCarta = async (p) => {
+    const ventana = window.open("", "_blank");
+    try {
+      await descargarSolicitudPdf(p, ventana || undefined);
+    } catch (e) {
+      ventana?.close();
+      setError(e.message || "No se pudo abrir la carta");
+    }
+  };
+
   const irAlServicio = (p) => navigate(`${SOLICITUDES_BASE[role]}/${p.solicitud.id}`);
   const actualizar = (p) =>
     setDatos((d) => (d ? { ...d, items: d.items.map((x) => (x.id === p.id ? p : x)) } : d));
@@ -163,7 +174,7 @@ export default function PeticionesAreas() {
       subtitle="Lo que piden las áreas para sus vehículos"
     >
       {/* En celular, cuatro columnas iguales para que quepan las cuatro pestañas */}
-      <div className="mb-4 grid grid-cols-4 sm:inline-flex p-1 rounded-xl bg-slate-100 border border-slate-200">
+      <div data-tour="pestanas" className="mb-4 grid grid-cols-4 sm:inline-flex p-1 rounded-xl bg-slate-100 border border-slate-200">
         {PESTANAS.map((t) => (
           <button
             key={t.valor}
@@ -182,7 +193,7 @@ export default function PeticionesAreas() {
                       flex flex-col gap-3">
         {pendientes && (
           <div className="flex flex-col gap-2">
-            <div className="flex flex-wrap gap-1.5" role="group" aria-label="Vigencia">
+            <div data-tour="vigencia" className="flex flex-wrap gap-1.5" role="group" aria-label="Vigencia">
               <Chip activo={!plazo} onClick={() => filtrar(setPlazo)("")}>
                 Todas <Cuenta>{conteo.todas || 0}</Cuenta>
               </Chip>
@@ -200,7 +211,7 @@ export default function PeticionesAreas() {
             </p>
           </div>
         )}
-        <div className="flex flex-col sm:flex-row gap-3">
+        <div data-tour="filtros" className="flex flex-col sm:flex-row gap-3">
           <div className="relative flex-1">
             <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 pointer-events-none" />
             <input
@@ -296,11 +307,12 @@ export default function PeticionesAreas() {
       ) : (
         <>
         <ul className={`grid grid-cols-1 xl:grid-cols-2 gap-4 transition-opacity ${loading ? "opacity-60" : ""}`}>
-          {visibles.map((p) => {
+          {visibles.map((p, i) => {
             const prio = pendientes ? plazoDe(p.fecha) : null;
             return (
             <li
               key={p.id}
+              data-tour={i === 0 ? "tarjeta" : undefined}
               className="animate-fade-up bg-white rounded-2xl border border-slate-200
                          shadow-[0_1px_3px_rgba(15,23,42,0.04)] flex flex-col"
             >
@@ -347,7 +359,7 @@ export default function PeticionesAreas() {
 
               <Solicitante p={p} />
 
-              <div className="mt-auto px-5 py-3 border-t border-slate-100 flex flex-wrap items-center justify-end gap-2">
+              <div data-tour={i === 0 ? "acciones" : undefined} className="mt-auto px-5 py-3 border-t border-slate-100 flex flex-wrap items-center justify-end gap-2">
                 {p.estado === "pendiente" && esMecanico && (
                   <>
                     {p.vehiculo?.estado === "mantenimiento" && (
@@ -405,6 +417,15 @@ export default function PeticionesAreas() {
                     {p.atendida_por && ` · ${p.atendida_por}`}
                   </p>
                 )}
+                <Boton
+                  variante="fantasma"
+                  tamano="sm"
+                  icono={<Eye size={14} />}
+                  onClick={() => verCarta(p)}
+                  title="Abre la carta de solicitud en otra pestaña"
+                >
+                  Ver carta
+                </Boton>
                 <Boton
                   variante="fantasma"
                   tamano="sm"

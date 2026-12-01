@@ -64,7 +64,7 @@ export default function Logotipos() {
       title="Logotipos"
       subtitle="Imágenes institucionales del sistema y de los documentos"
     >
-      <div className="max-w-4xl space-y-5">
+      <div data-tour="logos" className="max-w-4xl space-y-5">
         <p className="text-sm text-slate-600">
           Si cambia algún logotipo institucional, sube aquí la imagen nueva. El cambio se ve de inmediato en las
           pantallas y en los documentos PDF que se generen a partir de ese momento. Puedes volver a la imagen original

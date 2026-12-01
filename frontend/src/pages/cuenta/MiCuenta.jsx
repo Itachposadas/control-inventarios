@@ -32,7 +32,7 @@ export default function MiCuenta() {
             <p className="text-sm text-slate-500">{user?.rol_nombre || ROLE_LABEL[role]}</p>
           </div>
 
-          <Section title="Información">
+          <Section data-tour="informacion" title="Información">
             <ul className="space-y-3 text-sm">
               <Dato icon={<UserIcon size={15} />} label="Usuario" value={user?.username} />
               <Dato icon={<Mail size={15} />} label="Correo" value={user?.email} />
@@ -48,7 +48,7 @@ export default function MiCuenta() {
 
         {/* Cambiar contraseña */}
         <div className="lg:col-span-2">
-          <Section title="Cambiar contraseña" subtitle="Usa una contraseña que solo tú conozcas; evita las fáciles como 123456.">
+          <Section data-tour="password" title="Cambiar contraseña" subtitle="Usa una contraseña que solo tú conozcas; evita las fáciles como 123456.">
             <FormCambiarPassword />
           </Section>
         </div>

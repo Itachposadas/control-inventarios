@@ -122,7 +122,7 @@ useEffect(() => {
       }
     >
       {/* Barra superior: filtros + botón nuevo */}
-      <div className="mb-5">
+      <div data-tour="filtros" className="mb-5">
         <FiltrosVehiculos
           filters={filters}
           onChange={setFilters}
@@ -130,7 +130,7 @@ useEffect(() => {
           total={vehiculos.length}
           areasFromApi={areas}
           accion={esAdmin && (
-            <Boton onClick={handleNuevo} icono={<Plus size={16} />} className="shrink-0 self-start">
+            <Boton data-tour="nuevo" onClick={handleNuevo} icono={<Plus size={16} />} className="shrink-0 self-start">
               Nuevo vehículo
             </Boton>
           )}
@@ -155,7 +155,7 @@ useEffect(() => {
         </div>
       ) : (
         <>
-          <div className="stagger grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+          <div data-tour="lista" className="stagger grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
             {vehiculos.slice((paginaActual - 1) * POR_PAGINA, paginaActual * POR_PAGINA).map((v) => (
               <VehiculoCard
                 key={v.id}

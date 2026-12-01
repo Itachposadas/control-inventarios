@@ -239,12 +239,12 @@ export default function OrdenForanea() {
         </section>
 
         {/* ═════ DATOS DEL VEHÍCULO/MAQUINARIA ═════ */}
-        <Section title="DATOS DEL VEHÍCULO/MAQUINARIA" subtitle="Tomados del ingreso a taller (solo lectura)">
+        <Section data-tour="datos" title="DATOS DEL VEHÍCULO/MAQUINARIA" subtitle="Tomados del ingreso a taller (solo lectura)">
           <DatosVehiculo datos={datosVehiculo || {}} campos={CAMPOS_FORANEA} nota={false} />
         </Section>
 
         {/* ═════ DIAGNÓSTICO INICIAL ═════ */}
-        <Section
+        <Section data-tour="diagnostico"
           title="DIAGNÓSTICO INICIAL"
           subtitle="Describe la falla y el motivo por el que no se pudo reparar en el taller del área"
         >
@@ -260,7 +260,7 @@ export default function OrdenForanea() {
         </Section>
 
         {/* ═════ TALLER AL QUE SE REMITE ═════ */}
-        <Section title="TALLER AL QUE SE REMITE" subtitle="Llena solo la columna que corresponda según el tipo de reparación">
+        <Section data-tour="taller" title="TALLER AL QUE SE REMITE" subtitle="Llena solo la columna que corresponda según el tipo de reparación">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4" data-error={errores.talleres ? "" : undefined}>
             {TALLERES_FORANEOS.map((t) => {
               const lleno = Boolean(form.talleres[t.key]?.trim());

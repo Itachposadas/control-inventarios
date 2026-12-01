@@ -1,0 +1,500 @@
+// src/config/recorridos.js
+// Recorridos guiados: la primera vez que alguien entra a una pantalla, se
+// oscurece el resto y se resalta cada apartado con una burbuja que explica
+// para qué sirve. Se pueden repetir con el botón "Recorrido" de la barra superior.
+//
+// Cada paso apunta a un elemento con el atributo data-tour="...". Si el
+// elemento no está en pantalla (por ejemplo, el menú lateral en celular o una
+// lista vacía), ese paso se omite.
+import { ROLES } from "./roles";
+
+const t = (clave) => `[data-tour="${clave}"]`;
+
+// ─── Para qué sirve cada opción del menú lateral ───
+const MENU = {
+  // Admin
+  "/admin": "Resumen del parque vehicular: unidades en taller, órdenes por atender y el rezago de cada área.",
+  "/admin/solicitudes-areas":
+    "Las cartas que envían las áreas para pedir servicio. Aquí ves cuáles siguen pendientes, cuáles se atendieron y cuáles vencieron.",
+  "/admin/ordenes-compra":
+    "Las órdenes que manda parque vehicular después del diagnóstico. Aquí capturas el proveedor y los precios.",
+  "/admin/vehiculos": "Catálogo de unidades: dar de alta, editar, cambiar su estado y ver su historial.",
+  "/admin/historial": "Los servicios que ha tenido cada unidad, con su gasto y los formatos para descargar.",
+  "/admin/foraneo": "Órdenes de reparación que se mandaron a un taller externo.",
+  "/admin/usuarios": "Cuentas del sistema: crear, desactivar, desbloquear o asignar una contraseña nueva.",
+  "/admin/reportes": "Reportes del periodo que elijas, listos para descargar en PDF.",
+  "/admin/coordinacion":
+    "Titular de la Coordinación de Parque Vehicular: a quien van dirigidas las cartas y quien autoriza en los formatos.",
+  "/admin/logos": "Logotipos que aparecen en las pantallas y en los PDF.",
+  "/admin/mi-cuenta": "Tus datos y el cambio de tu contraseña.",
+  "/admin/ayuda": "Guía paso por paso de cada pantalla y preguntas frecuentes.",
+
+  // Parque vehicular
+  "/mecanico": "Tu resumen: solicitudes por vencer, servicios en curso y unidades que ya deben volver a revisión.",
+  "/mecanico/solicitudes-areas":
+    "Lo que piden las áreas. Cuando llega la unidad, aquí la atiendes y se abre su servicio.",
+  "/mecanico/reparaciones":
+    "Los servicios que tienes a tu cargo: diagnóstico, ingreso a taller, orden de compra y entrega.",
+  "/mecanico/evidencia": "Las tres fotos de cada reparación: llegada, durante la reparación y final.",
+  "/mecanico/foraneo": "Órdenes para mandar una unidad a un taller externo cuando no se puede reparar aquí.",
+  "/mecanico/almacen": "Lo que hay guardado en el taller (aceites, anticongelante…): entradas, salidas y existencias.",
+  "/mecanico/herramientas": "Préstamo de herramientas: quién se llevó qué y qué falta por regresar.",
+  "/mecanico/historial": "Los servicios que ha tenido cada unidad y sus formatos.",
+  "/mecanico/mi-cuenta": "Tus datos y el cambio de tu contraseña.",
+  "/mecanico/ayuda": "Guía paso por paso de cada pantalla y preguntas frecuentes.",
+
+  // Área
+  "/area": "Aquí pides servicio para un vehículo de tu área: eliges la unidad y escribes la falla.",
+  "/area/seguimiento": "El avance de las solicitudes de tu área, desde que se envían hasta que se entrega la unidad.",
+  "/area/mi-cuenta": "Los datos de la cuenta y el cambio de contraseña.",
+  "/area/ayuda": "Guía paso por paso y preguntas frecuentes.",
+};
+
+const BIENVENIDA = {
+  [ROLES.ADMIN]: "Te mostramos para qué sirve cada apartado del sistema. Puedes saltarte el recorrido cuando quieras.",
+  [ROLES.MECANICO]: "Te mostramos para qué sirve cada apartado del taller. Puedes saltarte el recorrido cuando quieras.",
+  [ROLES.AREA]:
+    "Desde esta cuenta tu área pide servicio para sus vehículos y consulta cómo va. Te mostramos cada apartado.",
+};
+
+// Recorrido general: menú lateral y barra superior
+export function recorridoGeneral(role, menu = [], secundario = []) {
+  return [
+    { titulo: "Bienvenido", texto: BIENVENIDA[role] || BIENVENIDA[ROLES.ADMIN] },
+    {
+      el: t("menu-boton"),
+      titulo: "Menú",
+      texto: "Aquí abres el menú con todos los apartados del sistema.",
+    },
+    ...[...menu, ...secundario]
+      .filter((m) => MENU[m.to])
+      .map((m) => ({ el: t(`menu:${m.to}`), titulo: m.label, texto: MENU[m.to] })),
+    {
+      el: t("buscador"),
+      titulo: "Buscador",
+      texto: "Escribe placas, un vehículo o un folio para abrirlo directamente.",
+    },
+    {
+      el: t("campana"),
+      titulo: "Avisos",
+      texto:
+        role === ROLES.AREA
+          ? "Te avisa cuando tu vehículo está listo, si una solicitud está por vencer o si no procedió."
+          : "Te avisa de lo que tienes pendiente. El número indica cuántos avisos hay.",
+    },
+    {
+      el: t("usuario"),
+      titulo: "Tu cuenta",
+      texto: "Aquí entras a Mi cuenta y cierras sesión.",
+    },
+    {
+      el: t("recorrido"),
+      titulo: "Ver de nuevo",
+      texto: "Si necesitas repasar algo, con este botón repites el recorrido de la pantalla en la que estés.",
+    },
+  ];
+}
+
+// ─── Recorridos de cada pantalla ───
+const SOLICITUDES_TALLER = [
+  {
+    el: t("pestanas"),
+    titulo: "Estado de las solicitudes",
+    texto: "Pendientes: la unidad aún no llega. Atendidas: ya tienen servicio. Descartadas y vencidas: no procedieron.",
+  },
+  {
+    el: t("vigencia"),
+    titulo: "Vigencia",
+    texto: "El área tiene 12 días para llevar la unidad. En amarillo, las que están por vencer.",
+  },
+  {
+    el: t("filtros"),
+    titulo: "Buscar y filtrar",
+    texto: "Busca por folio, vehículo, placas o quien solicita, y filtra por área.",
+  },
+  {
+    el: t("tarjeta"),
+    titulo: "Una solicitud",
+    texto: "La carta del área: la unidad, la falla que presenta y quien la pide.",
+  },
+];
+
+const SOLICITUDES_ADMIN = [
+  ...SOLICITUDES_TALLER,
+  {
+    el: t("acciones"),
+    titulo: "La carta",
+    texto: "Con “Ver carta” la abres en otra pestaña y con “Carta” la descargas en PDF.",
+  },
+];
+
+const SOLICITUDES_MECANICO = [
+  ...SOLICITUDES_TALLER,
+  {
+    el: t("acciones"),
+    titulo: "Atender",
+    texto:
+      "Cuando llegue la unidad, pulsa “Atender” y se abre su servicio. Si no procede, “Descartar” con el motivo. " +
+      "También puedes ver o descargar la carta.",
+  },
+];
+
+const NUEVA_SOLICITUD = [
+  {
+    el: t("pasos"),
+    titulo: "Dos pasos",
+    texto: "Primero eliges el vehículo y después escribes la carta con la falla que presenta.",
+  },
+  {
+    el: t("buscar-vehiculo"),
+    titulo: "Buscar vehículo",
+    texto: "Escribe las placas, la marca o el número de inventario para encontrar la unidad.",
+  },
+  {
+    el: t("lista-vehiculos"),
+    titulo: "Vehículos de tu área",
+    texto:
+      "Pulsa el vehículo que necesita servicio. Si dice “Solicitud pendiente” o “En servicio”, ya tiene una en curso.",
+  },
+];
+
+const SEGUIMIENTO = [
+  {
+    el: t("buscar"),
+    titulo: "Buscar",
+    texto: "Escribe el folio, el vehículo o las placas para encontrar una solicitud.",
+  },
+  {
+    el: t("filtro"),
+    titulo: "Filtrar",
+    texto: "Muestra todas, solo las que siguen en curso o las que ya concluyeron.",
+  },
+  {
+    el: t("tarjeta"),
+    titulo: "Avance",
+    texto:
+      "Cada solicitud muestra su estado y la línea de etapas: Enviada, Recibida en taller, Diagnóstico, Reparación y Entregada.",
+  },
+  {
+    el: t("carta"),
+    titulo: "Carta de solicitud",
+    texto: "Aquí ves, imprimes o descargas la carta que envió tu área.",
+  },
+];
+
+const PANEL_ADMIN = [
+  {
+    el: t("cifras"),
+    titulo: "Estado del taller",
+    texto: "Las cifras principales del momento. Pulsa una cifra para ir a su detalle.",
+  },
+  {
+    el: t("atencion"),
+    titulo: "Requiere atención",
+    texto: "Órdenes de compra por atender y solicitudes por vencer. Pulsa una para abrirla.",
+  },
+  {
+    el: t("rezago"),
+    titulo: "Rezago de las áreas",
+    texto: "Qué áreas dejaron vencer solicitudes en los últimos 30 días. Con 2 o más aparecen como “Reincidente”.",
+  },
+  {
+    el: t("preventivo"),
+    titulo: "Mantenimiento preventivo",
+    texto: "Unidades que ya deben volver a revisión: 6 meses después de su último servicio.",
+  },
+  { el: t("actividad"), titulo: "Actividad reciente", texto: "Los últimos movimientos registrados en el sistema." },
+  { el: t("por-anio"), titulo: "Vehículos por año", texto: "Cuántas unidades hay según su año de modelo." },
+  { el: t("por-area"), titulo: "Vehículos por área", texto: "Cómo se reparten las unidades entre las áreas." },
+];
+
+const PANEL_MECANICO = [
+  {
+    el: t("accesos"),
+    titulo: "Accesos rápidos",
+    texto: "Lo que más usas: atender solicitudes, seguir tus reparaciones y subir fotos.",
+  },
+  {
+    el: t("rezago"),
+    titulo: "Rezago de las áreas",
+    texto: "Solicitudes por vencer (el área no ha traído la unidad) y las áreas que dejaron vencer solicitudes.",
+  },
+  {
+    el: t("mis-vehiculos"),
+    titulo: "Mis vehículos en el taller",
+    texto: "Las unidades que tienes a tu cargo. Toca una para seguir con su reparación.",
+  },
+  {
+    el: t("preventivo"),
+    titulo: "Mantenimiento preventivo",
+    texto: "Unidades que ya deben volver a revisión: 6 meses después de su último servicio.",
+  },
+];
+
+const VEHICULOS = [
+  { el: t("filtros"), titulo: "Buscar y filtrar", texto: "Busca por placas, inventario o nombre, y filtra por área o estado." },
+  { el: t("nuevo"), titulo: "Nuevo vehículo", texto: "Da de alta una unidad en el catálogo." },
+  {
+    el: t("lista"),
+    titulo: "Unidades",
+    texto: "Pulsa una para ver su ficha y su historial. Una unidad con historial no se elimina: se cambia a “Baja”.",
+  },
+];
+
+const VEHICULO = [
+  { el: t("encabezado"), titulo: "La unidad", texto: "Su estado y los botones para editarla o eliminarla." },
+  { el: t("ficha"), titulo: "Ficha técnica", texto: "Marca, modelo, placas, inventario y demás datos del catálogo." },
+  {
+    el: t("historial"),
+    titulo: "Historial de servicios",
+    texto: "Todos los servicios de la unidad. Pulsa uno para ver su detalle o descargar sus formatos.",
+  },
+];
+
+const USUARIOS = [
+  { el: t("filtros"), titulo: "Buscar y filtrar", texto: "Busca por nombre o usuario y filtra por rol o estado." },
+  { el: t("nuevo"), titulo: "Nuevo usuario", texto: "Crea la cuenta de un mecánico, de un área o de otro administrador." },
+  {
+    el: t("tabla"),
+    titulo: "Cuentas",
+    texto: "Con los botones de cada renglón ves el detalle, editas la cuenta o la eliminas.",
+  },
+];
+
+const USUARIO = [
+  { el: t("perfil"), titulo: "La cuenta", texto: "Nombre, rol y si la cuenta está activa." },
+  {
+    el: t("datos"),
+    titulo: "Datos",
+    texto: "Información de la cuenta. Desde Editar puedes asignarle una contraseña nueva o desactivarla.",
+  },
+];
+
+const ORDENES_COMPRA = [
+  {
+    el: t("pestanas"),
+    titulo: "Por atender y atendidas",
+    texto: "Las órdenes que manda parque vehicular después del diagnóstico, separadas por estado.",
+  },
+  {
+    el: t("lista"),
+    titulo: "Una orden",
+    texto:
+      "El vehículo, el diagnóstico y las refacciones. Pulsa “Atender” para capturar el proveedor y los precios; " +
+      "el total se calcula solo.",
+  },
+];
+
+const HISTORIAL = [
+  {
+    el: t("unidades"),
+    titulo: "Unidades con servicio",
+    texto: "Búscalas por placas o inventario, filtra por área o por mantenimiento preventivo, y elige una.",
+  },
+  {
+    el: t("expediente"),
+    titulo: "Expediente",
+    texto: "Cada servicio de la unidad con sus fechas, diagnóstico y refacciones, y sus formatos para descargar.",
+  },
+];
+
+const FORANEAS = [
+  { el: t("pestanas"), titulo: "Órdenes", texto: "Las órdenes de reparación en talleres externos, separadas por estado." },
+  { el: t("filtros"), titulo: "Buscar", texto: "Busca por folio, vehículo, placas o taller." },
+  {
+    el: t("nuevo"),
+    titulo: "Nueva orden",
+    texto: "Cuando una unidad no se puede reparar aquí, elige su ingreso a taller y llena la orden.",
+  },
+];
+
+const FORANEA = [
+  { el: t("datos"), titulo: "Datos de la unidad", texto: "Se toman solos del ingreso a taller." },
+  {
+    el: t("diagnostico"),
+    titulo: "Diagnóstico inicial",
+    texto: "La falla y por qué no se pudo reparar en el taller.",
+  },
+  {
+    el: t("taller"),
+    titulo: "Taller al que se remite",
+    texto: "Escribe el nombre del taller solo en la columna que corresponda: muelles, llantas o transmisión.",
+  },
+];
+
+const REPARACIONES = [
+  { el: t("filtros"), titulo: "Buscar y filtrar", texto: "Busca por folio o vehículo y filtra por etapa o prioridad." },
+  {
+    titulo: "Tus servicios",
+    texto: "Abajo están las unidades a tu cargo. Pulsa una para seguir con el paso que le toca.",
+  },
+];
+
+const SERVICIO = [
+  {
+    el: t("encabezado"),
+    titulo: "El servicio",
+    texto: "La unidad, la etapa en la que va y la carta de solicitud que envió el área.",
+  },
+  {
+    el: t("que-sigue"),
+    titulo: "¿Qué sigue?",
+    texto: "Te dice el siguiente paso del servicio y tiene el botón para hacerlo.",
+  },
+  {
+    el: t("diagnostico"),
+    titulo: "Los pasos",
+    texto:
+      "El servicio sigue este orden: diagnóstico, formato de ingreso, orden de compra, evidencia fotográfica y entrega.",
+  },
+  { el: t("avance"), titulo: "Avance", texto: "Qué pasos ya están hechos y cuáles faltan." },
+  {
+    el: t("administracion"),
+    titulo: "Administración",
+    texto: "El costo del servicio, el mecánico asignado y el botón para regresarlo a un paso anterior.",
+  },
+  { el: t("bitacora"), titulo: "Bitácora", texto: "Quién hizo cada movimiento del servicio y cuándo." },
+];
+
+const INGRESO = [
+  {
+    el: t("datos"),
+    titulo: "Datos de la unidad",
+    texto: "Se llenan solos desde el catálogo. Si alguno está mal, avisa al administrador.",
+  },
+  {
+    el: t("checklist"),
+    titulo: "Accesorios y herramientas",
+    texto: "Marca SI o NO en cada concepto según como llega la unidad.",
+  },
+  {
+    el: t("observaciones"),
+    titulo: "Observaciones",
+    texto: "Anota lo que falte o esté dañado y pulsa “Registrar ingreso”.",
+  },
+];
+
+const EVIDENCIA = [
+  { el: t("unidades"), titulo: "Unidades en reparación", texto: "Elige el vehículo al que le vas a tomar las fotos." },
+  {
+    el: t("fotos"),
+    titulo: "Las tres fotos",
+    texto: "Llegada, durante la reparación y final. Con las tres listas pasas al formato de entrega.",
+  },
+];
+
+const ALMACEN = [
+  {
+    el: t("pestanas"),
+    titulo: "Existencias y movimientos",
+    texto: "Lo que hay guardado y el registro de entradas, salidas y ajustes.",
+  },
+  {
+    el: t("botones"),
+    titulo: "Agregar y registrar",
+    texto: "“Nuevo material” agrega un producto al almacén; “Registrar entrada” suma lo que llegó.",
+  },
+  {
+    titulo: "Usar material",
+    texto: "El material que usas en una unidad se descuenta desde su servicio, en “Material del almacén”.",
+  },
+];
+
+const HERRAMIENTAS = [
+  {
+    el: t("pestanas"),
+    titulo: "Préstamos",
+    texto: "Prestadas: lo que falta por regresar. Devueltas: el historial. Catálogo: las herramientas del taller.",
+  },
+  { el: t("nuevo"), titulo: "Nuevo préstamo", texto: "Escribe quién se lleva las herramientas y cuántas piezas." },
+  {
+    el: t("lista"),
+    titulo: "Préstamos activos",
+    texto: "Cuando regresen, pulsa “Devolvió todo” o “Devolvió algunas” si faltan piezas.",
+  },
+];
+
+const REPORTES = [
+  { el: t("filtros"), titulo: "Periodo y área", texto: "Elige de qué fechas y de qué área quieres el reporte." },
+  { el: t("descargar"), titulo: "Descargar", texto: "Genera el reporte en PDF o en Excel con lo que tienes filtrado." },
+  { el: t("cifras"), titulo: "Resumen del periodo", texto: "Servicios, gasto y solicitudes del periodo elegido." },
+  { el: t("inventario"), titulo: "Inventario", texto: "Cómo está el parque vehicular hoy, sin importar el periodo." },
+];
+
+const COORDINACION = [
+  {
+    el: t("titular"),
+    titulo: "Titular actual",
+    texto: "A esta persona van dirigidas las cartas de las áreas y aparece como quien autoriza en los formatos.",
+  },
+  {
+    el: t("historial"),
+    titulo: "Historial",
+    texto: "Quién ha estado a cargo. Los documentos anteriores conservan al titular de su fecha.",
+  },
+];
+
+const LOGOTIPOS = [
+  {
+    el: t("logos"),
+    titulo: "Logotipos",
+    texto: "Sube la imagen nueva de cada logotipo. Puedes volver a la original cuando quieras.",
+  },
+];
+
+const MI_CUENTA = [
+  { el: t("informacion"), titulo: "Tus datos", texto: "Usuario, rol y correo de la cuenta." },
+  {
+    el: t("password"),
+    titulo: "Cambiar contraseña",
+    texto: "Escribe tu contraseña actual y la nueva: al menos 8 caracteres, con letras y números.",
+  },
+];
+
+const AYUDA = [
+  { el: t("guia"), titulo: "Guía", texto: "Cada tarjeta explica una tarea paso por paso." },
+  { el: t("preguntas"), titulo: "Preguntas frecuentes", texto: "Contraseña olvidada, cuenta bloqueada y otras dudas." },
+];
+
+// Rutas con número (/admin/vehiculos/12) se buscan con expresión regular
+const RECORRIDOS = [
+  ["/admin", PANEL_ADMIN],
+  ["/mecanico", PANEL_MECANICO],
+  ["/area", NUEVA_SOLICITUD],
+  ["/area/seguimiento", SEGUIMIENTO],
+  ["/admin/solicitudes-areas", SOLICITUDES_ADMIN],
+  ["/mecanico/solicitudes-areas", SOLICITUDES_MECANICO],
+  ["/admin/ordenes-compra", ORDENES_COMPRA],
+  ["/admin/vehiculos", VEHICULOS],
+  [/^\/admin\/vehiculos\/\d+$/, VEHICULO],
+  ["/admin/usuarios", USUARIOS],
+  [/^\/admin\/usuarios\/\d+$/, USUARIO],
+  [/^\/(admin|mecanico)\/historial$/, HISTORIAL],
+  [/^\/(admin|mecanico)\/foraneo$/, FORANEAS],
+  [/^\/(admin|mecanico)\/foraneo\/[^/]+$/, FORANEA],
+  ["/admin/reportes", REPORTES],
+  ["/admin/coordinacion", COORDINACION],
+  ["/admin/logos", LOGOTIPOS],
+  [/^\/admin\/solicitudes\/\d+$/, SERVICIO],
+  ["/mecanico/reparaciones", REPARACIONES],
+  [/^\/mecanico\/reparaciones\/\d+$/, SERVICIO],
+  [/^\/mecanico\/reparaciones\/\d+\/ingreso$/, INGRESO],
+  ["/mecanico/evidencia", EVIDENCIA],
+  ["/mecanico/almacen", ALMACEN],
+  ["/mecanico/herramientas", HERRAMIENTAS],
+  [/^\/(admin|mecanico|area)\/mi-cuenta$/, MI_CUENTA],
+  [/^\/(admin|mecanico|area)\/ayuda$/, AYUDA],
+];
+
+export function recorridoDePantalla(ruta) {
+  const hallado = RECORRIDOS.find(([r]) => (typeof r === "string" ? r === ruta : r.test(ruta)));
+  return hallado ? hallado[1] : [];
+}
+
+// Para el registro de "ya lo vio": las rutas con número cuentan como una sola pantalla
+export function claveDePantalla(ruta) {
+  return ruta.replace(/\/\d+(?=\/|$)/g, "/:id");
+}
+
+// Pantalla de inicio de cada rol: ahí arranca el recorrido general
+export const INICIO = ["/admin", "/mecanico", "/area"];

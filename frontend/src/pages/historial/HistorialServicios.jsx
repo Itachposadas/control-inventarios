@@ -109,7 +109,7 @@ export default function HistorialServicios() {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 items-start">
         {/* ─── Unidades con servicio ─── */}
-        <section className="bg-white rounded-2xl border border-slate-200 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
+        <section data-tour="unidades" className="bg-white rounded-2xl border border-slate-200 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
           <div className="p-4 border-b border-slate-100 space-y-2.5">
             <div className="relative">
               <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 pointer-events-none" />
@@ -216,7 +216,7 @@ export default function HistorialServicios() {
         </section>
 
         {/* ─── Expediente de la unidad ─── */}
-        <div ref={panelRef} className="lg:col-span-2 space-y-5 scroll-mt-20">
+        <div data-tour="expediente" ref={panelRef} className="lg:col-span-2 space-y-5 scroll-mt-20">
           {cargandoExp && !expediente ? (
             <div className="flex items-center justify-center py-20 text-slate-500"><Loader2 size={26} className="animate-spin" /></div>
           ) : !expediente ? (

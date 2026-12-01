@@ -133,7 +133,7 @@ export default function UsuarioDetail() {
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-        <div className="lg:col-span-1">
+        <div data-tour="perfil" className="lg:col-span-1">
           <div className="bg-white rounded-2xl border border-slate-200
                           shadow-[0_1px_3px_rgba(15,23,42,0.04)] p-6 text-center">
             <div className="w-20 h-20 mx-auto rounded-full bg-institucional
@@ -158,7 +158,7 @@ export default function UsuarioDetail() {
           </div>
         </div>
 
-        <div className="lg:col-span-2">
+        <div data-tour="datos" className="lg:col-span-2">
           <div className="bg-white rounded-2xl border border-slate-200
                           shadow-[0_1px_3px_rgba(15,23,42,0.04)] overflow-hidden">
             <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between">

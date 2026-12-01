@@ -128,7 +128,7 @@ useEffect(() => {
     >
       <div className="bg-white rounded-2xl border border-slate-200
                       shadow-[0_1px_3px_rgba(15,23,42,0.04)] p-4 mb-5">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
+        <div data-tour="filtros" className="grid grid-cols-1 md:grid-cols-12 gap-3">
           <div className="md:col-span-6">
             <div className="relative">
               <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
@@ -173,7 +173,7 @@ useEffect(() => {
               <option value="false">Inactivos</option>
             </select>
 
-            <Boton onClick={handleNuevo} icono={<Plus size={16} />} aria-label="Nuevo usuario" className="shrink-0">
+            <Boton data-tour="nuevo" onClick={handleNuevo} icono={<Plus size={16} />} aria-label="Nuevo usuario" className="shrink-0">
               <span className="hidden sm:inline">Nuevo usuario</span>
             </Boton>
           </div>
@@ -216,7 +216,7 @@ useEffect(() => {
         <div className="bg-white rounded-2xl border border-slate-200
                         shadow-[0_1px_3px_rgba(15,23,42,0.04)] overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+            <table data-tour="tabla" className="w-full text-sm">
               <thead>
                 <tr className="bg-slate-50 text-slate-500 text-[11px] uppercase tracking-wide">
                   <th className="text-left font-medium px-3 sm:px-5 py-3">Usuario</th>

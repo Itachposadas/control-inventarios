@@ -9,7 +9,7 @@ import { ESTADO_LABEL, SOLICITUDES_BASE, formatFecha } from "../config/solicitud
 import { generalApi } from "../api/general";
 import {
   Bell, Search, Car, ClipboardList, Loader2, X, UserCog, LogOut, CheckCircle2, Wrench, ShoppingCart,
-  CarFront, XCircle, Clock, CalendarX,
+  CarFront, XCircle, Clock, CalendarX, Compass,
 } from "lucide-react";
 
 // Ícono y color de cada tipo de aviso de la campana
@@ -45,7 +45,7 @@ function useClickFuera(ref, onFuera) {
   }, [ref]);
 }
 
-export default function Topbar({ onToggleSidebar, title = "Panel", subtitle = "" }) {
+export default function Topbar({ onToggleSidebar, onRecorrido, title = "Panel", subtitle = "" }) {
   const { user, role, logout } = useAuth();
   const navigate = useNavigate();
   const [userMenuOpen, setUserMenuOpen] = useState(false);
@@ -67,6 +67,7 @@ export default function Topbar({ onToggleSidebar, title = "Panel", subtitle = ""
       <div className="h-16 px-4 sm:px-6 flex items-center gap-3">
         <button
           onClick={onToggleSidebar}
+          data-tour="menu-boton"
           className="tactil lg:hidden p-2 rounded-lg hover:bg-slate-100"
           aria-label="Abrir menú"
         >
@@ -90,12 +91,24 @@ export default function Topbar({ onToggleSidebar, title = "Panel", subtitle = ""
         {/* Buscador: solo el personal del taller (en celular cada pantalla tiene
             su propio buscador). Notificaciones: todos */}
         <div className="hidden md:block flex-1 min-w-0">
-          {esTaller && <div className="max-w-md"><Buscador role={role} /></div>}
+          {esTaller && <div className="max-w-md" data-tour="buscador"><Buscador role={role} /></div>}
         </div>
+        {/* Repite el recorrido guiado de la pantalla */}
+        {onRecorrido && (
+          <button
+            onClick={onRecorrido}
+            data-tour="recorrido"
+            className="tactil p-2 rounded-lg hover:bg-slate-100 text-slate-600"
+            aria-label="Ver recorrido de esta pantalla"
+            title="Ver recorrido de esta pantalla"
+          >
+            <Compass size={20} />
+          </button>
+        )}
         {role && <Notificaciones role={role} />}
 
         {/* Usuario */}
-        <div className="relative" ref={userRef}>
+        <div className="relative" ref={userRef} data-tour="usuario">
           <button
             onClick={() => setUserMenuOpen((s) => !s)}
             className="flex items-center gap-3 pl-2 pr-3 py-1.5 rounded-lg hover:bg-slate-100 transition"
@@ -372,7 +385,7 @@ function Notificaciones({ role }) {
   const esArea = role === ROLES.AREA;
 
   return (
-    <div className="relative" ref={ref}>
+    <div className="relative" ref={ref} data-tour="campana">
       <button
         onClick={() => setOpen((o) => !o)}
         className="tactil relative p-2 rounded-lg hover:bg-slate-100 text-slate-600"

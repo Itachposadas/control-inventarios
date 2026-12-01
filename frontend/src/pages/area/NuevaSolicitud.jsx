@@ -82,7 +82,7 @@ export default function NuevaSolicitud() {
 
 function Pasos({ actual }) {
   return (
-    <ol className="flex border-b border-slate-100 bg-slate-50/60">
+    <ol data-tour="pasos" className="flex border-b border-slate-100 bg-slate-50/60">
       {PASOS.map((nombre, i) => {
         const hecho = i < actual;
         const activo = i === actual;
@@ -148,7 +148,7 @@ function ElegirVehiculo({ area, onElegir }) {
         }
       />
 
-      <div className="relative mt-5">
+      <div data-tour="buscar-vehiculo" className="relative mt-5">
         <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
         <input
           value={q}
@@ -170,7 +170,7 @@ function ElegirVehiculo({ area, onElegir }) {
           </p>
         )
       ) : (
-        <ul className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-2.5">
+        <ul data-tour="lista-vehiculos" className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-2.5">
           {filtrados.map((v) => {
             const ocupado = v.en_taller || v.peticion_pendiente;
             return (

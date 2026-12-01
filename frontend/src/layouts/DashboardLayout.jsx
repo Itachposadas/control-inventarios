@@ -4,6 +4,7 @@ import { useNavigate, useLocation } from "react-router-dom";
 import Topbar from "../components/Topbar";
 import SystemStatus from "../components/layout/SystemStatus";
 import Logo from "../components/ui/Logo";
+import { useRecorrido } from "../hooks/useRecorrido";
 
 export default function DashboardLayout({
   children,
@@ -15,6 +16,8 @@ export default function DashboardLayout({
   const navigate = useNavigate();
   const location = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  // Recorrido guiado: arranca solo la primera vez y se repite con el botón de la barra
+  const iniciarRecorrido = useRecorrido(location.pathname, menu, secondaryMenu);
 
   const isActive = (item) => {
     if (!item.to) return false;
@@ -66,6 +69,7 @@ export default function DashboardLayout({
               return (
                 <li key={item.label}>
                   <button
+                    data-tour={`menu:${item.to}`}
                     onClick={() => {
                       if (item.onClick) item.onClick();
                       if (item.to) navigate(item.to);
@@ -114,6 +118,7 @@ export default function DashboardLayout({
                   return (
                     <li key={item.label}>
                       <button
+                        data-tour={`menu:${item.to}`}
                         onClick={() => {
                           if (item.to) navigate(item.to);
                           setSidebarOpen(false);
@@ -156,6 +161,7 @@ export default function DashboardLayout({
           onToggleSidebar={() => setSidebarOpen((s) => !s)}
           title={title}
           subtitle={subtitle}
+          onRecorrido={() => iniciarRecorrido()}
         />
 
         <main className="flex-1 p-4 sm:p-6 overflow-y-auto">

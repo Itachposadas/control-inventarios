@@ -197,7 +197,7 @@ export default function FormatoIngreso() {
         </section>
 
         {/* ═════ DATOS DEL VEHÍCULO/MAQUINARIA ═════ */}
-        <Section title="DATOS DEL VEHÍCULO/MAQUINARIA" subtitle="Tomados del catálogo (solo lectura)">
+        <Section data-tour="datos" title="DATOS DEL VEHÍCULO/MAQUINARIA" subtitle="Tomados del catálogo (solo lectura)">
           <div className="space-y-5">
             <div className="flex items-center gap-4 p-3 rounded-xl bg-slate-50 border border-slate-200">
               <div className="w-11 h-11 rounded-xl bg-institucional/10 text-institucional flex items-center justify-center shrink-0">
@@ -216,7 +216,7 @@ export default function FormatoIngreso() {
 
         {/* ═════ ACCESORIOS Y HERRAMIENTAS ═════ */}
         <div ref={accesoriosRef} className="scroll-mt-20">
-          <Section
+          <Section data-tour="checklist"
             title="ACCESORIOS Y HERRAMIENTAS"
             subtitle="Marca cada concepto con SI o NO según llega el vehículo"
             actions={
@@ -237,7 +237,7 @@ export default function FormatoIngreso() {
         </div>
 
         {/* ═════ OBSERVACIONES ═════ */}
-        <Section title="OBSERVACIONES">
+        <Section data-tour="observaciones" title="OBSERVACIONES">
           <TextArea
             value={form.observaciones_ingreso}
             onChange={(v) => set("observaciones_ingreso", v)}

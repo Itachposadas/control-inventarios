@@ -97,7 +97,7 @@ export default function Reportes() {
       subtitle="Gasto y servicios del taller"
     >
       {/* ─── Filtros ─── */}
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-[0_1px_3px_rgba(15,23,42,0.04)] p-4 mb-5">
+      <div data-tour="filtros" className="bg-white rounded-2xl border border-slate-200 shadow-[0_1px_3px_rgba(15,23,42,0.04)] p-4 mb-5">
         <div className="flex flex-col lg:flex-row lg:items-end gap-3">
           <Filtro label="Periodo">
             <select value={periodo} onChange={(e) => cambiarPeriodo(e.target.value)} className={`${inputClass} lg:w-48`}>
@@ -135,7 +135,7 @@ export default function Reportes() {
             </select>
           </Filtro>
 
-          <div className="lg:ml-auto flex flex-col sm:flex-row gap-2">
+          <div data-tour="descargar" className="lg:ml-auto flex flex-col sm:flex-row gap-2">
             <Boton
               variante="contorno"
               onClick={handleExcel}
@@ -360,7 +360,7 @@ function InventarioParque() {
   const MOSTRAR = 10;
 
   return (
-    <section className="mt-10">
+    <section data-tour="inventario" className="mt-10">
       <h2 className="text-base font-semibold text-slate-900">Inventario del parque vehicular</h2>
       <p className="mt-0.5 mb-4 text-sm text-slate-500">
         {total} vehículos registrados. Esta sección no depende del periodo ni del área elegidos arriba.

@@ -66,7 +66,7 @@ export default function SolicitudesList({
     >
       <div className="bg-white rounded-2xl border border-slate-200
                       shadow-[0_1px_3px_rgba(15,23,42,0.04)] p-4 mb-5">
-        <div className="flex flex-col lg:flex-row gap-3">
+        <div data-tour="filtros" className="flex flex-col lg:flex-row gap-3">
           <div className="relative flex-1">
             <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
             <input

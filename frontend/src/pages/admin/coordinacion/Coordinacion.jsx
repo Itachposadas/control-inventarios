@@ -82,7 +82,7 @@ export default function Coordinacion() {
         )}
 
         {actual && (
-          <Section
+          <Section data-tour="titular"
             title="Titular actual"
             subtitle="A esta persona van dirigidas las solicitudes de las áreas y aparece como quien autoriza en los formatos."
           >
@@ -146,7 +146,7 @@ export default function Coordinacion() {
         )}
 
         {titulares && titulares.length > 0 && (
-          <Section title="Historial" subtitle="Quién ha estado a cargo de la coordinación">
+          <Section data-tour="historial" title="Historial" subtitle="Quién ha estado a cargo de la coordinación">
             <ol className="divide-y divide-slate-100">
               {[...titulares].reverse().map((t, i, lista) => {
                 const siguiente = lista[i - 1];

@@ -178,7 +178,7 @@ const GUIA_ADMIN = [
       "En Solicitudes ves lo que piden las áreas: pendientes, atendidas, descartadas y vencidas, con quién la pidió y la falla que presenta la unidad.",
       "Cada pendiente tiene 12 días para que el área lleve la unidad: verde (vigente) los primeros 8 días y amarillo (por vencer) del 8 al 12. Después se cancela sola y pasa a “Vencidas”.",
       "En el Panel de control, “Rezago de las áreas” muestra qué áreas dejaron vencer solicitudes en los últimos 30 días; las que tienen 2 o más aparecen como “Reincidente”.",
-      "Con “Carta” descargas la solicitud en PDF, y en las atendidas puedes abrir su servicio.",
+      "Con “Ver carta” la abres en otra pestaña y con “Carta” la descargas en PDF; en las atendidas puedes abrir su servicio.",
     ],
     nota: "Es solo de consulta: los precios se capturan en la orden de compra.",
   },
@@ -292,7 +292,7 @@ export default function Ayuda() {
   return (
     <DashboardLayout menu={menu} secondaryMenu={secondaryMenu} title="Ayuda" subtitle="Guía rápida del sistema">
       <div className="max-w-4xl space-y-6">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div data-tour="guia" className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {guia.map((g) => (
             <div
               key={g.titulo}
@@ -314,7 +314,7 @@ export default function Ayuda() {
           ))}
         </div>
 
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
+        <div data-tour="preguntas" className="bg-white rounded-2xl border border-slate-200 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
           <div className="px-5 py-4 border-b border-slate-100 flex items-center gap-2">
             <LifeBuoy size={18} className="text-institucional" />
             <h2 className="text-base font-semibold text-slate-900">Preguntas frecuentes</h2>

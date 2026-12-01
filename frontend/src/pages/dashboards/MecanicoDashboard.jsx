@@ -70,7 +70,7 @@ export default function MecanicoDashboard() {
       title={nombre ? `Hola, ${nombre}` : "Inicio"}
       subtitle="¿Qué vas a hacer?"
     >
-      <div className="stagger grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+      <div data-tour="accesos" className="stagger grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
         {ACCIONES.map((a) => (
           <button
             key={a.to}
@@ -101,7 +101,7 @@ export default function MecanicoDashboard() {
         <RezagoAreas bandeja="/mecanico/solicitudes-areas" />
       </div>
 
-      <h2 className="text-base font-semibold text-slate-900">Mis vehículos en el taller</h2>
+      <h2 data-tour="mis-vehiculos" className="text-base font-semibold text-slate-900">Mis vehículos en el taller</h2>
       <p className="text-sm text-slate-500 mb-3">Toca uno para seguir con su reparación</p>
 
       {loading ? (

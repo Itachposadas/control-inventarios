@@ -12,9 +12,9 @@ export const inputClass = `
   disabled:bg-slate-50 disabled:text-slate-600
 `;
 
-export function Section({ title, subtitle, children, actions }) {
+export function Section({ title, subtitle, children, actions, "data-tour": tour }) {
   return (
-    <section className="bg-white rounded-2xl border border-slate-200
+    <section data-tour={tour} className="bg-white rounded-2xl border border-slate-200
                         shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
       <div className="px-5 py-4 border-b border-slate-100 flex items-start justify-between gap-3">
         <div>
