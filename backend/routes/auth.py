@@ -89,8 +89,9 @@ def login():
         restantes = MAX_INTENTOS - fallos
         if restantes <= 2:
             return jsonify({
-                "msg": f"{MSG_INVALIDAS}. Te quedan {restantes} "
-                       f"{'intento' if restantes == 1 else 'intentos'} antes de que se bloquee el acceso desde este equipo."
+                "msg": f"{MSG_INVALIDAS}. "
+                       f"{'Te queda 1 intento' if restantes == 1 else f'Te quedan {restantes} intentos'} "
+                       "antes de que se bloquee el acceso desde este equipo."
             }), 401
         return jsonify({"msg": MSG_INVALIDAS}), 401
 
