@@ -54,7 +54,9 @@ const BarrasPorMes = forwardRef(function BarrasPorMes({ labels, values, formato 
     },
   };
 
-  return <Bar ref={ref} data={data} options={options} />;
+  // Texto alternativo: los mismos datos en palabras, para lectores de pantalla
+  const resumen = `Gráfica de barras. ${labels.map((l, i) => `${l}: ${formato(values[i])}`).join("; ")}.`;
+  return <Bar ref={ref} data={data} options={options} aria-label={resumen} />;
 });
 
 export default BarrasPorMes;

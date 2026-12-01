@@ -258,14 +258,14 @@ export default function Login() {
             </div>
 
             {/* Estado del sistema + ayuda */}
-            <div className="mt-5 flex flex-col items-center gap-1.5 text-xs text-slate-500 text-center">
+            <div className="mt-5 flex flex-col items-center gap-1.5 text-xs text-slate-600 text-center">
               <EstadoSistema />
               <span>¿Problemas para acceder? Contacta al administrador.</span>
             </div>
           </div>
 
           {/* Pie (solo celular; en escritorio está en el panel guinda) */}
-          <p className="lg:hidden mt-8 text-center text-[11px] text-slate-500">
+          <p className="lg:hidden mt-8 text-center text-xs text-slate-600">
             © {new Date().getFullYear()} H. Ayuntamiento de Atlacomulco ·{" "}
             <Link to="/aviso-privacidad" className="text-institucional hover:underline">Aviso de privacidad</Link>
           </p>

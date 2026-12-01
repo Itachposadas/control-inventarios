@@ -78,7 +78,7 @@ export default function SolicitudesList({
           </div>
 
           {!estadoFijo && (
-            <select value={filters.estado} onChange={set("estado")} className={`${inputClass} lg:w-44`}>
+            <select value={filters.estado} onChange={set("estado")} aria-label="Filtrar por etapa" className={`${inputClass} lg:w-44`}>
               <option value="">Todos los estados</option>
               <option value="abiertas">Abiertas (sin entregar)</option>
               {ESTADOS.map((e) => (
@@ -87,7 +87,7 @@ export default function SolicitudesList({
             </select>
           )}
 
-          <select value={filters.prioridad} onChange={set("prioridad")} className={`${inputClass} lg:w-40`}>
+          <select value={filters.prioridad} onChange={set("prioridad")} aria-label="Filtrar por prioridad" className={`${inputClass} lg:w-40`}>
             <option value="">Toda prioridad</option>
             {PRIORIDADES.map((p) => (
               <option key={p.value} value={p.value}>{p.label}</option>

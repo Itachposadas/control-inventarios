@@ -40,6 +40,7 @@ export default function FiltrosVehiculos({
         {/* Área */}
         <div className="md:col-span-4">
           <select
+            aria-label="Filtrar por área"
             value={filters.area}
             onChange={(e) => onChange({ ...filters, area: e.target.value })}
             className="w-full px-3 py-2 rounded-lg
@@ -58,6 +59,7 @@ export default function FiltrosVehiculos({
         {/* Estado */}
         <div className="md:col-span-2">
           <select
+            aria-label="Filtrar por estado"
             value={filters.estado}
             onChange={(e) => onChange({ ...filters, estado: e.target.value })}
             className="w-full px-3 py-2 rounded-lg

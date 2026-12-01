@@ -1,5 +1,6 @@
 // src/layouts/DashboardLayout.jsx
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { X } from "lucide-react";
 import { useNavigate, useLocation } from "react-router-dom";
 import Topbar from "../components/Topbar";
 import SystemStatus from "../components/layout/SystemStatus";
@@ -18,6 +19,24 @@ export default function DashboardLayout({
   const [sidebarOpen, setSidebarOpen] = useState(false);
   // Recorrido guiado: arranca solo la primera vez y se repite con el botón de la barra
   const iniciarRecorrido = useRecorrido(location.pathname, menu, secondaryMenu);
+  const navRef = useRef(null);
+
+  // Menú en celular: Esc lo cierra; al abrir, el foco entra al menú y al cerrar
+  // regresa al botón ☰ (así se puede usar con teclado o lector de pantalla)
+  useEffect(() => {
+    if (!sidebarOpen) return undefined;
+    navRef.current?.querySelector("button")?.focus();
+    const alPulsar = (e) => {
+      if (e.key === "Escape") cerrarMenu();
+    };
+    document.addEventListener("keydown", alPulsar);
+    return () => document.removeEventListener("keydown", alPulsar);
+  }, [sidebarOpen]);
+
+  const cerrarMenu = () => {
+    setSidebarOpen(false);
+    document.querySelector('[data-tour="menu-boton"]')?.focus();
+  };
 
   const isActive = (item) => {
     if (!item.to) return false;
@@ -58,7 +77,7 @@ export default function DashboardLayout({
         </div>
 
         {/* Navegación principal */}
-        <nav className="flex-1 overflow-y-auto py-3">
+        <nav ref={navRef} aria-label="Menú principal" className="flex-1 overflow-y-auto py-3">
           <p className="px-5 py-2 text-[11px] uppercase tracking-wider text-slate-500 font-semibold">
             Navegación
           </p>
@@ -149,16 +168,29 @@ export default function DashboardLayout({
       </aside>
 
       {sidebarOpen && (
-        <div
-          className="fixed inset-0 bg-slate-900/40 z-30 lg:hidden animate-fade-in"
-          onClick={() => setSidebarOpen(false)}
-        />
+        <>
+          <div
+            className="fixed inset-0 bg-slate-900/40 z-30 lg:hidden animate-fade-in"
+            onClick={() => setSidebarOpen(false)}
+          />
+          {/* Cerrar: sobre el fondo oscuro, junto al borde del menú (celular y tablet) */}
+          <button
+            type="button"
+            onClick={cerrarMenu}
+            aria-label="Cerrar menú"
+            className="lg:hidden fixed top-3 left-[16.75rem] z-40 w-10 h-10 rounded-full bg-white text-slate-700
+                       shadow-md flex items-center justify-center animate-fade-in"
+          >
+            <X size={20} />
+          </button>
+        </>
       )}
 
       {/* ══════════ CONTENIDO ══════════ */}
       <div className="flex-1 flex flex-col min-w-0">
         <Topbar
           onToggleSidebar={() => setSidebarOpen((s) => !s)}
+          menuAbierto={sidebarOpen}
           title={title}
           subtitle={subtitle}
           onRecorrido={() => iniciarRecorrido()}

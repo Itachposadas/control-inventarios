@@ -104,8 +104,10 @@ export default function UsuariosList() {
       setDeleteModal({ open: false, usuario: null, loading: false });
       cargarUsuarios();
     } catch (e) {
-      alert(e?.response?.data?.msg || "Error al eliminar usuario");
-      setDeleteModal((s) => ({ ...s, loading: false }));
+      // El motivo se muestra en el aviso de la página (no en un cuadro del navegador)
+      setDeleteModal({ open: false, usuario: null, loading: false });
+      setError(e?.response?.data?.msg || e?.message || "No se pudo eliminar el usuario");
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
   };
 
@@ -147,6 +149,7 @@ useEffect(() => {
 
           <div className="md:col-span-3">
             <select
+              aria-label="Filtrar por rol"
               value={filters.role}
               onChange={(e) => setFilters({ ...filters, role: e.target.value })}
               className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-slate-50
@@ -162,13 +165,14 @@ useEffect(() => {
 
           <div className="md:col-span-3 flex gap-2">
             <select
+              aria-label="Filtrar por estado de la cuenta"
               value={filters.activo}
               onChange={(e) => setFilters({ ...filters, activo: e.target.value })}
               className="flex-1 px-3 py-2 rounded-lg border border-slate-200 bg-slate-50
                          text-sm text-slate-700 cursor-pointer
                          focus:outline-none focus:bg-white focus:border-institucional"
             >
-              <option value="">Todos</option>
+              <option value="">Activas e inactivas</option>
               <option value="true">Activos</option>
               <option value="false">Inactivos</option>
             </select>

@@ -324,11 +324,12 @@ function TablaSolicitudes({ filas }) {
 }
 
 function Filtro({ label, children }) {
+  // La etiqueta envuelve el control: queda ligada sin necesidad de id
   return (
-    <div>
-      <label className="block text-xs font-medium text-slate-500 mb-1">{label}</label>
+    <label className="block">
+      <span className="block text-xs font-medium text-slate-600 mb-1">{label}</span>
       {children}
-    </div>
+    </label>
   );
 }
 
@@ -362,7 +363,7 @@ function InventarioParque() {
   return (
     <section data-tour="inventario" className="mt-10">
       <h2 className="text-base font-semibold text-slate-900">Inventario del parque vehicular</h2>
-      <p className="mt-0.5 mb-4 text-sm text-slate-500">
+      <p className="mt-0.5 mb-4 text-sm text-slate-600">
         {total} vehículos registrados. Esta sección no depende del periodo ni del área elegidos arriba.
       </p>
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">

@@ -48,6 +48,8 @@ export default function Inicio() {
       <EncabezadoPublico />
 
       {/* ══════════ PORTADA ══════════ */}
+      {/* Contenido principal (región que usan los lectores de pantalla para saltar al contenido) */}
+      <main>
       <section id="inicio" className="relative overflow-hidden text-white isolate">
         {/* Fondo: guinda sólido con sombreado suave y el logotipo municipal como
             marca de agua (mismo estilo que el panel guinda del login) */}
@@ -105,7 +107,7 @@ export default function Inicio() {
             <h2 className="text-[1.7rem] sm:text-4xl font-bold leading-tight tracking-tight text-slate-900 text-balance">
               Del área al taller en cuatro pasos
             </h2>
-            <p className="mt-3 sm:mt-4 text-[15px] sm:text-lg text-slate-500">
+            <p className="mt-3 sm:mt-4 text-[15px] sm:text-lg text-slate-600">
               Todo el proceso queda registrado, sin formatos en papel.
             </p>
           </div>
@@ -132,6 +134,8 @@ export default function Inicio() {
           </p>
         </div>
       </section>
+
+      </main>
 
       <PiePublico />
     </div>

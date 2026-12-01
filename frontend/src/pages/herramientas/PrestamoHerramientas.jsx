@@ -491,12 +491,13 @@ function NuevoPrestamo({ onClose, onGuardado }) {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {/* Catálogo para elegir */}
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">
+              <label htmlFor="prestamo-buscar" className="block text-sm font-medium text-slate-700 mb-1">
                 Herramientas <span className="text-red-600">*</span>
               </label>
               <div className="relative mb-2">
                 <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
                 <input
+                  id="prestamo-buscar"
                   value={busqueda}
                   onChange={(e) => setBusqueda(e.target.value)}
                   placeholder="Buscar por nombre..."

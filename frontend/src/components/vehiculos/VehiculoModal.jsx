@@ -111,9 +111,10 @@ export default function VehiculoModal({ open, onClose, onSave, vehiculo = null }
 
         <div className="grid grid-cols-1 sm:grid-cols-6 gap-4">
           <div className="sm:col-span-1">
-            <Label>N.P.</Label>
+            <Label htmlFor="veh-np">N.P.</Label>
             <input
               name="np"
+              id="veh-np"
               type="number"
               min={1}
               max={999999}
@@ -124,9 +125,10 @@ export default function VehiculoModal({ open, onClose, onSave, vehiculo = null }
             />
           </div>
           <div className="sm:col-span-3" data-error={errores.no_inventario ? "" : undefined}>
-            <Label required>No. Inventario</Label>
+            <Label htmlFor="veh-no_inventario" required>No. Inventario</Label>
             <input
               name="no_inventario"
+              id="veh-no_inventario"
               maxLength={50}
               value={form.no_inventario}
               onChange={handleChange}
@@ -137,7 +139,7 @@ export default function VehiculoModal({ open, onClose, onSave, vehiculo = null }
           </div>
           <div className="sm:col-span-2" data-error={errores.area ? "" : undefined}>
             <div className="flex items-center justify-between">
-              <Label required>Área</Label>
+              <Label htmlFor="veh-area" required>Área</Label>
               <button
                 type="button"
                 onClick={() => {
@@ -160,6 +162,7 @@ export default function VehiculoModal({ open, onClose, onSave, vehiculo = null }
             {nuevaArea ? (
               <input
                 name="area"
+                id="veh-area"
                 maxLength={100}
                 value={form.area}
                 onChange={handleChange}
@@ -171,6 +174,7 @@ export default function VehiculoModal({ open, onClose, onSave, vehiculo = null }
             ) : (
               <select
                 name="area"
+                id="veh-area"
                 value={form.area}
                 onChange={handleChange}
                 required
@@ -194,9 +198,10 @@ export default function VehiculoModal({ open, onClose, onSave, vehiculo = null }
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <Label>Unidad</Label>
+            <Label htmlFor="veh-unidad">Unidad</Label>
             <input
               name="unidad"
+              id="veh-unidad"
               maxLength={150}
               value={form.unidad}
               onChange={handleChange}
@@ -204,9 +209,10 @@ export default function VehiculoModal({ open, onClose, onSave, vehiculo = null }
             />
           </div>
           <div>
-            <Label>Descripción</Label>
+            <Label htmlFor="veh-descripcion">Descripción</Label>
             <input
               name="descripcion"
+              id="veh-descripcion"
               maxLength={255}
               value={form.descripcion}
               onChange={handleChange}
@@ -217,9 +223,10 @@ export default function VehiculoModal({ open, onClose, onSave, vehiculo = null }
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <Label>Modelo</Label>
+            <Label htmlFor="veh-modelo">Modelo</Label>
             <input
               name="modelo"
+              id="veh-modelo"
               maxLength={30}
               value={form.modelo}
               onChange={handleChange}
@@ -227,9 +234,10 @@ export default function VehiculoModal({ open, onClose, onSave, vehiculo = null }
             />
           </div>
           <div>
-            <Label>Marca</Label>
+            <Label htmlFor="veh-marca">Marca</Label>
             <input
               name="marca"
+              id="veh-marca"
               maxLength={100}
               value={form.marca}
               onChange={handleChange}
@@ -240,9 +248,10 @@ export default function VehiculoModal({ open, onClose, onSave, vehiculo = null }
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <Label>Serie</Label>
+            <Label htmlFor="veh-serie">Serie</Label>
             <input
               name="serie"
+              id="veh-serie"
               maxLength={100}
               value={form.serie}
               onChange={handleChange}
@@ -250,9 +259,10 @@ export default function VehiculoModal({ open, onClose, onSave, vehiculo = null }
             />
           </div>
           <div>
-            <Label>No. Motor</Label>
+            <Label htmlFor="veh-no_motor">No. Motor</Label>
             <input
               name="no_motor"
+              id="veh-no_motor"
               maxLength={100}
               value={form.no_motor}
               onChange={handleChange}
@@ -263,9 +273,10 @@ export default function VehiculoModal({ open, onClose, onSave, vehiculo = null }
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <Label>Placas</Label>
+            <Label htmlFor="veh-placas">Placas</Label>
             <input
               name="placas"
+              id="veh-placas"
               maxLength={30}
               value={form.placas}
               onChange={handleChange}
@@ -273,9 +284,10 @@ export default function VehiculoModal({ open, onClose, onSave, vehiculo = null }
             />
           </div>
           <div>
-            <Label>Número Económico</Label>
+            <Label htmlFor="veh-numero_economico">Número Económico</Label>
             <input
               name="numero_economico"
+              id="veh-numero_economico"
               maxLength={50}
               value={form.numero_economico}
               onChange={handleChange}
@@ -286,9 +298,10 @@ export default function VehiculoModal({ open, onClose, onSave, vehiculo = null }
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <Label>Color</Label>
+            <Label htmlFor="veh-color">Color</Label>
             <input
               name="color"
+              id="veh-color"
               maxLength={50}
               value={form.color}
               onChange={handleChange}
@@ -296,9 +309,10 @@ export default function VehiculoModal({ open, onClose, onSave, vehiculo = null }
             />
           </div>
           <div>
-            <Label required>Estado</Label>
+            <Label htmlFor="veh-estado" required>Estado</Label>
             <select
               name="estado"
+              id="veh-estado"
               value={form.estado}
               onChange={handleChange}
               className={inputClass}
@@ -323,9 +337,9 @@ export default function VehiculoModal({ open, onClose, onSave, vehiculo = null }
   );
 }
 
-function Label({ children, required = false }) {
+function Label({ children, required = false, htmlFor }) {
   return (
-    <label className="block text-sm font-medium text-slate-700 mb-1">
+    <label htmlFor={htmlFor} className="block text-sm font-medium text-slate-700 mb-1">
       {children} {required && <span className="text-red-600">*</span>}
     </label>
   );

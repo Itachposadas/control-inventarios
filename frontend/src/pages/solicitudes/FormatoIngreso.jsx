@@ -239,6 +239,7 @@ export default function FormatoIngreso() {
         {/* ═════ OBSERVACIONES ═════ */}
         <Section data-tour="observaciones" title="OBSERVACIONES">
           <TextArea
+            aria-label="Observaciones del ingreso"
             value={form.observaciones_ingreso}
             onChange={(v) => set("observaciones_ingreso", v)}
             rows={4}

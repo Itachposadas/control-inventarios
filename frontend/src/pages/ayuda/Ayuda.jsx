@@ -328,7 +328,7 @@ export default function Ayuda() {
           </ul>
         </div>
 
-        <p className="text-xs text-slate-500 flex items-center gap-1.5">
+        <p className="text-xs text-slate-600 flex items-center gap-1.5">
           <UserCog size={14} />
           Para cambiar tu contraseña ve a Mi cuenta.
         </p>

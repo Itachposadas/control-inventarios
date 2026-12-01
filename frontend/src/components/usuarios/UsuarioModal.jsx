@@ -245,7 +245,7 @@ export default function UsuarioModal({ open, onClose, onSave, usuario = null }) 
         {/* Rol */}
         <div>
           <div className="flex items-center justify-between mb-1">
-            <label className="block text-sm font-medium text-slate-700">
+            <label htmlFor="usuario-rol" className="block text-sm font-medium text-slate-700">
               Rol <span className="text-red-600">*</span>
             </label>
             <button
@@ -281,6 +281,7 @@ export default function UsuarioModal({ open, onClose, onSave, usuario = null }) 
                 {errores.rolNombre && <AvisoCampo>{errores.rolNombre}</AvisoCampo>}
               </div>
               <select
+                aria-label="Permisos del nuevo rol"
                 value={rolBase}
                 onChange={(e) => setRolBase(e.target.value)}
                 className={`${inputClass} cursor-pointer`}
@@ -294,6 +295,7 @@ export default function UsuarioModal({ open, onClose, onSave, usuario = null }) 
             </div>
           ) : (
             <select
+              id="usuario-rol"
               name="role"
               value={form.role}
               onChange={handleChange}

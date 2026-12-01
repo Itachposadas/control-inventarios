@@ -152,7 +152,7 @@ export default function EvidenciaFotografica() {
                           {nombreVehiculo(s.vehiculo)}
                         </span>
                         <span className="flex items-center gap-2 mt-0.5">
-                          <span className="text-[11px] font-mono text-slate-500">{s.folio}</span>
+                          <span className="text-xs font-mono text-slate-600">{s.folio}</span>
                           <EstadoBadge estado={s.estado} />
                         </span>
                       </span>
@@ -224,7 +224,7 @@ export default function EvidenciaFotografica() {
 
               <FotosEvidencia solicitud={detalle} puedeSubir={puedeSubir} onActualizada={onActualizada} />
 
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-slate-600">
                 {FOTOS.map((f) => `${f.titulo}: ${f.requisito.toLowerCase()}`).join(" · ")}
               </p>
             </>

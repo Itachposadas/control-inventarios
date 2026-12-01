@@ -222,10 +222,11 @@ export default function OrdenForanea() {
               </div>
             </div>
             <div className="lg:w-56 shrink-0">
-              <label className="block text-sm font-medium text-slate-700 mb-1">
+              <label htmlFor="fecha-remision" className="block text-sm font-medium text-slate-700 mb-1">
                 Fecha de remisión {puedeEditar && <span className="text-red-600">*</span>}
               </label>
               <input
+                id="fecha-remision"
                 type="date"
                 value={form.fecha_remision}
                 max={hoyISO()}
@@ -250,6 +251,7 @@ export default function OrdenForanea() {
         >
           <div data-error={errores.diagnostico_inicial ? "" : undefined}>
             <TextArea
+              aria-label="Diagnóstico inicial"
               value={form.diagnostico_inicial}
               onChange={(v) => set("diagnostico_inicial", v)}
               disabled={soloLectura}
@@ -299,7 +301,7 @@ export default function OrdenForanea() {
         </Section>
 
         {orden?.creado_por && (
-          <p className="text-xs text-slate-500">Generada por {orden.creado_por}</p>
+          <p className="text-xs text-slate-600">Generada por {orden.creado_por}</p>
         )}
 
         {/* Barra de acciones (solo el mecánico asignado, con la unidad en el taller) */}

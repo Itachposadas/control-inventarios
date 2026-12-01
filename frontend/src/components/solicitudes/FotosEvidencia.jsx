@@ -7,6 +7,7 @@ import { formatFecha } from "../../config/solicitudes";
 import { Camera, ImagePlus, Loader2, RefreshCw, Trash2, X, CheckCircle2, CircleDashed } from "lucide-react";
 
 import { Boton } from "../ui";
+import ConfirmModal from "../ConfirmModal";
 export const FOTOS = [
   { tipo: "llegada",    titulo: "Llegada",    ayuda: "Cómo llegó el vehículo",         requisito: "Obligatoria para la entrega" },
   { tipo: "reparacion", titulo: "Reparación", ayuda: "Durante el cambio de la pieza", requisito: "Obligatoria para la entrega" },
@@ -87,6 +88,7 @@ function RanuraFoto({ def, solicitudId, foto, puedeSubir, onActualizada, onAmpli
   const galeriaRef = useRef(null);
   const [subiendo, setSubiendo] = useState(false);
   const [error, setError] = useState("");
+  const [confirmarQuitar, setConfirmarQuitar] = useState(false);
   const url = useFotoUrl(solicitudId, def.tipo, foto ? `${foto.id}-${foto.fecha}` : null);
 
   const handleArchivo = async (e) => {
@@ -106,8 +108,9 @@ function RanuraFoto({ def, solicitudId, foto, puedeSubir, onActualizada, onAmpli
     }
   };
 
+  // Se confirma con la ventana del sistema (no con el cuadro del navegador)
   const handleQuitar = async () => {
-    if (!window.confirm(`¿Quitar la foto de ${def.titulo.toLowerCase()}?`)) return;
+    setConfirmarQuitar(false);
     setError("");
     setSubiendo(true);
     try {
@@ -200,7 +203,7 @@ function RanuraFoto({ def, solicitudId, foto, puedeSubir, onActualizada, onAmpli
           {foto && (
             <button
               type="button"
-              onClick={handleQuitar}
+              onClick={() => setConfirmarQuitar(true)}
               disabled={subiendo}
               aria-label="Quitar foto"
               className="inline-flex items-center px-2 py-1.5 rounded-lg text-xs text-slate-500
@@ -213,7 +216,18 @@ function RanuraFoto({ def, solicitudId, foto, puedeSubir, onActualizada, onAmpli
       )}
 
       {!puedeSubir && !foto && <p className="mt-2 text-xs text-slate-500">Pendiente</p>}
-      {error && <p className="mt-1.5 text-xs text-red-600">{error}</p>}
+      {error && <p role="alert" className="mt-1.5 text-xs text-red-600">{error}</p>}
+
+      <ConfirmModal
+        open={confirmarQuitar}
+        onClose={() => setConfirmarQuitar(false)}
+        onConfirm={handleQuitar}
+        title={`¿Quitar la foto de ${def.titulo.toLowerCase()}?`}
+        confirmLabel="Sí, quitar foto"
+        loadingLabel="Quitando..."
+      >
+        Podrás tomarla de nuevo mientras el servicio siga en reparación.
+      </ConfirmModal>
     </div>
   );
 }

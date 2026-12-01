@@ -62,7 +62,8 @@ export default function DonutCard({ data = [] }) {
         ) : (
           <>
             <div className="relative w-44 h-44">
-              <Doughnut data={chartData} options={options} />
+              {/* Los mismos datos están en la lista de abajo; la dona se describe en una línea */}
+              <Doughnut data={chartData} options={options} aria-label={`Gráfica de dona: ${total} vehículos repartidos en ${items.length} áreas; el detalle está en la lista.`} />
               <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
                 <p className="text-3xl font-semibold text-slate-800">{total}</p>
                 <p className="text-xs text-slate-500">vehículos</p>

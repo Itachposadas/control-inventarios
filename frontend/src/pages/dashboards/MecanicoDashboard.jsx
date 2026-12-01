@@ -102,7 +102,7 @@ export default function MecanicoDashboard() {
       </div>
 
       <h2 data-tour="mis-vehiculos" className="text-base font-semibold text-slate-900">Mis vehículos en el taller</h2>
-      <p className="text-sm text-slate-500 mb-3">Toca uno para seguir con su reparación</p>
+      <p className="text-sm text-slate-600 mb-3">Toca uno para seguir con su reparación</p>
 
       {loading ? (
         <div className="flex items-center justify-center py-16 text-slate-500">

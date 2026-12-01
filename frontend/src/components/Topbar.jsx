@@ -45,10 +45,12 @@ function useClickFuera(ref, onFuera) {
   }, [ref]);
 }
 
-export default function Topbar({ onToggleSidebar, onRecorrido, title = "Panel", subtitle = "" }) {
+export default function Topbar({ onToggleSidebar, menuAbierto = false, onRecorrido, title = "Panel", subtitle = "" }) {
   const { user, role, logout } = useAuth();
   const navigate = useNavigate();
   const [userMenuOpen, setUserMenuOpen] = useState(false);
+  // Tablet y celular: el buscador se abre a todo el ancho bajo la barra
+  const [buscando, setBuscando] = useState(false);
   const userRef = useRef(null);
   useClickFuera(userRef, () => setUserMenuOpen(false));
 
@@ -68,6 +70,7 @@ export default function Topbar({ onToggleSidebar, onRecorrido, title = "Panel", 
         <button
           onClick={onToggleSidebar}
           data-tour="menu-boton"
+          aria-expanded={menuAbierto}
           className="tactil lg:hidden p-2 rounded-lg hover:bg-slate-100"
           aria-label="Abrir menú"
         >
@@ -81,8 +84,11 @@ export default function Topbar({ onToggleSidebar, onRecorrido, title = "Panel", 
 
         {/* Título + subtítulo. Ancho fijo en escritorio para que el buscador y
             el usuario queden en el mismo lugar en todas las pantallas */}
-        <div className="min-w-0 flex-1 md:flex-none md:w-60 lg:w-72 xl:w-96">
-          <h1 className="text-lg font-semibold text-slate-900 leading-tight tracking-tight truncate">{title}</h1>
+        <div className="min-w-0 flex-1 lg:flex-none lg:w-72 xl:w-96">
+          {/* En celular el título usa hasta dos renglones en lugar de cortarse */}
+          <h1 className="text-base sm:text-lg font-semibold text-slate-900 leading-tight tracking-tight line-clamp-2 sm:line-clamp-1 break-words">
+            {title}
+          </h1>
           {subtitle && (
             <p className="hidden sm:block text-xs text-slate-500 leading-tight mt-0.5 truncate">{subtitle}</p>
           )}
@@ -90,9 +96,21 @@ export default function Topbar({ onToggleSidebar, onRecorrido, title = "Panel", 
 
         {/* Buscador: solo el personal del taller (en celular cada pantalla tiene
             su propio buscador). Notificaciones: todos */}
-        <div className="hidden md:block flex-1 min-w-0">
+        <div className="hidden lg:block flex-1 min-w-0">
           {esTaller && <div className="max-w-md" data-tour="buscador"><Buscador role={role} /></div>}
         </div>
+        {esTaller && (
+          <button
+            type="button"
+            onClick={() => setBuscando((b) => !b)}
+            aria-expanded={buscando}
+            aria-controls="buscador-movil"
+            aria-label={buscando ? "Cerrar búsqueda" : "Buscar"}
+            className="tactil lg:hidden p-2 rounded-lg hover:bg-slate-100 text-slate-600"
+          >
+            {buscando ? <X size={20} /> : <Search size={20} />}
+          </button>
+        )}
         {/* Repite el recorrido guiado de la pantalla */}
         {onRecorrido && (
           <button
@@ -156,13 +174,18 @@ export default function Topbar({ onToggleSidebar, onRecorrido, title = "Panel", 
           )}
         </div>
       </div>
+      {buscando && esTaller && (
+        <div id="buscador-movil" className="lg:hidden px-4 sm:px-6 pb-3 animate-fade-in">
+          <Buscador role={role} autoFocus onIr={() => setBuscando(false)} />
+        </div>
+      )}
     </header>
   );
 }
 
 /* ═════════════ Buscador global ═════════════ */
 
-function Buscador({ role }) {
+function Buscador({ role, autoFocus = false, onIr }) {
   const navigate = useNavigate();
   const [q, setQ] = useState("");
   // res.texto: lo que se buscó, para saber si los resultados son de lo que está escrito
@@ -200,6 +223,7 @@ function Buscador({ role }) {
   const ir = (ruta) => {
     setOpen(false);
     setQ("");
+    onIr?.();
     navigate(ruta);
   };
 
@@ -236,6 +260,7 @@ function Buscador({ role }) {
       <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 pointer-events-none" />
       <input
         type="text"
+        autoFocus={autoFocus}
         value={q}
         onChange={(e) => { setQ(e.target.value); setOpen(true); }}
         onFocus={() => setOpen(true)}
@@ -389,7 +414,12 @@ function Notificaciones({ role }) {
       <button
         onClick={() => setOpen((o) => !o)}
         className="tactil relative p-2 rounded-lg hover:bg-slate-100 text-slate-600"
-        aria-label={`Notificaciones${data.total ? ` (${data.total})` : ""}`}
+        // El nombre incluye el mismo número que se ve en el globo (WCAG 2.5.3)
+        aria-label={
+          data.total
+            ? `${data.total > 9 ? "9+" : data.total} ${data.total === 1 ? "pendiente" : "pendientes"} en notificaciones`
+            : "Notificaciones"
+        }
       >
         <Bell
           size={20}
