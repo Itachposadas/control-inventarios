@@ -1,6 +1,7 @@
 # backend/app.py
-from flask import Flask, jsonify
+from flask import Flask, jsonify, request
 from flask_cors import CORS
+from werkzeug.middleware.proxy_fix import ProxyFix
 from config import Config
 from extensions import db, jwt
 from routes.auth import auth_bp
@@ -48,7 +49,22 @@ COLUMNAS_NUEVAS = [
     ("usuarios", "bloqueado_hasta", "DATETIME NULL"),
     ("peticiones_servicio", "descripcion_falla", "TEXT NULL"),
     ("peticiones_servicio", "archivada_at", "DATETIME NULL"),
+    # Seguridad: versión de sesión (revocar tokens) y código de la consulta pública
+    ("usuarios", "token_version", "INT NOT NULL DEFAULT 0"),
+    ("peticiones_servicio", "codigo_consulta", "VARCHAR(12) NULL"),
 ]
+
+def _codigos_consulta(app):
+    """Da código de consulta a las solicitudes que no lo tienen (las anteriores al cambio).
+    Solo llena el campo vacío; no cambia folios ni ningún otro dato."""
+    from models import PeticionServicio, nuevo_codigo_consulta
+
+    faltan = PeticionServicio.query.filter(PeticionServicio.codigo_consulta.is_(None)).all()
+    for p in faltan:
+        p.codigo_consulta = nuevo_codigo_consulta()
+    if faltan:
+        db.session.commit()
+        app.logger.info("Código de consulta asignado a %d solicitudes", len(faltan))
 
 # Valores que debe aceptar la columna usuarios.role (ENUM de MySQL)
 ROLES_COLUMNA = ("admin", "almacen", "mecanico", "area")
@@ -174,15 +190,59 @@ def _cargar_catalogo_herramientas(app):
     app.logger.info("Catálogo de herramientas cargado (%d)", len(HERRAMIENTAS_INICIALES))
 
 
+def migrar(app):
+    """Crea las tablas y columnas que falten y completa los datos nuevos.
+    Solo agrega: no borra tablas, columnas ni registros."""
+    with app.app_context():
+        import models  # noqa: F401  (registra todos los modelos)
+        db.create_all()
+        _agregar_columnas_faltantes(app)
+        _migrar_estados_servicio(app)
+        _ampliar_roles(app)
+        _ampliar_estados_peticion(app)
+        _email_opcional(app)
+        _precio_opcional(app)
+        _codigos_consulta(app)
+        _cargar_catalogo_herramientas(app)
+        cargar_titular_inicial(app)
+
+
+# Cabeceras de seguridad de todas las respuestas de la API. La API solo devuelve
+# JSON e imágenes: no necesita cargar scripts ni dejarse incrustar en otra página.
+CABECERAS_SEGURIDAD = {
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "no-referrer",
+    "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'",
+    "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
+    "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+}
+
+
 def create_app():
     app = Flask(__name__)
     app.config.from_object(Config)
 
+    # Detrás del proxy de Render: la IP real del cliente es la que agrega el
+    # proxy al final de X-Forwarded-For. PROXY_HOPS = cuántos proxies hay
+    # delante (1 en Render; 0 en local sin proxy). Ver /api/diagnostico/ip.
+    if Config.PROXY_HOPS > 0:
+        app.wsgi_app = ProxyFix(app.wsgi_app, x_for=Config.PROXY_HOPS, x_proto=Config.PROXY_HOPS)
+
+    # La sesión viaja en la cabecera Authorization (no en cookies): sin credenciales CORS
     CORS(
         app,
         resources={r"/api/*": {"origins": Config.CORS_ORIGINS}},
-        supports_credentials=True,
+        supports_credentials=False,
     )
+
+    @app.after_request
+    def _cabeceras_seguridad(resp):
+        for nombre, valor in CABECERAS_SEGURIDAD.items():
+            resp.headers.setdefault(nombre, valor)
+        # Los datos de la API no se guardan en caché (fotos y logotipos ponen la suya)
+        resp.headers.setdefault("Cache-Control", "no-store")
+        return resp
 
     db.init_app(app)
     jwt.init_app(app)
@@ -211,22 +271,30 @@ def create_app():
     app.register_blueprint(coordinacion_bp)
     app.register_blueprint(logos_bp)
 
-    # Crea las tablas que falten al arrancar (no modifica las que ya existen),
-    # así un módulo nuevo no deja al sistema sin funcionar.
-    with app.app_context():
-        import models  # noqa: F401  (registra todos los modelos)
+    # Crea las tablas y columnas que falten al arrancar (no modifica ni borra
+    # lo que ya existe). Con MIGRAR_AL_ARRANCAR=0 no se hace aquí: las
+    # migraciones se corren aparte con migrar.py y un usuario de BD con permisos
+    # de estructura, y la API usa uno que solo lee y escribe datos.
+    if Config.MIGRAR_AL_ARRANCAR:
         try:
-            db.create_all()
-            _agregar_columnas_faltantes(app)
-            _migrar_estados_servicio(app)
-            _ampliar_roles(app)
-            _ampliar_estados_peticion(app)
-            _email_opcional(app)
-            _precio_opcional(app)
-            _cargar_catalogo_herramientas(app)
-            cargar_titular_inicial(app)
+            migrar(app)
         except Exception as e:
             app.logger.error("No se pudieron crear las tablas: %s", e)
+
+    # Diagnóstico (solo admin): qué IP ve el servidor, para comprobar PROXY_HOPS
+    # después de desplegar. No muestra datos de nadie más que de quien consulta.
+    from auth_utils import role_required
+
+    @app.route("/api/diagnostico/ip")
+    @role_required("admin")
+    def diagnostico_ip():
+        return jsonify({
+            "ip_detectada": request.remote_addr,
+            # Cadena completa: el último valor lo agrega Render; los anteriores, el cliente o otros proxies
+            "x_forwarded_for": request.headers.get("X-Forwarded-For"),
+            "conexion_directa": request.environ.get("werkzeug.proxy_fix.orig", {}).get("REMOTE_ADDR"),
+            "proxy_hops": Config.PROXY_HOPS,
+        })
 
     # Foto demasiado grande (MAX_CONTENT_LENGTH) → mensaje claro en JSON
     @app.errorhandler(413)

@@ -19,6 +19,17 @@ GRIS = PatternFill("solid", fgColor="E6E6E6")
 FINA = Side(style="thin", color="BFBFBF")
 GRUESA = Side(style="medium", color="000000")
 
+# Texto que Excel tomaría como fórmula (=, +, -, @) o que abre otro renglón
+INICIO_FORMULA = ("=", "+", "-", "@", chr(9), chr(13), chr(10))
+
+
+def _texto_seguro(c):
+    """Si un dato de texto empieza como fórmula, se guarda como texto literal:
+    así un nombre como =HYPERLINK(...) no se ejecuta al abrir el archivo."""
+    if isinstance(c.value, str) and c.value.startswith(INICIO_FORMULA):
+        c.data_type = "s"
+        c.quotePrefix = True
+
 
 def _fecha(iso):
     a, m, d = iso.split("-")
@@ -57,6 +68,7 @@ def _tabla(ws, fila, encabezados, filas, formatos, anchos, total=None):
     for i, datos in enumerate(filas):
         for col, valor in enumerate(datos, start=1):
             c = ws.cell(row=inicio + i, column=col, value=valor)
+            _texto_seguro(c)
             c.font = Font(name=FUENTE, size=10)
             c.border = Border(bottom=FINA)
             if formatos[col - 1]:

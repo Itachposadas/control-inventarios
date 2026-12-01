@@ -1,9 +1,14 @@
 # backend/auth_utils.py
+import time
 from functools import wraps
 from flask import jsonify, request
-from flask_jwt_extended import verify_jwt_in_request, get_jwt_identity
+from flask_jwt_extended import create_access_token, verify_jwt_in_request, get_jwt, get_jwt_identity
 from extensions import db
 from models import Usuario, ROLES, ROLES_TALLER
+
+# Vida máxima de una sesión: aunque se siga renovando el token, a las 12 horas
+# de haber iniciado sesión hay que volver a entrar.
+SESION_MAXIMA_SEG = 12 * 60 * 60
 
 
 def get_current_user():
@@ -14,6 +19,21 @@ def get_current_user():
     return db.session.get(Usuario, int(user_id))
 
 
+def crear_token(user, inicio=None):
+    """Token de acceso con la versión de sesión de la cuenta ("tv") y la hora en
+    que se inició sesión ("inicio"), que no cambia al renovar."""
+    return create_access_token(
+        identity=str(user.id),
+        additional_claims={"tv": user.token_version or 0, "inicio": int(inicio or time.time())},
+    )
+
+
+def inicio_de_sesion():
+    """Hora (epoch) en que se inició la sesión del token actual."""
+    claims = get_jwt()
+    return int(claims.get("inicio") or claims.get("iat") or 0)
+
+
 # Lo único que puede hacer una cuenta con contraseña temporal: cambiarla
 PERMITIDO_SIN_CAMBIAR_PASSWORD = {"auth.me", "auth.renovar", "auth.cambiar_password"}
 
@@ -21,6 +41,7 @@ PERMITIDO_SIN_CAMBIAR_PASSWORD = {"auth.me", "auth.renovar", "auth.cambiar_passw
 def role_required(*roles):
     """
     Exige un token válido, que el usuario exista y siga activo,
+    que la sesión no se haya cerrado (cambio de contraseña, desactivación…)
     y (si se indican roles) que tenga uno de ellos.
 
     Uso:
@@ -38,6 +59,9 @@ def role_required(*roles):
             if not user or not user.activo or user.role not in ROLES:
                 # 401 → el frontend cierra la sesión
                 return jsonify({"msg": "Sesión no válida"}), 401
+            # Tokens anteriores a un cambio de contraseña, desactivación o cambio de rol
+            if get_jwt().get("tv", 0) != (user.token_version or 0):
+                return jsonify({"msg": "Tu sesión se cerró. Inicia sesión de nuevo."}), 401
             if user.role not in roles:
                 return jsonify({"msg": "No tienes permiso para esta acción"}), 403
             if user.debe_cambiar_password and request.endpoint not in PERMITIDO_SIN_CAMBIAR_PASSWORD:

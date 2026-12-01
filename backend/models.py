@@ -1,3 +1,4 @@
+import secrets
 from datetime import datetime, timezone
 from sqlalchemy.dialects.mysql import MEDIUMTEXT, MEDIUMBLOB
 from werkzeug.security import generate_password_hash, check_password_hash
@@ -55,6 +56,9 @@ class Usuario(db.Model):
     debe_cambiar_password = db.Column(db.Boolean, default=False, nullable=False)
     intentos_fallidos = db.Column(db.Integer, default=0, nullable=False)
     bloqueado_hasta = db.Column(db.DateTime)
+    # Versión de las sesiones: al subirla, todos los tokens anteriores dejan de servir
+    # (cambio de contraseña, desactivación o cambio de rol)
+    token_version = db.Column(db.Integer, default=0, nullable=False)
     created_at = db.Column(db.DateTime, default=utcnow)
     updated_at = db.Column(db.DateTime, default=utcnow, onupdate=utcnow)
 
@@ -68,6 +72,10 @@ class Usuario(db.Model):
 
     def check_password(self, password):
         return check_password_hash(self.password_hash, password)
+
+    def cerrar_sesiones(self):
+        """Invalida todos los tokens emitidos hasta ahora para esta cuenta."""
+        self.token_version = (self.token_version or 0) + 1
 
     def to_dict(self):
         return {
@@ -715,6 +723,8 @@ class PeticionServicio(db.Model):
     # Vencida que la Coordinación o el admin quitaron de la bandeja con "Limpiar vencidas".
     # No se borra: sigue contando para el rezago, el panel y los reportes.
     archivada_at = db.Column(db.DateTime)
+    # Código corto que acompaña al folio en la consulta pública (viene en la carta)
+    codigo_consulta = db.Column(db.String(12))
     created_at = db.Column(db.DateTime, default=utcnow, index=True)
 
     vehiculo = db.relationship("Vehiculo")
@@ -756,6 +766,7 @@ class PeticionServicio(db.Model):
             "motivo_descarte": self.motivo_descarte,
             "atendida_at": _iso(self.atendida_at),
             "archivada_at": _iso(self.archivada_at),
+            "codigo_consulta": self.codigo_consulta,
         }
 
 
@@ -968,3 +979,23 @@ class LogoSistema(db.Model):
             "actualizado_por": _nombre_usuario(self.actualizado_por),
             "actualizado_at": _iso(self.updated_at),
         }
+
+
+# Código de la consulta pública: letras y números sin los que se confunden (0/O, 1/I/L)
+ALFABETO_CODIGO = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
+
+
+def nuevo_codigo_consulta():
+    return "".join(secrets.choice(ALFABETO_CODIGO) for _ in range(6))
+
+
+class LimiteEvento(db.Model):
+    """Intentos registrados para los límites de seguridad (inicio de sesión por
+    dirección, contraseñas fallidas, consultas públicas). Vive en la BD para que
+    los límites se compartan entre los procesos del servidor y sobrevivan a un
+    reinicio. Los registros viejos se borran solos (ver limites.py)."""
+    __tablename__ = "limite_eventos"
+
+    id = db.Column(db.Integer, primary_key=True)
+    clave = db.Column(db.String(191), nullable=False, index=True)
+    creado = db.Column(db.DateTime, default=utcnow, nullable=False, index=True)

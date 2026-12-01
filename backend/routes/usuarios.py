@@ -6,6 +6,7 @@ from validacion import texto, es_email, es_usuario
 from auth_utils import role_required
 from extensions import db
 from models import Usuario, Rol, Solicitud, SolicitudEvento, Prestamo, PeticionServicio, Vehiculo, ROLES
+import limites
 
 usuarios_bp = Blueprint("usuarios", __name__, url_prefix="/api/usuarios")
 
@@ -188,14 +189,24 @@ def editar_usuario(user_id):
         # Evita que el admin se quite su propio rol y pierda el acceso
         if es_uno_mismo and role != "admin":
             return jsonify({"msg": "No puedes quitarte el rol de administrador"}), 400
+        # Cambio de permisos: las sesiones abiertas se cierran para que tomen los nuevos
+        if (role, area) != (user.role, user.area) and not es_uno_mismo:
+            user.cerrar_sesiones()
         user.role = role
         user.rol_id = rol_id
         user.area = area
 
     if "activo" in data:
+        # Solo true o false reales: bool("false") sería True y activaría la cuenta
+        if not isinstance(data["activo"], bool):
+            db.session.rollback()
+            return jsonify({"msg": "El estado de la cuenta debe ser activo o inactivo"}), 400
         if es_uno_mismo and not data["activo"]:
+            db.session.rollback()
             return jsonify({"msg": "No puedes desactivar tu propia cuenta"}), 400
-        user.activo = bool(data["activo"])
+        if user.activo and not data["activo"]:
+            user.cerrar_sesiones()
+        user.activo = data["activo"]
 
     if not user.email and user.role != "area":
         db.session.rollback()
@@ -215,14 +226,25 @@ def editar_usuario(user_id):
         user.debe_cambiar_password = not es_uno_mismo
         user.intentos_fallidos = 0
         user.bloqueado_hasta = None
+        # Contraseña nueva: quien tuviera la sesión abierta con la anterior queda fuera
+        if not es_uno_mismo:
+            user.cerrar_sesiones()
+        _desbloquear(user)
 
     # Desbloquear una cuenta bloqueada por intentos fallidos
-    if data.get("desbloquear"):
+    if data.get("desbloquear") is True:
         user.intentos_fallidos = 0
         user.bloqueado_hasta = None
+        _desbloquear(user)
 
     db.session.commit()
     return jsonify(user.to_dict()), 200
+
+
+def _desbloquear(user):
+    """Borra los intentos fallidos de la cuenta desde cualquier dirección."""
+    for ident in filter(None, (user.username, user.email)):
+        limites.olvidar_prefijo(f"login-fallo:{ident.lower()}:")
 
 
 # ─── Eliminar usuario ───

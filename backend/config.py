@@ -61,3 +61,11 @@ class Config:
         os.path.join(os.path.dirname(os.path.abspath(__file__)), "uploads"),
     )
     MAX_CONTENT_LENGTH = 10 * 1024 * 1024  # 10 MB por petición
+
+    # Proxies delante del servidor (Render: 1). En local, sin proxy, va en 0 para
+    # que nadie pueda inventar su IP con la cabecera X-Forwarded-For.
+    PROXY_HOPS = int(os.getenv("PROXY_HOPS", "1"))
+
+    # 1: crea tablas y columnas faltantes al arrancar (como hasta ahora).
+    # 0: no toca la estructura; las migraciones se corren con migrar.py
+    MIGRAR_AL_ARRANCAR = os.getenv("MIGRAR_AL_ARRANCAR", "1") != "0"

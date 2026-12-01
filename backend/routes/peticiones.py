@@ -3,17 +3,17 @@
 #  - /api/area/...       cuenta del área: vehículos de SU área y enviar
 #                        solicitudes para ellos (nunca ve las de otras áreas).
 #  - /api/peticiones/... bandeja del taller (parque vehicular la atiende, admin consulta).
-import threading
-import time
+import hmac
 from datetime import timedelta
 from flask import Blueprint, request, jsonify
 from extensions import db
-from models import PeticionServicio, PeticionMaterial, Vehiculo, Solicitud, utcnow, _iso
+from models import PeticionServicio, PeticionMaterial, Vehiculo, Solicitud, utcnow, _iso, nuevo_codigo_consulta
 from auth_utils import role_required, get_current_user
 from validacion import validar_nombre
 from paginacion import pide_pagina, paginar
 from vigencia import DIAS_VIGENTE, DIAS_LIMITE, vencer_si_toca, vencer_solicitudes
 from routes.solicitudes import EN_TALLER, abrir_servicio
+import limites
 
 area_bp = Blueprint("area", __name__, url_prefix="/api/area")
 peticiones_bp = Blueprint("peticiones", __name__, url_prefix="/api/peticiones")
@@ -130,6 +130,8 @@ def _para_area(p):
         "plazo": d["plazo"],
         "atendida_at": d["atendida_at"],
         "recibida_at": d["recibida_at"],  # parque vehicular ya la atendió
+        # Acompaña al folio en la consulta pública desde la página de inicio
+        "codigo_consulta": d["codigo_consulta"],
         # Avance del servicio en el taller (solo etapa y fechas, sin datos internos)
         "servicio": {
             "folio": p.solicitud.folio,
@@ -202,6 +204,7 @@ def crear_peticion():
     p = PeticionServicio(
         vehiculo=vehiculo, creado_por_id=user.id,
         solicitante_nombre=solicitante, descripcion_falla=falla,
+        codigo_consulta=nuevo_codigo_consulta(),
     )
     db.session.add(p)
     db.session.flush()  # obtiene el id para armar el folio
@@ -455,64 +458,51 @@ def descartar(peticion_id):
 
 
 # ════════════════════ CONSULTA PÚBLICA POR FOLIO ════════════════════
-# Desde la página de inicio, sin iniciar sesión: con el folio se ve en qué etapa
-# va la unidad. Solo se muestra lo necesario para el seguimiento (sin placas,
-# inventario, falla, nombre de quien solicita ni motivo de descarte).
+# Desde la página de inicio, sin iniciar sesión.
+#  - Solo con el folio: la etapa y las fechas (sin área ni vehículo).
+#  - Con el folio y el código de consulta (viene en la carta y en el seguimiento
+#    del área): además el área y el vehículo (nombre, marca y modelo).
+# Nunca se envían placas, inventario, la falla, quién solicitó ni el motivo de descarte.
+# Límite: 20 consultas por minuto por dirección, compartido entre procesos (limites.py).
 
 publico_bp = Blueprint("publico", __name__, url_prefix="/api/publico")
 
-# Límite de consultas por dirección para que no se recorran los folios uno por uno
-_CONSULTAS_MAX = 20
-_CONSULTAS_VENTANA = 60  # segundos
-_consultas = {}
-_consultas_lock = threading.Lock()
-
-
-def _ip_cliente():
-    reenviada = request.headers.get("X-Forwarded-For", "")
-    return (reenviada.split(",")[0].strip() if reenviada else request.remote_addr) or "?"
-
-
-def _demasiadas_consultas():
-    ahora = time.monotonic()
-    ip = _ip_cliente()
-    with _consultas_lock:
-        recientes = [t for t in _consultas.get(ip, []) if ahora - t < _CONSULTAS_VENTANA]
-        recientes.append(ahora)
-        _consultas[ip] = recientes
-        # Limpieza ocasional de direcciones que ya no consultan
-        if len(_consultas) > 5000:
-            for k in [k for k, v in _consultas.items() if ahora - v[-1] >= _CONSULTAS_VENTANA]:
-                del _consultas[k]
-    return len(recientes) > _CONSULTAS_MAX
+CONSULTAS_POR_MINUTO = 20
 
 
 @publico_bp.route("/seguimiento/<folio>", methods=["GET"])
 def seguimiento_publico(folio):
     """Etapa de una solicitud por su folio (PET-…) o el de su servicio (SOL-…)."""
-    if _demasiadas_consultas():
+    if limites.excedido(f"folio-ip:{limites.ip_cliente()}", CONSULTAS_POR_MINUTO, 60):
         return jsonify({"msg": "Demasiadas consultas. Espera un minuto e inténtalo de nuevo."}), 429
     folio = (folio or "").strip().upper()[:20]
+    codigo = (request.args.get("codigo") or "").strip().upper()[:12]
     p = PeticionServicio.query.filter_by(folio=folio).first()
     if not p and folio.startswith("SOL-"):
         s = Solicitud.query.filter_by(folio=folio).first()
         if s:
             p = PeticionServicio.query.filter_by(solicitud_id=s.id).first()
-    if not p:
-        return jsonify({"msg": "No encontramos ninguna solicitud con ese folio."}), 404
+    # Un código equivocado responde igual que un folio inexistente
+    codigo_ok = bool(p and codigo and p.codigo_consulta
+                     and hmac.compare_digest(codigo, p.codigo_consulta.upper()))
+    if not p or (codigo and not codigo_ok):
+        return jsonify({"msg": "No encontramos ninguna solicitud con esos datos."}), 404
     if vencer_si_toca(p):
         db.session.commit()
 
     d = _para_area(p)
-    v = d["vehiculo"]
-    return jsonify({
+    respuesta = {
         "folio": d["folio"],
         "estado": d["estado"],
         "fecha": d["fecha"],
-        "area": d["area"],
-        "vehiculo": {k: v.get(k) for k in ("nombre", "marca", "modelo")},
         "plazo": d["plazo"],
         "recibida_at": d["recibida_at"],
         "atendida_at": d["atendida_at"],
         "servicio": d["servicio"],
-    }), 200
+        "completo": codigo_ok,
+    }
+    if codigo_ok:
+        v = d["vehiculo"]
+        respuesta["area"] = d["area"]
+        respuesta["vehiculo"] = {k: v.get(k) for k in ("nombre", "marca", "modelo")}
+    return jsonify(respuesta), 200
