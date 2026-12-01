@@ -17,16 +17,14 @@ import { areaApi } from "../../api/area";
 import { AREA_MENU, AREA_SECONDARY_MENU } from "../../config/menus";
 import { Alerta, Boton, Insignia } from "../../components/ui";
 import { descargarSolicitudPdf } from "../../utils/pdfs";
+import { Avance } from "../../components/peticiones/AvanceSolicitud";
+import { etapaDe, situacion } from "../../config/etapasSolicitud";
 import { DIAS_LIMITE, plazoDe, textoVence, fechaCorta } from "../../config/espera";
 import {
-  Search, Loader2, CarFront, Check, XCircle, AlertCircle, FileText, FileDown, Printer, CheckCircle2,
+  Search, Loader2, CarFront, XCircle, AlertCircle, FileText, FileDown, Printer, CheckCircle2,
   Clock, CalendarX,
 } from "lucide-react";
 
-// Etapas que ve el área, de la solicitud a la entrega
-const ETAPAS = ["Enviada", "Recibida en taller", "Diagnóstico", "Reparación", "Entregada"];
-// El área no ve los pasos internos (formato de ingreso, orden de compra): cuentan como reparación
-const INDICE_SERVICIO = { diagnostico: 2, ingreso: 3, compra: 3, reparacion: 3, entregada: 4 };
 
 const FILTROS = [
   { value: "todas", label: "Todas" },
@@ -46,26 +44,6 @@ function fechaHora(iso) {
 const normalizar = (t) =>
   (t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
-// Etapa actual (índice de ETAPAS) o null si la solicitud no procedió o venció
-function etapaDe(p) {
-  if (p.estado === "descartada" || p.estado === "vencida") return null;
-  if (p.estado === "pendiente") return p.recibida_at ? 1 : 0;  // parque vehicular ya la recibió
-  return p.servicio ? INDICE_SERVICIO[p.servicio.estado] ?? 1 : 1;
-}
-
-function situacion(p) {
-  const i = etapaDe(p);
-  if (p.estado === "vencida") return { texto: "Vencida", tono: "rojo" };
-  if (i === null) return { texto: "No procedió", tono: "rojo" };
-  if (i === 0) {
-    return plazoDe(p.fecha).valor === "por_vencer"
-      ? { texto: "Por vencer", tono: "ambar" }
-      : { texto: "Esperando la unidad", tono: "azul" };
-  }
-  if (i === 4) return { texto: "Entregada", tono: "verde" };
-  if (p.servicio?.listo) return { texto: "Lista para entregar", tono: "verde" };
-  return { texto: "En servicio", tono: "azul" };
-}
 
 const concluida = (p) =>
   p.estado === "descartada" || p.estado === "vencida" || p.servicio?.estado === "entregada";
@@ -310,40 +288,6 @@ function FormatoSolicitud({ p, primera }) {
       </div>
       {error && <p className="mt-2 text-xs text-red-600">{error}</p>}
     </div>
-  );
-}
-
-// Línea de etapas: completadas en verde, la actual en guinda
-function Avance({ etapa }) {
-  return (
-    <ol className="mt-5 grid grid-cols-5 gap-1" aria-label={`Etapa actual: ${ETAPAS[etapa]}`}>
-      {ETAPAS.map((nombre, i) => {
-        const hecha = i < etapa || (i === etapa && i === ETAPAS.length - 1);
-        const actual = i === etapa && !hecha;
-        return (
-          <li key={nombre} className="relative flex flex-col items-center text-center">
-            {i > 0 && (
-              <span
-                aria-hidden
-                className={`absolute top-3 right-1/2 w-full h-0.5 -z-0 ${i <= etapa ? "bg-emerald-500" : "bg-slate-200"}`}
-              />
-            )}
-            <span
-              className={`relative z-10 w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-semibold
-                ${hecha ? "bg-emerald-600 text-white" : actual ? "bg-institucional text-white ring-4 ring-institucional/15" : "bg-slate-200 text-slate-500"}`}
-            >
-              {hecha ? <Check size={13} strokeWidth={3} /> : i + 1}
-            </span>
-            <span
-              className={`mt-1.5 text-[11px] sm:text-xs leading-tight
-                ${actual ? "font-semibold text-slate-800" : hecha ? "text-slate-600" : "text-slate-500"}`}
-            >
-              {nombre}
-            </span>
-          </li>
-        );
-      })}
-    </ol>
   );
 }
 

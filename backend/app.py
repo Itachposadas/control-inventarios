@@ -14,7 +14,7 @@ from routes.fotos import fotos_bp
 from routes.foraneas import foraneas_bp
 from routes.roles import roles_bp
 from routes.herramientas import herramientas_bp
-from routes.peticiones import area_bp, peticiones_bp
+from routes.peticiones import area_bp, peticiones_bp, publico_bp
 from routes.ordenes_compra import ordenes_compra_bp
 from routes.historial import historial_bp
 from routes.almacen import almacen_bp
@@ -204,6 +204,7 @@ def create_app():
     app.register_blueprint(herramientas_bp)
     app.register_blueprint(area_bp)
     app.register_blueprint(peticiones_bp)
+    app.register_blueprint(publico_bp)
     app.register_blueprint(ordenes_compra_bp)
     app.register_blueprint(historial_bp)
     app.register_blueprint(almacen_bp)

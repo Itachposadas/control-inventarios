@@ -3,10 +3,12 @@
 // flotante en forma de píldora, blanca translúcida sobre el contenido.
 // Es fija, así que cada página deja espacio arriba (pt-28 aprox.).
 // En pantallas angostas los enlaces pasan a un menú desplegable (botón ☰).
+// "Consultar folio" abre el seguimiento público de una solicitud.
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { LogIn, Menu, X, ChevronRight } from "lucide-react";
+import { LogIn, Menu, X, ChevronRight, Search } from "lucide-react";
 import Logo from "../ui/Logo";
+import ConsultaFolio from "./ConsultaFolio";
 
 const ENLACES = [
   { to: "/#como-funciona", label: "Cómo funciona" },
@@ -21,6 +23,7 @@ export default function EncabezadoPublico() {
   const navigate = useNavigate();
   const { pathname, hash } = useLocation();
   const [abierto, setAbierto] = useState(false);
+  const [consultando, setConsultando] = useState(false);
   const caja = useRef(null);
 
   // Se cierra al cambiar de página o de sección, con Esc y al tocar fuera
@@ -73,7 +76,24 @@ export default function EncabezadoPublico() {
             {ENLACES.map((e) => (
               <Link key={e.to} to={e.to} className={ENLACE}>{e.label}</Link>
             ))}
+            <button type="button" onClick={() => setConsultando(true)} className={`${ENLACE} items-center gap-1.5`}>
+              <Search size={15} />
+              Consultar folio
+            </button>
           </nav>
+
+          {/* En pantallas angostas: solo el ícono */}
+          <button
+            type="button"
+            onClick={() => setConsultando(true)}
+            aria-label="Consultar folio"
+            title="Consultar folio"
+            className="lg:hidden w-10 h-10 sm:w-11 sm:h-11 shrink-0 rounded-full flex items-center justify-center
+                       text-slate-700 hover:bg-slate-100 active:scale-[0.94]
+                       focus:outline-none focus-visible:ring-2 focus-visible:ring-institucional/30 transition"
+          >
+            <Search size={19} />
+          </button>
 
           <button
             onClick={() => navigate("/login")}
@@ -131,6 +151,8 @@ export default function EncabezadoPublico() {
           </nav>
         )}
       </div>
+
+      {consultando && <ConsultaFolio onClose={() => setConsultando(false)} />}
     </header>
   );
 }
