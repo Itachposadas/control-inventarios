@@ -27,9 +27,13 @@ export const authApi = {
     return data;
   },
 
-  // Responde { msg, user } con la cuenta ya sin contraseña temporal
-  cambiarPassword: (actual, nueva) =>
-    request("/auth/password", { method: "PUT", body: { actual, nueva } }),
+  // Responde { msg, user, access_token } con la cuenta ya sin contraseña temporal.
+  // El cambio cierra las sesiones de los demás equipos; este sigue con el token nuevo.
+  async cambiarPassword(actual, nueva) {
+    const data = await request("/auth/password", { method: "PUT", body: { actual, nueva } });
+    if (data.access_token) localStorage.setItem(TOKEN_KEY, data.access_token);
+    return data;
+  },
 
   // Token nuevo para seguir con la sesión abierta
   async renovar() {

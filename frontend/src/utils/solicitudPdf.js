@@ -64,7 +64,11 @@ export async function descargarSolicitudPdf(p, ventana) {
   y = 54;
   texto(`Atlacomulco de Fabela, Méx., a ${fechaTxt}`, der, y, { alinear: "right" });
   texto(`Hora: ${horaTxt}`, der, y + INTERLINEA, { alinear: "right" });
-  if (p.folio) texto(`Folio: ${p.folio}`, der, y + INTERLINEA * 2, { negrita: true, alinear: "right" });
+  if (p.folio) {
+    // El código de consulta acompaña al folio para ver el avance desde la página de inicio
+    const folio = p.codigo_consulta ? `Folio: ${p.folio}   Código de consulta: ${p.codigo_consulta}` : `Folio: ${p.folio}`;
+    texto(folio, der, y + INTERLINEA * 2, { negrita: true, alinear: "right" });
+  }
   texto("ASUNTO: Solicitud de servicio vehicular", der, y + INTERLINEA * 3, { negrita: true, alinear: "right" });
 
   // ─── Destinatario ───

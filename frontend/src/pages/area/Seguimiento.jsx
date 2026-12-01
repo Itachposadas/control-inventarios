@@ -164,6 +164,11 @@ function Tarjeta({ p, primera }) {
           <div className="min-w-0">
             <p className="font-mono font-semibold text-institucional tracking-wide">{p.folio}</p>
             <p className="text-xs text-slate-500">
+              {p.codigo_consulta && (
+                <span title="Para consultar el avance desde la página de inicio">
+                  Código de consulta <span className="font-mono font-semibold text-slate-700">{p.codigo_consulta}</span> ·{" "}
+                </span>
+              )}
               Enviada el {fechaHora(p.fecha)}
               {p.solicitante_nombre && <> · Solicitó: {p.solicitante_nombre}</>}
             </p>

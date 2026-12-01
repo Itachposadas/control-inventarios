@@ -397,6 +397,12 @@ function Enviada({ datos, onOtra }) {
       <div className="mt-6 inline-block rounded-xl border-2 border-dashed border-institucional/30 bg-institucional/[0.03] px-8 py-4">
         <p className="text-xs font-medium text-slate-500">Tu folio</p>
         <p className="mt-0.5 text-2xl sm:text-3xl font-semibold font-mono text-institucional tracking-wide">{datos.folio}</p>
+        {datos.codigo_consulta && (
+          <p className="mt-1 text-xs text-slate-500">
+            Código de consulta:{" "}
+            <span className="font-mono font-semibold text-slate-700 tracking-wider">{datos.codigo_consulta}</span>
+          </p>
+        )}
       </div>
       <p className="mt-5 text-sm text-slate-700">
         Lleva la unidad al taller a más tardar el{" "}
@@ -405,7 +411,8 @@ function Enviada({ datos, onOtra }) {
         <span className="text-xs text-slate-500">Si no llega en ese plazo, la solicitud se cancela automáticamente.</span>
       </p>
       <p className="mt-3 text-xs text-slate-500">
-        Con este folio puedes consultar el avance en “Seguimiento”.
+        Con este folio puedes consultar el avance en “Seguimiento”, o desde la página de inicio con el folio y el
+        código de consulta.
       </p>
 
       <div className="mt-8 flex flex-col sm:flex-row justify-center gap-3">

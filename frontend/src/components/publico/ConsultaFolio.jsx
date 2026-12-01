@@ -1,8 +1,9 @@
 // src/components/publico/ConsultaFolio.jsx
 // Consulta pública del seguimiento: sin iniciar sesión, con el folio de la
 // solicitud (PET-…) o del servicio (SOL-…) se ve en qué etapa va la unidad.
-// Solo muestra la etapa y las fechas: el backend no envía placas, inventario,
-// la falla, quién solicitó ni el motivo de descarte.
+// Solo con el folio: la etapa y las fechas. Con el código de consulta (viene en
+// la carta) también el área y el vehículo. El backend nunca envía placas,
+// inventario, la falla, quién solicitó ni el motivo de descarte.
 import { useState } from "react";
 import { Search, Loader2, CarFront, CheckCircle2, Clock, CalendarX, XCircle, Building2 } from "lucide-react";
 import { Modal, Alerta, Insignia, Field, inputClass } from "../ui";
@@ -21,6 +22,7 @@ function fechaHora(iso) {
 
 export default function ConsultaFolio({ onClose }) {
   const [folio, setFolio] = useState("");
+  const [codigo, setCodigo] = useState("");
   const [buscando, setBuscando] = useState(false);
   const [error, setError] = useState("");
   const [resultado, setResultado] = useState(null);
@@ -34,7 +36,7 @@ export default function ConsultaFolio({ onClose }) {
     setError("");
     setResultado(null);
     try {
-      setResultado(await publicoApi.seguimiento(texto));
+      setResultado(await publicoApi.seguimiento(texto, codigo.trim()));
     } catch (err) {
       setError(err.message || "No se pudo consultar el folio");
     } finally {
@@ -51,8 +53,8 @@ export default function ConsultaFolio({ onClose }) {
       cerrarAlTocarFondo
     >
       <div className="p-6 space-y-5">
-        <form onSubmit={consultar} noValidate className="flex flex-col sm:flex-row sm:items-start gap-3">
-          <Field label="Folio" error={errores.folio} className="flex-1">
+        <form onSubmit={consultar} noValidate className="grid grid-cols-1 sm:grid-cols-[1fr_9rem_auto] sm:items-start gap-3">
+          <Field label="Folio" error={errores.folio}>
             <input
               value={folio}
               onChange={(e) => {
@@ -68,6 +70,18 @@ export default function ConsultaFolio({ onClose }) {
               className={`${inputClass} font-mono`}
             />
           </Field>
+          <Field label="Código (opcional)">
+            <input
+              value={codigo}
+              onChange={(e) => setCodigo(e.target.value.toUpperCase().replace(/\s/g, ""))}
+              placeholder="Código de la carta"
+              aria-describedby="ayuda-folio"
+              autoComplete="off"
+              spellCheck={false}
+              maxLength={12}
+              className={`${inputClass} font-mono`}
+            />
+          </Field>
           <button
             type="submit"
             disabled={buscando}
@@ -79,7 +93,8 @@ export default function ConsultaFolio({ onClose }) {
           </button>
         </form>
         <p id="ayuda-folio" className="-mt-3 text-xs text-slate-500">
-          El folio viene en la carta de solicitud (PET-…) o en el servicio del taller (SOL-…).
+          El folio y el código de consulta vienen en la carta de solicitud. Con el código también se muestran el
+          vehículo y el área.
         </p>
 
         {error && <Alerta>{error}</Alerta>}
@@ -104,6 +119,7 @@ function Resultado({ p }) {
         <Insignia tono={tono}>{texto}</Insignia>
       </div>
 
+      {p.completo ? (
       <div className="mt-3 flex items-center gap-3">
         <span className="w-9 h-9 rounded-xl bg-institucional/10 text-institucional flex items-center justify-center shrink-0">
           <CarFront size={18} />
@@ -121,6 +137,11 @@ function Resultado({ p }) {
           </span>
         )}
       </div>
+      ) : (
+        <p className="mt-3 text-xs text-slate-500">
+          Para ver el vehículo y el área, consulta también con el código que viene en la carta.
+        </p>
+      )}
 
       {p.servicio?.listo && (
         <Alerta tipo="exito" className="mt-4" icono={<CheckCircle2 size={16} />}>

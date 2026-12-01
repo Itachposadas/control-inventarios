@@ -132,7 +132,7 @@ const GUIA_AREA = [
       "Describe la falla que presenta la unidad (ej. “hace ruido al frenar”).",
       "Escribe el nombre completo de quien solicita y pulsa “Enviar solicitud”. No lleva firma.",
     ],
-    nota: "La fecha, la hora y el área se registran solas. Al enviar recibes un folio (ej. PET-2026-0001). En “Seguimiento” puedes descargar o imprimir la carta.",
+    nota: "La fecha, la hora y el área se registran solas. Al enviar recibes un folio (ej. PET-2026-0001) y un código de consulta. En “Seguimiento” puedes descargar o imprimir la carta; con el folio y el código también se consulta el avance desde la página de inicio.",
   },
   {
     icon: <History size={20} />,
@@ -256,14 +256,18 @@ const PREGUNTAS = [
   },
   {
     p: "Mi cuenta quedó bloqueada",
-    r: "Después de 5 intentos fallidos la cuenta se bloquea 15 minutos. Espera o pide al administrador que la desbloquee.",
+    r: "Después de 5 contraseñas incorrectas, el acceso se bloquea 15 minutos en ese equipo (desde otro equipo puedes seguir entrando). Espera o pide al administrador que la desbloquee.",
+  },
+  {
+    p: "Mi sesión se cerró sola",
+    r: "Por seguridad, la sesión dura como máximo 12 horas, y se cierra en todos los equipos cuando alguien cambia la contraseña de la cuenta. Vuelve a iniciar sesión.",
   },
   {
     p: "Me apareció “Tu sesión está por cerrarse”",
     r: "Si no usas el sistema por un rato, la sesión se cierra para proteger la información. Pulsa “Seguir conectado” para continuar.",
   },
   {
-    p: "Dice “Credenciales inválidas” pero mi contraseña es correcta",
+    p: "Dice “Usuario o contraseña incorrectos” pero mi contraseña es correcta",
     r: "Revisa que no esté activado Bloq Mayús; el sistema te avisa cuando lo está.",
   },
   {
