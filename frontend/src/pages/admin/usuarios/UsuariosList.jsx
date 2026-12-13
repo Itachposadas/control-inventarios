@@ -9,10 +9,11 @@ import ConfirmModal from "../../../components/ConfirmModal";
 import { usuariosApi } from "../../../api/usuarios";
 import {
   Users, Plus, Search, X, Eye, Pencil, Trash2, Shield, Package, Wrench, Building2,
-  Loader2,
+  
 } from "lucide-react";
 
 import { Boton, Alerta, Paginacion, Acciones } from "../../../components/ui";
+import Esqueleto from "../../../components/ui/Esqueleto";
 
 const POR_PAGINA = 20;
 
@@ -205,10 +206,7 @@ useEffect(() => {
       )}
 
       {loading ? (
-        <div className="flex items-center justify-center py-20 text-slate-500">
-          <Loader2 size={28} className="animate-spin" />
-          <span className="ml-3 text-sm">Cargando usuarios...</span>
-        </div>
+        <Esqueleto tipo="tabla" etiqueta="Cargando usuarios" />
       ) : usuarios.length === 0 ? (
         <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center">
           <Users size={48} className="mx-auto text-slate-300" />
@@ -222,7 +220,7 @@ useEffect(() => {
           <div className="overflow-x-auto">
             <table data-tour="tabla" className="w-full text-sm">
               <thead>
-                <tr className="bg-slate-50 text-slate-500 text-[11px] uppercase tracking-wide">
+                <tr className="bg-slate-50 text-slate-500 text-xs">
                   <th className="text-left font-medium px-3 sm:px-5 py-3">Usuario</th>
                   <th className="hidden lg:table-cell text-left font-medium px-5 py-3">Correo</th>
                   <th className="hidden md:table-cell text-left font-medium px-5 py-3">Rol</th>
@@ -284,10 +282,10 @@ useEffect(() => {
                           {u.activo ? "Activo" : "Inactivo"}
                         </span>
                         {u.bloqueado_hasta && (
-                          <span className="block mt-1 text-[11px] font-semibold text-red-700">Bloqueada</span>
+                          <span className="block mt-1 text-xs font-semibold text-red-700">Bloqueada</span>
                         )}
                         {!u.bloqueado_hasta && u.debe_cambiar_password && (
-                          <span className="block mt-1 text-[11px] text-amber-900">Contraseña temporal</span>
+                          <span className="block mt-1 text-xs text-amber-900">Contraseña temporal</span>
                         )}
                       </td>
                       <td className="px-3 sm:px-5 py-3">

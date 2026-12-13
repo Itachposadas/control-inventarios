@@ -17,6 +17,7 @@ import { ROLES } from "../../config/roles";
 import { TALLERES_FORANEOS, FORANEO_BASE } from "../../config/solicitudes";
 import { fechaCorta } from "../../config/reportes";
 import { Plus, Search, Loader2, Truck, CarFront, ChevronRight } from "lucide-react";
+import Esqueleto from "../../components/ui/Esqueleto";
 
 export default function OrdenesForaneas() {
   const navigate = useNavigate();
@@ -100,9 +101,7 @@ export default function OrdenesForaneas() {
       )}
 
       {loading ? (
-        <div className="flex items-center justify-center py-20 text-slate-500">
-          <Loader2 size={28} className="animate-spin" />
-        </div>
+        <Esqueleto tipo="tarjetas" etiqueta="Cargando órdenes foráneas" />
       ) : items.length === 0 ? (
         <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center">
           <Truck size={44} className="mx-auto text-slate-300" />
@@ -124,7 +123,7 @@ export default function OrdenesForaneas() {
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="bg-slate-50 text-slate-500 text-[11px] uppercase tracking-wide">
+                <tr className="bg-slate-50 text-slate-500 text-xs">
                   <th className="text-left font-medium px-5 py-3">Folio</th>
                   <th className="text-left font-medium px-5 py-3">Vehículo</th>
                   <th className="text-left font-medium px-5 py-3">Remitido a</th>
@@ -149,7 +148,7 @@ export default function OrdenesForaneas() {
                     <td className="px-5 py-3.5">
                       <div className="flex flex-wrap gap-1.5">
                         {TALLERES_FORANEOS.filter((t) => o.talleres[t.key]).map((t) => (
-                          <span key={t.key} className="text-[11px] px-2 py-0.5 rounded-md bg-slate-100 text-slate-700">
+                          <span key={t.key} className="text-xs px-2 py-0.5 rounded-md bg-slate-100 text-slate-700">
                             <span className="font-semibold">{t.label}:</span> {o.talleres[t.key]}
                           </span>
                         ))}
@@ -211,7 +210,7 @@ function ElegirIngreso({ onClose, onElegir }) {
                         {s.vehiculo?.numeroEconomico || s.vehiculo?.unidad || s.vehiculo?.noInventario}
                       </span>
                       <span className="flex items-center gap-2 mt-0.5">
-                        <span className="text-[11px] font-mono text-slate-500">{s.folio}</span>
+                        <span className="text-xs font-mono text-slate-500">{s.folio}</span>
                         <EstadoBadge estado={s.estado} />
                       </span>
                     </span>

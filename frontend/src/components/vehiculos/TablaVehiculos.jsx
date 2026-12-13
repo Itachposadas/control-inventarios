@@ -27,7 +27,7 @@ function Encabezado({ campo, orden, onOrdenar, className = "", children }) {
       <button
         type="button"
         onClick={() => onOrdenar(campo)}
-        className={`inline-flex items-center gap-1 min-h-[24px] -my-1 py-1 uppercase tracking-wide rounded
+        className={`inline-flex items-center gap-1 min-h-[24px] -my-1 py-1 rounded
                     hover:text-institucional transition ${activo ? "text-slate-700" : ""}`}
       >
         {children}
@@ -46,7 +46,7 @@ export default function TablaVehiculos({ vehiculos, orden, onOrdenar, onAbrir })
           Vehículos del catálogo. Pulsa el título de una columna para ordenar.
         </caption>
         <thead>
-          <tr className="bg-slate-50 text-slate-500 text-[11px] text-left">
+          <tr className="bg-slate-50 text-slate-500 text-xs text-left">
             <Encabezado campo="vehiculo" {...props}>Vehículo</Encabezado>
             <Encabezado campo="marca" {...props} className="hidden md:table-cell">Marca / año</Encabezado>
             <Encabezado campo="placas" {...props} className="hidden md:table-cell">Placas</Encabezado>

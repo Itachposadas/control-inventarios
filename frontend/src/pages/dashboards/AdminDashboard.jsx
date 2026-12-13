@@ -1,8 +1,8 @@
 // src/pages/dashboards/AdminDashboard.jsx
 // Panel de control del admin. Contesta primero "¿qué tengo que atender?":
 // estado del taller en una franja y, debajo, lo que espera una acción
-// (órdenes de compra y solicitudes de las áreas). Al final, las gráficas del
-// parque vehicular (vehículos por año y por área).
+// (órdenes de compra y solicitudes de las áreas). Al final, plegadas, las
+// gráficas del parque vehicular (vehículos por año y por área).
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAutoActualizar } from "../../hooks/useAutoActualizar";
@@ -20,7 +20,7 @@ import { ESTADOS, formatFecha } from "../../config/solicitudes";
 import { PLAZOS, plazoDe, textoVence } from "../../config/espera";
 import { moneda } from "../../config/reportes";
 import { Alerta } from "../../components/ui";
-import { Loader2, ShoppingCart, ChevronRight, CheckCircle2 } from "lucide-react";
+import { Loader2, ShoppingCart, ChevronRight, ChevronDown, CheckCircle2 } from "lucide-react";
 
 // Los primeros 4 pasos del servicio (el 5.º, entregada, ya no está en taller)
 const PASOS_TALLER = ESTADOS.filter((e) => e.value !== "entregada");
@@ -223,14 +223,8 @@ export default function AdminDashboard() {
             />
           </div>
 
-          {/* ─── Parque vehicular ─── */}
-          <div className="mt-5 grid grid-cols-1 xl:grid-cols-3 gap-5">
-            <div className="xl:col-span-2">
-              <VehiculosPorAnio data={stats?.por_anio || []} sinAnio={stats?.sin_anio || 0} />
-            </div>
-            {/* La dona ya trae la lista de áreas con su número de unidades */}
-            <DonutCard data={stats?.vehiculos_por_area || []} />
-          </div>
+          {/* ─── Parque vehicular: datos de inventario que casi no cambian; plegados ─── */}
+          <ParqueVehicular stats={stats} />
         </>
       )}
     </DashboardLayout>
@@ -238,6 +232,56 @@ export default function AdminDashboard() {
 }
 
 /* ───── Piezas ───── */
+
+// Barra de un renglón con el resumen del parque; un clic abre las dos gráficas.
+// Las gráficas se crean al abrir (Chart.js no mide bien dentro de algo oculto).
+function ParqueVehicular({ stats }) {
+  const [abierto, setAbierto] = useState(false);
+  const porAnio = stats?.por_anio || [];
+  const porArea = stats?.vehiculos_por_area || [];
+  const total = porArea.reduce((s, a) => s + a.total, 0);
+  const anios = porAnio.map((d) => d.anio);
+  const resumen = [
+    `${total} ${total === 1 ? "vehículo" : "vehículos"}`,
+    `${porArea.length} ${porArea.length === 1 ? "área" : "áreas"}`,
+    anios.length > 1 ? `${anios[0]} a ${anios[anios.length - 1]}` : anios[0],
+  ].filter(Boolean).join(" · ");
+
+  return (
+    <section data-tour="parque" className="mt-5">
+      <button
+        type="button"
+        onClick={() => setAbierto((a) => !a)}
+        aria-expanded={abierto}
+        aria-controls="parque-graficas"
+        className="group w-full flex items-center gap-3 px-5 py-4 bg-white rounded-2xl border border-slate-200
+                   text-left hover:border-institucional/30 transition"
+      >
+        <ChevronDown
+          size={18}
+          aria-hidden
+          className={`shrink-0 text-slate-400 group-hover:text-institucional transition-transform duration-200 ${abierto ? "" : "-rotate-90"}`}
+        />
+        <span className="min-w-0">
+          <span className="block text-base font-semibold text-slate-900">Parque vehicular</span>
+          <span className="block text-sm text-slate-600">{resumen}</span>
+        </span>
+        <span className="ml-auto text-sm font-medium text-institucional shrink-0">
+          {abierto ? "Ocultar gráficas" : "Ver gráficas"}
+        </span>
+      </button>
+      {abierto && (
+        <div id="parque-graficas" className="mt-5 grid grid-cols-1 xl:grid-cols-3 gap-5 animate-fade-in">
+          <div className="xl:col-span-2">
+            <VehiculosPorAnio data={porAnio} sinAnio={stats?.sin_anio || 0} />
+          </div>
+          {/* La dona ya trae la lista de áreas con su número de unidades */}
+          <DonutCard data={porArea} />
+        </div>
+      )}
+    </section>
+  );
+}
 
 function Fila({ onClick, marca, titulo, detalle, lado }) {
   return (

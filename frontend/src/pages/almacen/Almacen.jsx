@@ -17,6 +17,7 @@ import { menusForRole } from "../../config/menus";
 import { ROLES } from "../../config/roles";
 import { SOLICITUDES_BASE, formatFecha } from "../../config/solicitudes";
 import { Plus, Loader2, Package, Search, ArrowDownToLine, Scale, Pencil, AlertTriangle } from "lucide-react";
+import Esqueleto from "../../components/ui/Esqueleto";
 
 const PESTANAS = [
   { key: "existencias", label: "Existencias" },
@@ -144,9 +145,7 @@ function Existencias({ puedeCapturar }) {
       {error && <Alerta className="mb-4">{error}</Alerta>}
 
       {loading ? (
-        <div className="flex items-center justify-center py-20 text-slate-500">
-          <Loader2 size={28} className="animate-spin" />
-        </div>
+        <Esqueleto tipo="tabla" etiqueta="Cargando" />
       ) : error && materiales.length === 0 ? null : visibles.length === 0 ? (
         <div className={`${card} p-12 text-center`}>
           <Package size={44} className="mx-auto text-slate-300" />
@@ -164,7 +163,7 @@ function Existencias({ puedeCapturar }) {
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="bg-slate-50 text-slate-500 text-[11px] uppercase tracking-wide">
+                <tr className="bg-slate-50 text-slate-500 text-xs">
                   <th className="text-left font-medium px-3 sm:px-5 py-3">Material</th>
                   <th className="text-right font-medium px-3 sm:px-5 py-3">Existencia</th>
                   <th className="hidden md:table-cell text-right font-medium px-5 py-3">Mínimo</th>
@@ -451,9 +450,7 @@ function Movimientos({ base }) {
       {error && <Alerta className="mb-4">{error}</Alerta>}
 
       {!datos ? (
-        <div className="flex items-center justify-center py-20 text-slate-500">
-          <Loader2 size={28} className="animate-spin" />
-        </div>
+        <Esqueleto tipo="tabla" etiqueta="Cargando" />
       ) : datos.items.length === 0 ? (
         <div className={`${card} p-12 text-center`}>
           <Package size={44} className="mx-auto text-slate-300" />

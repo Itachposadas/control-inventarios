@@ -29,7 +29,8 @@ export function Cifra({ etiqueta, valor, detalle, onClick }) {
       {detalle && <span className="mt-1.5 block text-xs text-slate-500 leading-snug">{detalle}</span>}
     </>
   );
-  const clase = "bg-white text-left px-4 sm:px-5 py-4 min-w-0";
+  // Contenido arriba en todas las celdas (un botón lo centraría en vertical)
+  const clase = "bg-white text-left px-4 sm:px-5 py-4 min-w-0 flex flex-col justify-start";
   return onClick ? (
     <button
       onClick={onClick}

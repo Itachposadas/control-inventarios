@@ -215,7 +215,7 @@ export default function VehiculoDetail() {
                     {row.icon}
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="text-[11px] uppercase tracking-wide text-slate-500 font-semibold">
+                    <p className="text-xs text-slate-500 font-semibold">
                       {row.label}
                     </p>
                     <p className={`mt-0.5 text-sm text-slate-800 break-all ${row.mono ? "font-mono" : ""}`}>

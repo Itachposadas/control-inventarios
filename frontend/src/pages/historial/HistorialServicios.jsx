@@ -17,6 +17,7 @@ import { menusForRole } from "../../config/menus";
 import { ROLES } from "../../config/roles";
 import { SOLICITUDES_BASE, formatFecha, formatMoneda } from "../../config/solicitudes";
 import { Search, Loader2, CarFront, ChevronRight, History, Wrench, CalendarClock } from "lucide-react";
+import Esqueleto from "../../components/ui/Esqueleto";
 
 const FILTROS_PREVENTIVO = [
   { valor: "", label: "Todas las unidades" },
@@ -143,7 +144,7 @@ export default function HistorialServicios() {
           </div>
 
           {datos === null ? (
-            <div className="flex justify-center py-14 text-slate-500"><Loader2 size={24} className="animate-spin" /></div>
+            <div className="p-4"><Esqueleto tipo="tabla" etiqueta="Cargando servicios" /></div>
           ) : lista.length === 0 ? (
             <div className="px-5 py-10 text-center">
               <History size={34} className="mx-auto text-slate-300" />
@@ -178,13 +179,13 @@ export default function HistorialServicios() {
                           <span className="block text-xs text-slate-500 truncate">
                             {[x.placas, x.no_inventario, x.area].filter(Boolean).join(" · ")}
                           </span>
-                          <span className="block text-[11px] text-slate-500 mt-0.5">
+                          <span className="block text-xs text-slate-500 mt-0.5">
                             {x.servicios} {x.servicios === 1 ? "servicio" : "servicios"} · Último {formatFecha(x.ultimo)}
                             {x.en_taller && <span className="font-semibold text-amber-900"> · En taller</span>}
                           </span>
                           {x.preventivo && x.preventivo.estado !== "al_dia" && (
                             <span
-                              className={`mt-1 inline-flex items-center gap-1 text-[11px] font-semibold px-1.5 py-0.5 rounded
+                              className={`mt-1 inline-flex items-center gap-1 text-xs font-semibold px-1.5 py-0.5 rounded
                                 ${x.preventivo.estado === "vencido" ? "bg-red-50 text-red-700" : "bg-amber-50 text-amber-900"}`}
                             >
                               <CalendarClock size={11} />

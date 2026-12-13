@@ -59,7 +59,7 @@ export default function SolicitudesTable({
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
-            <tr className="bg-slate-50 text-slate-500 text-[11px] uppercase tracking-wide">
+            <tr className="bg-slate-50 text-slate-500 text-xs">
               <th className="text-left font-medium px-5 py-3">Folio</th>
               <th className="text-left font-medium px-5 py-3">Vehículo</th>
               <th className="text-left font-medium px-5 py-3">Tipo</th>

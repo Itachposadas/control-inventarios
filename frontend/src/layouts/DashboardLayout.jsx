@@ -67,7 +67,7 @@ export default function DashboardLayout({
             className="h-11 w-auto object-contain shrink-0"
           />
           <div className="min-w-0">
-            <p className="text-[11px] uppercase tracking-wide whitespace-nowrap text-institucional font-semibold leading-tight">
+            <p className="text-sm whitespace-nowrap text-institucional font-semibold leading-tight">
               Parque Vehicular
             </p>
             <p className="text-xs text-slate-500 leading-tight truncate">
@@ -78,7 +78,7 @@ export default function DashboardLayout({
 
         {/* Navegación principal */}
         <nav ref={navRef} aria-label="Menú principal" className="flex-1 overflow-y-auto py-3">
-          <p className="px-5 py-2 text-[11px] uppercase tracking-wider text-slate-500 font-semibold">
+          <p className="px-5 py-2 text-xs text-slate-500 font-semibold">
             Navegación
           </p>
 
@@ -113,7 +113,7 @@ export default function DashboardLayout({
                     <span className="flex-1 truncate">{item.label}</span>
                     {item.badge && (
                       <span
-                        className={`text-[10px] font-semibold px-1.5 py-0.5 rounded
+                        className={`text-xs font-semibold px-1.5 py-0.5 rounded
                           ${active ? "bg-white text-institucional" : "bg-institucional text-white"}`}
                       >
                         {item.badge}
@@ -128,7 +128,7 @@ export default function DashboardLayout({
           {/* Sección secundaria */}
           {secondaryMenu.length > 0 && (
             <>
-              <p className="px-5 pt-5 pb-2 text-[11px] uppercase tracking-wider text-slate-500 font-semibold">
+              <p className="px-5 pt-5 pb-2 text-xs text-slate-500 font-semibold">
                 Sistema
               </p>
               <ul className="space-y-1 px-2">

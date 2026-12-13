@@ -13,10 +13,11 @@ import { ordenarVehiculos } from "../../../utils/vehiculo";
 import VehiculoModal from "../../../components/vehiculos/VehiculoModal";
 import { vehiculosApi } from "../../../api/vehiculos";
 import {
-  CarFront, Loader2, Plus,
+  CarFront, Plus,
 } from "lucide-react";
 
 import { Boton, Alerta, Paginacion } from "../../../components/ui";
+import Esqueleto from "../../../components/ui/Esqueleto";
 
 const POR_PAGINA = 24;
 
@@ -149,10 +150,7 @@ useEffect(() => {
       )}
 
       {loading ? (
-        <div className="flex items-center justify-center py-20 text-slate-500">
-          <Loader2 size={28} className="animate-spin" />
-          <span className="ml-3 text-sm">Cargando vehículos...</span>
-        </div>
+        <Esqueleto tipo="tabla" etiqueta="Cargando vehículos" />
       ) : vehiculos.length === 0 ? (
         <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center">
           <CarFront size={48} className="mx-auto text-slate-300" />

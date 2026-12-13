@@ -159,7 +159,7 @@ function RanuraFoto({ def, solicitudId, foto, puedeSubir, onActualizada, onAmpli
           <div className="w-full h-full flex flex-col items-center justify-center text-center px-3
                           border-2 border-dashed border-slate-200 rounded-xl">
             <Camera size={26} className="text-slate-300" />
-            <p className="mt-1.5 text-[11px] text-slate-500">{def.requisito}</p>
+            <p className="mt-1.5 text-xs text-slate-500">{def.requisito}</p>
           </div>
         )}
 
@@ -171,7 +171,7 @@ function RanuraFoto({ def, solicitudId, foto, puedeSubir, onActualizada, onAmpli
       </div>
 
       {foto && (
-        <p className="mt-1.5 text-[11px] text-slate-500 truncate">
+        <p className="mt-1.5 text-xs text-slate-500 truncate">
           {foto.subido_por} · {formatFecha(foto.fecha, true)}
         </p>
       )}

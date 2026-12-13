@@ -243,7 +243,7 @@ def _filtro_plazo(query, plazo):
 def listar():
     """?estado=pendiente|atendida|descartada|vencida|todas &orden=antiguas|recientes
     Con ?pagina=N además: &q= (folio, vehículo, placas, solicitante, falla) &area= &plazo=vigente|por_vencer
-    y responde {items, total, pagina, paginas, conteo, areas}."""
+    y responde {items, total, pagina, paginas, conteo, areas, vencidas, por_estado}."""
     estado = (request.args.get("estado") or "pendiente").strip()
     # Pendientes: las que llevan más tiempo esperando van primero (son prioridad)
     orden = (request.args.get("orden") or ("antiguas" if estado == "pendiente" else "recientes")).strip()
@@ -298,9 +298,17 @@ def listar():
             "archivadas": base.filter(PeticionServicio.archivada_at.isnot(None)).count(),
         }
 
+    # Cuántas hay en cada pestaña (sin filtros; las vencidas, solo las de la bandeja)
+    por_estado = dict(
+        db.session.query(PeticionServicio.estado, db.func.count(PeticionServicio.id))
+        .filter(db.or_(PeticionServicio.estado != "vencida", PeticionServicio.archivada_at.is_(None)))
+        .group_by(PeticionServicio.estado)
+        .all()
+    )
+
     items, info = paginar(query, por_defecto=10)
     return jsonify({**info, "items": [p.to_dict() for p in items], "conteo": conteo,
-                    "areas": areas, "vencidas": vencidas}), 200
+                    "areas": areas, "vencidas": vencidas, "por_estado": por_estado}), 200
 
 
 # ─── Limpiar vencidas: las quita de la bandeja sin borrarlas ───

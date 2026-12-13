@@ -204,8 +204,11 @@ const PANEL_ADMIN = [
     texto: "Unidades que ya deben volver a revisión: 6 meses después de su último servicio.",
   },
   { el: t("actividad"), titulo: "Actividad reciente", texto: "Los últimos movimientos registrados en el sistema." },
-  { el: t("por-anio"), titulo: "Vehículos por año", texto: "Cuántas unidades hay según su año de modelo." },
-  { el: t("por-area"), titulo: "Vehículos por área", texto: "Cómo se reparten las unidades entre las áreas." },
+  {
+    el: t("parque"),
+    titulo: "Parque vehicular",
+    texto: "Cuántas unidades hay y de qué años. Pulsa “Ver gráficas” para verlas por año de modelo y por área.",
+  },
 ];
 
 const PANEL_MECANICO = [

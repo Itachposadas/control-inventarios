@@ -11,7 +11,8 @@ import { inputClass, Alerta } from "../../components/ui";
 import { solicitudesApi } from "../../api/solicitudes";
 import { MECANICO_MENU, MECANICO_SECONDARY_MENU } from "../../config/menus";
 import { ESTADOS, PRIORIDADES } from "../../config/solicitudes";
-import { Search, Loader2 } from "lucide-react";
+import { Search } from "lucide-react";
+import Esqueleto from "../../components/ui/Esqueleto";
 
 const BASE = "/mecanico/reparaciones";
 const FILTROS_INICIALES = { q: "", estado: "", prioridad: "" };
@@ -102,10 +103,7 @@ export default function SolicitudesList({
       )}
 
       {loading ? (
-        <div className="flex items-center justify-center py-20 text-slate-500">
-          <Loader2 size={28} className="animate-spin" />
-          <span className="ml-3 text-sm">Cargando solicitudes...</span>
-        </div>
+        <Esqueleto tipo="tabla" etiqueta="Cargando solicitudes" />
       ) : (
         <SolicitudesTable
           items={items}

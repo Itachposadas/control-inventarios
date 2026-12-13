@@ -269,8 +269,8 @@ export default function SolicitudDetail() {
     <DashboardLayout
       menu={menu}
       secondaryMenu={secondaryMenu}
-      title={esMecanico ? `Servicio: ${nombreVehiculo}` : `Servicio ${s.folio}`}
-      subtitle={`${TIPO_LABEL[s.tipo]} · Recibido ${formatFecha(s.fecha_ingreso)}`}
+      title={`Servicio ${s.folio}`}
+      subtitle={`${nombreVehiculo} · ${TIPO_LABEL[s.tipo]} · Recibido ${formatFecha(s.fecha_ingreso)}`}
     >
       <button
         onClick={volver}
@@ -331,7 +331,7 @@ export default function SolicitudDetail() {
           }`}
         >
           <div className="flex-1 min-w-0">
-            <p className={`text-xs font-semibold uppercase tracking-wide ${entregada ? "text-emerald-700" : "text-institucional"}`}>
+            <p className={`text-xs font-semibold ${entregada ? "text-emerald-700" : "text-institucional"}`}>
               {entregada ? "Listo" : "¿Qué sigue?"}
             </p>
             <p className="mt-1 text-lg font-semibold text-slate-800 leading-snug">{paso.texto}</p>
@@ -502,7 +502,7 @@ export default function SolicitudDetail() {
                 return (
                   <li key={e.value} className="flex items-center gap-3">
                     <span
-                      className={`w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-semibold shrink-0 transition-colors duration-300
+                      className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-semibold shrink-0 transition-colors duration-300
                         ${noAplica ? "bg-slate-100 text-slate-400"
                           : hecho ? "bg-emerald-700 text-white"
                           : actual ? "bg-institucional text-white"
@@ -568,7 +568,7 @@ export default function SolicitudDetail() {
                       className={`${inputClass} pl-7`}
                     />
                   </div>
-                  <p className="mt-1 text-[11px] text-slate-500">Se llena solo con el total de la orden de compra.</p>
+                  <p className="mt-1 text-xs text-slate-500">Se llena solo con el total de la orden de compra.</p>
                 </Field>
                 {s.fecha_entrega && (
                   <Field label="Fecha de entrega">
@@ -588,7 +588,7 @@ export default function SolicitudDetail() {
                     <span className="text-slate-600">{e.accion.charAt(0).toLowerCase() + e.accion.slice(1)}</span>
                   </p>
                   {e.nota && <p className="text-xs text-slate-500 mt-0.5">“{e.nota}”</p>}
-                  <p className="text-[11px] text-slate-500 mt-0.5">{formatFecha(e.fecha, true)}</p>
+                  <p className="text-xs text-slate-500 mt-0.5">{formatFecha(e.fecha, true)}</p>
                 </li>
               ))}
             </ul>

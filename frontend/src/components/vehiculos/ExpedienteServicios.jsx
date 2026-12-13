@@ -165,7 +165,7 @@ function Servicio({ s, onAbrir }) {
 function Dato({ titulo, texto, vacio = "—" }) {
   return (
     <div className="rounded-xl bg-slate-50 px-3 py-2 min-w-0">
-      <dt className="text-[11px] uppercase tracking-wide text-slate-500">{titulo}</dt>
+      <dt className="text-xs text-slate-500">{titulo}</dt>
       <dd className="mt-0.5 text-slate-800 whitespace-pre-line line-clamp-4">{texto || vacio}</dd>
     </div>
   );

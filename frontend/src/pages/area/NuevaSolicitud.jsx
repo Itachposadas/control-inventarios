@@ -202,7 +202,7 @@ function ElegirVehiculo({ area, onElegir }) {
                     <span className="block text-xs text-slate-500 truncate">
                       {[v.marca, v.modelo, v.placas && `Placas ${v.placas}`].filter(Boolean).join(" · ")}
                     </span>
-                    <span className="block text-[11px] text-slate-500 font-mono truncate">{v.noInventario}</span>
+                    <span className="block text-xs text-slate-500 font-mono truncate">{v.noInventario}</span>
                     {ocupado && (
                       <span className="block mt-1.5 text-xs text-slate-600">{motivoBloqueo(v)}</span>
                     )}
@@ -374,7 +374,7 @@ function useReloj() {
 function DatoGeneral({ etiqueta, valor }) {
   return (
     <div className="bg-slate-50 px-4 py-3 min-w-0">
-      <dt className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">{etiqueta}</dt>
+      <dt className="text-xs font-semibold text-slate-500">{etiqueta}</dt>
       <dd className="mt-0.5 text-sm font-semibold text-slate-800 break-words">{valor || "—"}</dd>
     </div>
   );
@@ -468,7 +468,7 @@ function Cargando() {
 
 function Etiqueta({ children }) {
   return (
-    <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 shrink-0">
+    <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 shrink-0">
       {children}
     </span>
   );

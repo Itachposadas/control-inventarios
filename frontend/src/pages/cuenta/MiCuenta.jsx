@@ -64,7 +64,7 @@ function Dato({ icon, label, value }) {
         {icon}
       </span>
       <div className="min-w-0">
-        <p className="text-[11px] uppercase tracking-wide text-slate-500 font-semibold">{label}</p>
+        <p className="text-xs text-slate-500 font-semibold">{label}</p>
         <p className="text-slate-800 truncate">{value || "—"}</p>
       </div>
     </li>

@@ -293,7 +293,7 @@ function TablaSolicitudes({ filas }) {
     <div className="overflow-x-auto -mx-5">
       <table className="w-full text-sm min-w-[640px]">
         <thead>
-          <tr className="text-[11px] uppercase tracking-wide text-slate-500 border-b border-slate-200">
+          <tr className="text-xs text-slate-500 border-b border-slate-200">
             <th className="px-5 py-2 text-left font-medium">Área</th>
             <th className="px-3 py-2 text-right font-medium">Enviadas</th>
             <th className="px-3 py-2 text-right font-medium">Atendidas</th>
@@ -386,7 +386,7 @@ function InventarioParque() {
         >
           <table className="w-full text-sm">
             <thead>
-              <tr className="text-[11px] uppercase tracking-wide text-slate-500">
+              <tr className="text-xs text-slate-500">
                 <th className="text-left font-semibold pb-2">Área</th>
                 <th className="text-right font-semibold pb-2 w-44">Vehículos</th>
               </tr>
@@ -418,7 +418,7 @@ function TablaProporcion({ filas, columna }) {
   return (
     <table className="w-full text-sm">
       <thead>
-        <tr className="text-[11px] uppercase tracking-wide text-slate-500">
+        <tr className="text-xs text-slate-500">
           <th className="text-left font-semibold pb-2">{columna}</th>
           <th className="text-right font-semibold pb-2 w-20">Servicios</th>
           <th className="text-right font-semibold pb-2 w-44">Gasto</th>
@@ -451,7 +451,7 @@ function TablaVehiculos({ filas }) {
     <div className="overflow-x-auto -mx-5">
       <table className="w-full text-sm">
         <thead>
-          <tr className="text-[11px] uppercase tracking-wide text-slate-500 border-b border-slate-100">
+          <tr className="text-xs text-slate-500 border-b border-slate-100">
             <th className="hidden sm:table-cell text-left font-semibold px-5 py-2 w-8">#</th>
             <th className="text-left font-semibold pl-5 sm:pl-2 pr-2 py-2">Vehículo</th>
             <th className="text-right font-semibold px-2 py-2">

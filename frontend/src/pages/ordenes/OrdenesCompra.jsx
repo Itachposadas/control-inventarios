@@ -15,7 +15,8 @@ import { ADMIN_MENU, ADMIN_SECONDARY_MENU } from "../../config/menus";
 import { formatFecha, formatMoneda } from "../../config/solicitudes";
 import { descargarOrdenCompraPdf } from "../../utils/pdfs";
 import { DATOS_CLIENTE } from "../../config/ordenCompra";
-import { Loader2, Inbox, CarFront, Building2, Wrench, FileDown, ClipboardCheck, Save } from "lucide-react";
+import { Inbox, CarFront, Building2, Wrench, FileDown, ClipboardCheck, Save } from "lucide-react";
+import Esqueleto from "../../components/ui/Esqueleto";
 
 const PESTANAS = [
   { valor: "enviada", label: "Por atender" },
@@ -74,9 +75,7 @@ export default function OrdenesCompra() {
       {error && <Alerta className="mb-4">{error}</Alerta>}
 
       {loading ? (
-        <div className="flex items-center justify-center py-20 text-slate-500">
-          <Loader2 size={28} className="animate-spin" />
-        </div>
+        <Esqueleto tipo="tarjetas" etiqueta="Cargando órdenes de compra" />
       ) : items.length === 0 ? (
         <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center">
           <Inbox size={44} className="mx-auto text-slate-300" />
@@ -118,7 +117,7 @@ export default function OrdenesCompra() {
                 </div>
 
                 <div className="mx-5 mb-3 rounded-xl bg-slate-50 px-3 py-2">
-                  <p className="text-[11px] uppercase tracking-wide text-slate-500">Diagnóstico</p>
+                  <p className="text-xs text-slate-500">Diagnóstico</p>
                   <p className="text-sm text-slate-700 whitespace-pre-line line-clamp-3">{o.servicio.fallas}</p>
                 </div>
 
@@ -270,7 +269,7 @@ function AtenderOrden({ orden, onClose, onGuardada, onAtendida }) {
               ["Teléfono", DATOS_CLIENTE.telefono],
             ].map(([etiqueta, valor]) => (
               <div key={etiqueta} className="bg-slate-50 px-3 py-2">
-                <dt className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">{etiqueta}</dt>
+                <dt className="text-xs font-semibold text-slate-500">{etiqueta}</dt>
                 <dd className="mt-0.5 font-medium text-slate-800">{valor}</dd>
               </div>
             ))}

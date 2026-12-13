@@ -2,7 +2,7 @@
 // PÁGINA DE INICIO (pública). Solo explica cómo pedir servicio: no muestra
 // áreas, vehículos ni solicitudes reales. Cada área entra con su propia cuenta
 // (la crea el administrador) y solo ve lo de su área.
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
   KeyRound, ClipboardList, CarFront, Search, ArrowRight, Building2, Info,
@@ -10,6 +10,7 @@ import {
 import { MarcaAgua } from "../components/ui";
 import EncabezadoPublico from "../components/publico/EncabezadoPublico";
 import PiePublico from "../components/publico/PiePublico";
+import ConsultaFolio from "../components/publico/ConsultaFolio";
 
 const PASOS = [
   {
@@ -36,6 +37,7 @@ const PASOS = [
 
 export default function Inicio() {
   const navigate = useNavigate();
+  const [consultando, setConsultando] = useState(false);
   const { hash } = useLocation();
 
   // El enlace «Cómo funciona» puede venir de otra página (/#como-funciona)
@@ -70,7 +72,7 @@ export default function Inicio() {
         <div className="max-w-4xl mx-auto px-5 sm:px-6 lg:px-8 pt-28 pb-14 sm:pt-40 sm:pb-24 text-center">
           <div className="animate-fade-up">
             <p className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10
-                          px-3 sm:px-3.5 py-1.5 text-[11px] sm:text-xs font-semibold tracking-wide">
+                          px-3 sm:px-3.5 py-1.5 text-xs font-semibold tracking-wide">
               <Building2 size={14} className="text-white/80" />
               Gobierno Municipal de Atlacomulco
             </p>
@@ -87,15 +89,28 @@ export default function Inicio() {
               Acceso exclusivo para el personal autorizado del H. Ayuntamiento de Atlacomulco.
             </p>
 
-            <button
-              onClick={() => navigate("/login")}
-              className="group mt-8 sm:mt-10 w-full max-w-xs sm:w-auto sm:max-w-none inline-flex items-center justify-center gap-2
-                         px-7 py-3.5 rounded-lg bg-white text-institucional font-bold text-base shadow-md
-                         hover:bg-slate-50 active:scale-[0.98] focus:outline-none focus-visible:ring-4 focus-visible:ring-white/40 transition"
-            >
-              Ingresar al sistema
-              <ArrowRight size={19} className="group-hover:translate-x-1 transition" />
-            </button>
+            {/* Ingresar (principal) y, para quien no tiene cuenta, consultar un folio */}
+            <div className="mt-8 sm:mt-10 flex flex-col sm:flex-row items-center justify-center gap-3">
+              <button
+                onClick={() => navigate("/login")}
+                className="group w-full max-w-xs sm:w-auto sm:max-w-none inline-flex items-center justify-center gap-2
+                           px-7 py-3.5 rounded-lg bg-white text-institucional font-bold text-base shadow-md
+                           hover:bg-slate-50 active:scale-[0.98] focus:outline-none focus-visible:ring-4 focus-visible:ring-white/40 transition"
+              >
+                Ingresar al sistema
+                <ArrowRight size={19} className="group-hover:translate-x-1 transition" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setConsultando(true)}
+                className="w-full max-w-xs sm:w-auto sm:max-w-none inline-flex items-center justify-center gap-2
+                           px-7 py-3.5 rounded-lg border-2 border-white/70 text-white font-bold text-base
+                           hover:bg-white/10 active:scale-[0.98] focus:outline-none focus-visible:ring-4 focus-visible:ring-white/40 transition"
+              >
+                <Search size={19} aria-hidden />
+                Consultar folio
+              </button>
+            </div>
           </div>
         </div>
       </section>
@@ -138,6 +153,7 @@ export default function Inicio() {
       </main>
 
       <PiePublico />
+      {consultando && <ConsultaFolio onClose={() => setConsultando(false)} />}
     </div>
   );
 }

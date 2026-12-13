@@ -24,12 +24,13 @@ import { PLAZOS, DIAS_LIMITE, plazoDe, textoVence, fechaCorta, aFecha } from "..
 import TablaMateriales from "../../components/peticiones/TablaMateriales";
 import { descargarSolicitudPdf } from "../../utils/pdfs";
 import {
-  Loader2, Inbox, CarFront, XCircle, Building2, Clock, FileDown, UserRound,
+  Inbox, CarFront, XCircle, Building2, Clock, FileDown, UserRound,
   CheckCircle2, ArrowRight, Search, Archive, ArrowLeft, Eye,
 } from "lucide-react";
 import { useCamposVacios } from "../../hooks/useCamposVacios";
 import ConfirmModal from "../../components/ConfirmModal";
 import { nombreVehiculo } from "../../utils/vehiculo";
+import Esqueleto from "../../components/ui/Esqueleto";
 
 const PESTANAS = [
   { valor: "pendiente", label: "Pendientes" },
@@ -149,6 +150,7 @@ export default function PeticionesAreas() {
   const visibles = datos?.items || [];
   const areas = datos?.areas || [];
   const conteo = datos?.conteo || {};
+  const porEstado = datos?.por_estado || {};
   const hayFiltro = Boolean(buscar || area || plazo);
   const vencidas = datos?.vencidas; // { en_bandeja, archivadas } solo en la pestaña Vencidas
 
@@ -185,6 +187,12 @@ export default function PeticionesAreas() {
             }`}
           >
             {t.label}
+            {/* Cuántas hay en la pestaña */}
+            {porEstado[t.valor] > 0 && (
+              <span className={`ml-1 sm:ml-1.5 text-xs tabular-nums ${estado === t.valor ? "text-institucional" : "text-slate-500"}`}>
+                {porEstado[t.valor]}
+              </span>
+            )}
           </button>
         ))}
       </div>
@@ -289,9 +297,7 @@ export default function PeticionesAreas() {
       {error && <Alerta className="mb-4">{error}</Alerta>}
 
       {loading && !datos ? (
-        <div className="flex items-center justify-center py-20 text-slate-500">
-          <Loader2 size={28} className="animate-spin" />
-        </div>
+        <Esqueleto tipo="tarjetas" etiqueta="Cargando solicitudes" />
       ) : visibles.length === 0 ? (
         <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center">
           <Inbox size={44} className="mx-auto text-slate-300" />
@@ -322,7 +328,7 @@ export default function PeticionesAreas() {
                   <span className="font-mono text-xs font-semibold text-institucional">{p.folio}</span>
                   {prio && (
                     <span
-                      className={`inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full ${prio.chip}`}
+                      className={`inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full ${prio.chip}`}
                       title={`${prio.label}. Fecha límite: ${fechaCorta(prio.vence)}`}
                     >
                       <Clock size={11} aria-hidden />
@@ -330,7 +336,7 @@ export default function PeticionesAreas() {
                     </span>
                   )}
                   {p.estado === "vencida" && (
-                    <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-red-100 text-red-700">
+                    <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-red-100 text-red-700">
                       Vencida
                     </span>
                   )}
@@ -349,16 +355,23 @@ export default function PeticionesAreas() {
                       .filter(Boolean)
                       .join(" · ")}
                   </p>
-                  <p className="mt-1 inline-flex items-center gap-1.5 text-xs font-medium text-slate-600">
-                    <Building2 size={13} />
-                    {p.area || "Sin área"}
+                  <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-600">
+                    <span className="inline-flex items-center gap-1.5 font-medium">
+                      <Building2 size={13} aria-hidden />
+                      {p.area || "Sin área"}
+                    </span>
+                    {p.solicitante_nombre && (
+                      <span className="inline-flex items-center gap-1.5 min-w-0">
+                        <UserRound size={13} className="text-slate-500 shrink-0" aria-hidden />
+                        <span className="text-slate-500">Solicita:</span>
+                        <span className="font-semibold text-slate-800 break-words">{p.solicitante_nombre}</span>
+                      </span>
+                    )}
                   </p>
                 </div>
               </div>
 
               <Falla p={p} />
-
-              <Solicitante p={p} />
 
               <div data-tour={i === 0 ? "acciones" : undefined} className="mt-auto px-5 py-3 border-t border-slate-100 flex flex-wrap items-center justify-end gap-2">
                 {p.estado === "pendiente" && esMecanico && (
@@ -493,14 +506,30 @@ export default function PeticionesAreas() {
   );
 }
 
-// Lo que el área escribió en su carta. Las solicitudes anteriores al cambio no
-// tienen descripción: muestran los materiales que pidieron.
+// Lo que el área escribió en su carta. Desde tablet va en una línea con
+// "Ver más" (la tarjeta queda baja); en celular se ve como antes, hasta 6 líneas.
+// Las solicitudes anteriores al cambio no tienen descripción: muestran los
+// materiales que pidieron.
 function Falla({ p }) {
+  const [completa, setCompleta] = useState(false);
   if (p.descripcion_falla) {
+    const larga = p.descripcion_falla.length > 90 || p.descripcion_falla.includes("\n");
     return (
       <div className="mx-5 mb-4 rounded-xl bg-slate-50 border border-slate-100 px-4 py-3">
-        <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Falla que presenta</p>
-        <p className="mt-1 text-sm text-slate-700 whitespace-pre-line break-words line-clamp-6">{p.descripcion_falla}</p>
+        <p className={`text-sm text-slate-700 whitespace-pre-line break-words ${completa ? "" : "line-clamp-6 sm:line-clamp-1"}`}>
+          <span className="font-semibold text-slate-600">Falla: </span>
+          {p.descripcion_falla}
+        </p>
+        {larga && (
+          <button
+            type="button"
+            onClick={() => setCompleta((c) => !c)}
+            aria-expanded={completa}
+            className="hidden sm:inline mt-1 text-xs font-medium text-institucional hover:underline rounded"
+          >
+            {completa ? "Ver menos" : "Ver más"}
+          </button>
+        )}
       </div>
     );
   }
@@ -512,18 +541,6 @@ function Falla({ p }) {
     );
   }
   return null;
-}
-
-// Quién hace la solicitud (la cuenta del área la usan varias personas)
-function Solicitante({ p }) {
-  if (!p.solicitante_nombre) return null;
-  return (
-    <p className="mx-5 mb-4 inline-flex items-center gap-2 text-sm text-slate-600 min-w-0">
-      <UserRound size={15} className="text-slate-500 shrink-0" />
-      <span className="text-slate-500">Solicita:</span>
-      <span className="font-semibold text-slate-800 break-words">{p.solicitante_nombre}</span>
-    </p>
-  );
 }
 
 function Chip({ activo, onClick, children }) {

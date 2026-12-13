@@ -265,7 +265,7 @@ function Label({ children, required = false, htmlFor }) {
 function Grupo({ titulo, children }) {
   return (
     <fieldset>
-      <legend className="mb-3 text-xs font-semibold uppercase tracking-wide text-slate-500">{titulo}</legend>
+      <legend className="mb-3 text-xs font-semibold text-slate-500">{titulo}</legend>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">{children}</div>
     </fieldset>
   );

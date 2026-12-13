@@ -11,13 +11,14 @@ import { solicitudesApi } from "../../api/solicitudes";
 import { pasoSiguiente, EN_TALLER } from "../../config/solicitudes";
 import { useAuth } from "../../context/AuthContext";
 import {
-  Inbox, Camera, Hammer, Loader2, CarFront, ChevronRight, CheckCircle2,
+  Inbox, Camera, ArrowRight, Hammer, CarFront, ChevronRight, CheckCircle2,
 } from "lucide-react";
 
 import { Alerta } from "../../components/ui";
 import AvisosPreventivo from "../../components/dashboard/AvisosPreventivo";
 import RezagoAreas from "../../components/dashboard/RezagoAreas";
 import { nombreVehiculo } from "../../utils/vehiculo";
+import Esqueleto from "../../components/ui/Esqueleto";
 const ACTIVAS = EN_TALLER;
 
 const ACCIONES = [
@@ -106,10 +107,7 @@ export default function MecanicoDashboard() {
       <p className="text-sm text-slate-600 mb-3">Toca uno para seguir con su reparación</p>
 
       {loading ? (
-        <div className="flex items-center justify-center py-16 text-slate-500">
-          <Loader2 size={28} className="animate-spin" />
-          <span className="ml-3 text-sm">Cargando...</span>
-        </div>
+        <Esqueleto tipo="tarjetas" etiqueta="Cargando" />
       ) : error ? (
         <Alerta>{error}</Alerta>
       ) : activas.length === 0 ? (
@@ -139,7 +137,9 @@ export default function MecanicoDashboard() {
                       </span>
                       <EstadoBadge estado={s.estado} />
                     </span>
-                    <span className="block text-sm text-institucional font-medium mt-1">
+                    {/* Gris oscuro con flecha: el guinda se reserva para acciones y lo activo */}
+                    <span className="flex items-start gap-1.5 text-sm text-slate-700 font-medium mt-1">
+                      <ArrowRight size={15} className="shrink-0 mt-0.5 text-slate-500" aria-hidden />
                       {pasoSiguiente(s).texto}
                     </span>
                     <span className="block text-xs text-slate-500 mt-0.5">

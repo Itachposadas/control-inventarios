@@ -80,7 +80,7 @@ export default function PasoEntrega({ s, editable, fotosCompletas, onEntregada }
         <dl className="grid grid-cols-2 lg:grid-cols-3 gap-px rounded-xl border border-slate-200 bg-slate-200 overflow-hidden">
           {datos.map(([etiqueta, valor]) => (
             <div key={etiqueta} className="bg-slate-50 px-3 py-2.5 min-w-0">
-              <dt className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">{etiqueta}</dt>
+              <dt className="text-xs font-semibold text-slate-500">{etiqueta}</dt>
               <dd className="mt-0.5 text-sm font-semibold text-slate-800 truncate">{valor || "—"}</dd>
             </div>
           ))}

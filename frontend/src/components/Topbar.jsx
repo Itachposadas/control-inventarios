@@ -332,7 +332,7 @@ function Buscador({ role, autoFocus = false, onIr }) {
 function Grupo({ titulo, children }) {
   return (
     <div className="py-1">
-      <p className="px-4 pt-2 pb-1 text-[11px] uppercase tracking-wider text-slate-500 font-semibold">{titulo}</p>
+      <p className="px-4 pt-2 pb-1 text-xs text-slate-500 font-semibold">{titulo}</p>
       {children}
     </div>
   );
@@ -352,7 +352,7 @@ function Resultado({ icon, titulo, detalle, extra, onClick }) {
         {detalle && <span className="block text-xs text-slate-500 truncate">{detalle}</span>}
       </span>
       {extra && (
-        <span className="text-[11px] font-medium text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full shrink-0">
+        <span className="text-xs font-medium text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full shrink-0">
           {extra}
         </span>
       )}
@@ -466,7 +466,7 @@ function Notificaciones({ role }) {
                     <span className="min-w-0 flex-1">
                       <span className="block text-sm font-medium text-slate-800">{n.titulo}</span>
                       <span className="block text-xs text-slate-500 truncate">{n.texto}</span>
-                      <span className="block text-[11px] text-slate-500 mt-0.5">
+                      <span className="block text-xs text-slate-500 mt-0.5">
                         {/* El área no ve los pasos internos del taller */}
                         {n.estado && !esArea ? `${ESTADO_LABEL[n.estado]} · ` : ""}{formatFecha(n.fecha, true)}
                       </span>

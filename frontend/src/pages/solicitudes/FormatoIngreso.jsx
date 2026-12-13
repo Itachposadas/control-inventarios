@@ -165,7 +165,7 @@ export default function FormatoIngreso() {
                   <CalendarCheck size={16} className="text-institucional shrink-0" />
                   <span className="truncate">{fechaHoy}</span>
                 </div>
-                <p className="mt-1 text-[11px] text-slate-500">Se registra automáticamente al guardar.</p>
+                <p className="mt-1 text-xs text-slate-500">Se registra automáticamente al guardar.</p>
               </Field>
               <Field label="Hoja no." error={errores.hoja}>
                 <div className="flex items-center gap-2">

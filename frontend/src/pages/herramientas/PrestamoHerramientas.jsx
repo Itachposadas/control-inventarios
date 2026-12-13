@@ -16,6 +16,7 @@ import { formatFecha } from "../../config/solicitudes";
 import {
   Plus, Loader2, Hammer, X, Undo2, Check, Pencil, Trash2, Search, Clock, ListChecks,
 } from "lucide-react";
+import Esqueleto from "../../components/ui/Esqueleto";
 
 const PESTANAS = [
   { key: "activos", label: "Prestadas" },
@@ -161,9 +162,7 @@ function Prestamos({ estado }) {
       )}
 
       {loading ? (
-        <div className="flex items-center justify-center py-20 text-slate-500">
-          <Loader2 size={28} className="animate-spin" />
-        </div>
+        <Esqueleto tipo="tarjetas" etiqueta="Cargando" />
       ) : items.length === 0 ? (
         <div className={`${card} p-12 text-center`}>
           <Hammer size={44} className="mx-auto text-slate-300" />
@@ -238,7 +237,7 @@ function TarjetaPrestamo({ prestamo: p, activo, resaltar, ocupado, onDevolver })
           <div className="flex items-center gap-2 flex-wrap">
             <p className="text-base font-semibold text-slate-800 truncate">{p.mecanico}</p>
             {parcial && (
-              <Insignia tono="ambar" icono={<Clock size={11} />} className="!py-0.5 !text-[11px] font-semibold">
+              <Insignia tono="ambar" icono={<Clock size={11} />} className="!py-0.5 !text-xs font-semibold">
                 Pendiente: faltan {piezas(piezasPendientes)}
               </Insignia>
             )}
@@ -286,7 +285,7 @@ function TarjetaPrestamo({ prestamo: p, activo, resaltar, ocupado, onDevolver })
               </span>
               {marcando ? (
                 marcada && i.cantidad > 1 && (
-                  <span className="inline-flex items-center gap-1 text-[11px] text-slate-500 shrink-0">
+                  <span className="inline-flex items-center gap-1 text-xs text-slate-500 shrink-0">
                     regresó
                     <span className="inline-flex items-center rounded-lg border border-slate-200 bg-white">
                       <button
@@ -312,7 +311,7 @@ function TarjetaPrestamo({ prestamo: p, activo, resaltar, ocupado, onDevolver })
                 )
               ) : (
                 parcial && (
-                  <span className="text-[11px] font-medium px-2 py-0.5 rounded-md bg-amber-50 text-amber-900 shrink-0">
+                  <span className="text-xs font-medium px-2 py-0.5 rounded-md bg-amber-50 text-amber-900 shrink-0">
                     Pendiente
                   </span>
                 )
@@ -328,7 +327,7 @@ function TarjetaPrestamo({ prestamo: p, activo, resaltar, ocupado, onDevolver })
             <span className="flex-1 min-w-0 text-sm text-slate-400 line-through">
               <span className="font-semibold">{i.cantidad}×</span> {i.herramienta}
             </span>
-            <span className="inline-flex items-center gap-1 text-[11px] text-emerald-700 shrink-0">
+            <span className="inline-flex items-center gap-1 text-xs text-emerald-700 shrink-0">
               <Check size={13} />
               {formatFecha(i.devuelto_at, true)}
             </span>
@@ -528,13 +527,13 @@ function NuevoPrestamo({ onClose, onGuardado }) {
                             <span className={`block truncate ${elegida ? "font-semibold text-institucional" : "text-slate-800"}`}>
                               {h.nombre}
                             </span>
-                            <span className="block text-[11px] text-slate-500">
+                            <span className="block text-xs text-slate-500">
                               {agotada
                                 ? "Sin piezas disponibles"
                                 : `${h.disponibles - elegida} de ${h.disponibles} disponible${h.disponibles === 1 ? "" : "s"}`}
                             </span>
                             {h.en_uso.length > 0 && (
-                              <span className="block text-[11px] text-amber-900 truncate">
+                              <span className="block text-xs text-amber-900 truncate">
                                 La tiene: {quienLaTiene(h)}
                               </span>
                             )}
@@ -699,9 +698,7 @@ function Catalogo() {
       )}
 
       {loading ? (
-        <div className="flex items-center justify-center py-20 text-slate-500">
-          <Loader2 size={28} className="animate-spin" />
-        </div>
+        <Esqueleto tipo="tarjetas" etiqueta="Cargando" />
       ) : filtrados.length === 0 ? (
         <div className={`${card} p-12 text-center`}>
           <Hammer size={44} className="mx-auto text-slate-300" />
@@ -715,7 +712,7 @@ function Catalogo() {
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="bg-slate-50 text-slate-500 text-[11px] uppercase tracking-wide">
+                <tr className="bg-slate-50 text-slate-500 text-xs">
                   <th className="text-left font-medium px-5 py-3">Herramienta</th>
                   <th className="text-right font-medium px-5 py-3">Total</th>
                   <th className="text-right font-medium px-5 py-3">Prestadas</th>

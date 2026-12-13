@@ -65,7 +65,7 @@ export default function RezagoAreas({ bandeja, sinPorVencer = false }) {
         <div className={`grid grid-cols-1 ${!sinPorVencer ? "lg:grid-cols-2 lg:divide-x" : ""} divide-slate-100`}>
           {!sinPorVencer && (
             <div className="py-2">
-              <h3 className="px-5 pt-2 pb-1 text-[11px] uppercase tracking-wide font-semibold text-slate-500">
+              <h3 className="px-5 pt-2 pb-1 text-xs font-semibold text-slate-500">
                 Por vencer · la unidad no ha llegado
               </h3>
               {porVencer.length === 0 ? (
@@ -116,7 +116,7 @@ export default function RezagoAreas({ bandeja, sinPorVencer = false }) {
           )}
 
           <div className="py-2">
-            <h3 className="px-5 pt-2 pb-1 text-[11px] uppercase tracking-wide font-semibold text-slate-500">
+            <h3 className="px-5 pt-2 pb-1 text-xs font-semibold text-slate-500">
               Áreas que no trajeron la unidad · últimos {datos.dias} días
             </h3>
             {datos.areas.length === 0 ? (
@@ -130,7 +130,7 @@ export default function RezagoAreas({ bandeja, sinPorVencer = false }) {
                         <CalendarX size={15} className="text-red-600 shrink-0" />
                         <span className="text-sm font-medium text-slate-800 truncate">{a.area}</span>
                         {a.reincidente && (
-                          <span className="px-1.5 py-0.5 rounded bg-red-100 text-red-700 text-[10px] font-semibold uppercase tracking-wide shrink-0">
+                          <span className="px-1.5 py-0.5 rounded bg-red-100 text-red-700 text-xs font-semibold shrink-0">
                             Reincidente
                           </span>
                         )}
@@ -146,7 +146,7 @@ export default function RezagoAreas({ bandeja, sinPorVencer = false }) {
                         style={{ width: `${(a.vencidas / maximo) * 100}%` }}
                       />
                     </div>
-                    <p className="mt-1 text-[11px] text-slate-500">Última vencida el {formatFecha(a.ultima)}</p>
+                    <p className="mt-1 text-xs text-slate-500">Última vencida el {formatFecha(a.ultima)}</p>
                   </li>
                 ))}
               </ul>

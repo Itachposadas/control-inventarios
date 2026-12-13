@@ -25,7 +25,7 @@ export default function Checklist({
     <div>
       {!disabled && (
         <div className="flex items-center justify-between mb-2 text-xs">
-          <span className="uppercase tracking-wide text-slate-500 font-semibold">{titulo}</span>
+          <span className="text-slate-500 font-semibold">{titulo}</span>
           <span className="flex gap-3">
             <button type="button" onClick={() => marcarColumna(items, true)} className="px-2 py-1 rounded-md font-semibold text-emerald-700 hover:bg-emerald-50">
               Todos SI

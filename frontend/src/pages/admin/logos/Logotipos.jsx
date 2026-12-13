@@ -148,7 +148,7 @@ function TarjetaLogo({ logo, estado, onGuardado, onError, onRestaurar }) {
       subtitle={logo.usos}
       actions={
         <span
-          className={`shrink-0 text-[11px] font-semibold px-2 py-0.5 rounded-full ${
+          className={`shrink-0 text-xs font-semibold px-2 py-0.5 rounded-full ${
             estado.personalizado ? "bg-institucional/10 text-institucional" : "bg-slate-100 text-slate-600"
           }`}
         >
