@@ -17,7 +17,7 @@ const GUIA_MECANICO = [
     pasos: [
       "Las áreas piden servicio desde su cuenta. Entra a Solicitudes: las que están más cerca de vencer aparecen primero. Si la unidad no llega en 12 días, la solicitud se cancela sola.",
       "En Inicio, “Rezago de las áreas” muestra las solicitudes por vencer (el área no ha traído la unidad) y qué áreas dejaron vencer solicitudes en los últimos 30 días. La campana también te avisa de las que están por vencer.",
-      "Cada solicitud es una carta del área con la unidad, la falla que presenta y el nombre de quien la pide. Con “Carta” la descargas en PDF.",
+      "Cada solicitud es una carta del área con la unidad, la falla que presenta y el nombre de quien la pide. Con “Descargar PDF” la guardas en tu equipo.",
       "Cuando llegue la unidad, pulsa “Atender” y luego “Atender y abrir servicio”. Se abre el servicio de la unidad.",
       "Pulsa “Continuar con el diagnóstico”.",
     ],
@@ -52,7 +52,7 @@ const GUIA_MECANICO = [
       "Revisa la hoja (ej. hoja 1 de 1) y pulsa “Enviar a administración”. El formato ya lleva el nombre del coordinador de parque vehicular en “Autorizó”.",
       "Administración captura el proveedor y los precios. Cuando la atiende, el servicio pasa a Reparación.",
     ],
-    nota: "Con “Ver orden de compra” descargas el formato en PDF.",
+    nota: "Con “Descargar PDF” guardas el formato de la orden de compra.",
   },
   {
     icon: <Camera size={20} />,
@@ -71,7 +71,7 @@ const GUIA_MECANICO = [
       "Escribe el operador de la unidad (opcional), describe el trabajo realizado y escribe tus observaciones.",
       "Pulsa “Guardar y entregar vehículo” y confirma. El vehículo queda entregado y activo.",
     ],
-    nota: "Con “Ver formato de entrega” descargas el PDF para imprimir. Si hay que corregir algo, pídele al administrador que regrese el servicio.",
+    nota: "Con “Descargar PDF” guardas el formato de entrega para imprimirlo. Si hay que corregir algo, pídele al administrador que regrese el servicio.",
   },
   {
     icon: <Truck size={20} />,
@@ -169,7 +169,7 @@ const GUIA_ADMIN = [
       "Escribe los datos del proveedor, el precio unitario de cada refacción, el IVA y los adicionales. El importe, el subtotal y el total se calculan solos.",
       "Pulsa “Atender orden”. El servicio sigue a Reparación y su costo es el total de la orden. Con “Guardar sin atender” guardas lo capturado para terminar después.",
     ],
-    nota: "Con “PDF” descargas la orden de compra con el formato del municipio.",
+    nota: "Con “Descargar PDF” guardas la orden de compra con el formato del municipio.",
   },
   {
     icon: <ClipboardPlus size={20} />,
@@ -178,7 +178,7 @@ const GUIA_ADMIN = [
       "En Solicitudes ves lo que piden las áreas: pendientes, atendidas, descartadas y vencidas, con quién la pidió y la falla que presenta la unidad.",
       "Cada pendiente tiene 12 días para que el área lleve la unidad: verde (vigente) los primeros 8 días y amarillo (por vencer) del 8 al 12. Después se cancela sola y pasa a “Vencidas”.",
       "En el Panel de control, “Rezago de las áreas” muestra qué áreas dejaron vencer solicitudes en los últimos 30 días; las que tienen 2 o más aparecen como “Reincidente”.",
-      "Con “Ver carta” la abres en otra pestaña y con “Carta” la descargas en PDF; en las atendidas puedes abrir su servicio.",
+      "Con “Ver carta” la abres en otra pestaña y con “Descargar PDF” la guardas en tu equipo; en las atendidas puedes abrir su servicio.",
     ],
     nota: "Es solo de consulta: los precios se capturan en la orden de compra.",
   },

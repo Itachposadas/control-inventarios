@@ -143,7 +143,7 @@ export default function OrdenesCompra() {
                     {o.atendida_at && ` · Atendida ${formatFecha(o.atendida_at, true)}`}
                   </p>
                   <Boton variante="fantasma" tamano="sm" icono={<FileDown size={14} />} onClick={() => descargarOrdenCompraPdf(o)}>
-                    PDF
+                    Descargar PDF
                   </Boton>
                   {o.estado === "enviada" && (
                     <Boton tamano="sm" icono={<ClipboardCheck size={14} />} onClick={() => setAtendiendo(o)}>
@@ -239,6 +239,7 @@ function AtenderOrden({ orden, onClose, onGuardada, onAtendida }) {
       subtitulo={`${orden.folio} · ${orden.vehiculo?.nombre} · ${orden.vehiculo?.area || ""}`}
       onClose={onClose}
       ancho="max-w-3xl"
+      completaEnCelular
     >
       <div className="p-6 space-y-5">
         {error && <Alerta>{error}</Alerta>}

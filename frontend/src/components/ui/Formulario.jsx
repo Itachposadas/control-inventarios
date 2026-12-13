@@ -1,8 +1,8 @@
 // src/components/ui/Formulario.jsx
 // Piezas de formulario: estilo de los campos, campo con etiqueta, área de texto
 // y sección (tarjeta con título).
-import { Children, cloneElement, isValidElement, useId } from "react";
-import { AlertCircle } from "lucide-react";
+import { Children, cloneElement, isValidElement, useId, useState } from "react";
+import { AlertCircle, ChevronDown } from "lucide-react";
 
 // Estilo único de inputs, selects y textareas de todo el sistema
 export const inputClass = `
@@ -13,18 +13,56 @@ export const inputClass = `
   disabled:bg-slate-50 disabled:text-slate-600
 `;
 
-export function Section({ title, subtitle, children, actions, "data-tour": tour }) {
+// plegable: el título se vuelve un botón que abre y cierra el contenido; cerrada
+// muestra "resumen" (una línea). Sirve para los pasos ya terminados de un servicio.
+// "abiertoInicial" manda cada vez que cambia (p. ej. cuando el paso se termina).
+export function Section({
+  title, subtitle, children, actions, "data-tour": tour,
+  plegable = false, abiertoInicial = true, resumen = null,
+}) {
+  const idCuerpo = useId();
+  const [abierto, setAbierto] = useState(abiertoInicial);
+  const [inicialPrevio, setInicialPrevio] = useState(abiertoInicial);
+  if (inicialPrevio !== abiertoInicial) {
+    setInicialPrevio(abiertoInicial);
+    setAbierto(abiertoInicial);
+  }
+  const visible = !plegable || abierto;
+
+  const textos = (
+    <>
+      <h2 className="text-base font-semibold text-slate-900">{title}</h2>
+      {subtitle && visible && <p className="text-xs text-slate-500 mt-0.5">{subtitle}</p>}
+      {resumen && !visible && <p className="text-sm text-slate-600 mt-0.5 line-clamp-2">{resumen}</p>}
+    </>
+  );
+
   return (
     <section data-tour={tour} className="bg-white rounded-2xl border border-slate-200
                         shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
-      <div className="px-5 py-4 border-b border-slate-100 flex items-start justify-between gap-3">
-        <div>
-          <h2 className="text-base font-semibold text-slate-900">{title}</h2>
-          {subtitle && <p className="text-xs text-slate-500 mt-0.5">{subtitle}</p>}
-        </div>
+      <div className={`px-5 py-4 flex items-start justify-between gap-3 ${visible ? "border-b border-slate-100" : ""}`}>
+        {plegable ? (
+          <button
+            type="button"
+            onClick={() => setAbierto((a) => !a)}
+            aria-expanded={abierto}
+            aria-controls={idCuerpo}
+            className="group min-w-0 flex-1 flex items-start gap-2 text-left rounded-lg"
+          >
+            <ChevronDown
+              size={18}
+              aria-hidden="true"
+              className={`mt-0.5 shrink-0 text-slate-400 group-hover:text-institucional transition-transform duration-200
+                ${abierto ? "" : "-rotate-90"}`}
+            />
+            <span className="min-w-0">{textos}</span>
+          </button>
+        ) : (
+          <div>{textos}</div>
+        )}
         {actions}
       </div>
-      <div className="p-5">{children}</div>
+      <div id={idCuerpo} hidden={!visible} className="p-5">{children}</div>
     </section>
   );
 }

@@ -124,7 +124,7 @@ const SOLICITUDES_ADMIN = [
   {
     el: t("acciones"),
     titulo: "La carta",
-    texto: "Con “Ver carta” la abres en otra pestaña y con “Carta” la descargas en PDF.",
+    texto: "Con “Ver carta” la abres en otra pestaña y con “Descargar PDF” la guardas en tu equipo.",
   },
 ];
 
@@ -178,7 +178,7 @@ const SEGUIMIENTO = [
   {
     el: t("carta"),
     titulo: "Carta de solicitud",
-    texto: "Aquí ves, imprimes o descargas la carta que envió tu área.",
+    texto: "Con “Ver” abres la carta que envió tu área (desde ahí la imprimes) y con “Descargar PDF” la guardas.",
   },
 ];
 
@@ -237,7 +237,7 @@ const VEHICULOS = [
   {
     el: t("lista"),
     titulo: "Unidades",
-    texto: "Pulsa una para ver su ficha y su historial. Una unidad con historial no se elimina: se cambia a “Baja”.",
+    texto: "Pulsa una para ver su ficha y su historial; pulsa el título de una columna para ordenar. Una unidad con historial no se elimina: se cambia a “Baja”.",
   },
 ];
 

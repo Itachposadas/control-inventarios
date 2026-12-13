@@ -29,6 +29,7 @@ import {
 } from "lucide-react";
 import { useCamposVacios } from "../../hooks/useCamposVacios";
 import ConfirmModal from "../../components/ConfirmModal";
+import { nombreVehiculo } from "../../utils/vehiculo";
 
 const PESTANAS = [
   { valor: "pendiente", label: "Pendientes" },
@@ -342,7 +343,7 @@ export default function PeticionesAreas() {
                   <CarFront size={21} />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="font-semibold text-slate-800 truncate">{p.vehiculo?.nombre}</p>
+                  <p className="font-semibold text-slate-800 truncate">{nombreVehiculo(p.vehiculo)}</p>
                   <p className="text-xs text-slate-500 truncate">
                     {[p.vehiculo?.marca, p.vehiculo?.modelo, p.vehiculo?.placas, p.vehiculo?.noInventario]
                       .filter(Boolean)
@@ -433,7 +434,7 @@ export default function PeticionesAreas() {
                   onClick={() => descargarSolicitudPdf(p)}
                   title="Descarga la carta de solicitud en PDF"
                 >
-                  Carta
+                  Descargar PDF
                 </Boton>
               </div>
             </li>
@@ -568,7 +569,7 @@ function Recibir({ peticion, onClose, onRecibida, onContinuar }) {
 
   if (recibida) {
     return (
-      <Modal titulo="Solicitud atendida" subtitulo={`${recibida.folio} · ${v.nombre}`} onClose={onClose} ancho="max-w-xl">
+      <Modal titulo="Solicitud atendida" subtitulo={`${recibida.folio} · ${nombreVehiculo(v)}`} onClose={onClose} ancho="max-w-xl">
         <div className="p-6 text-center">
           <span className="mx-auto w-14 h-14 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center animate-check">
             <CheckCircle2 size={30} />
@@ -579,7 +580,7 @@ function Recibir({ peticion, onClose, onRecibida, onContinuar }) {
           </p>
           <div className="mt-6 flex flex-col sm:flex-row justify-center gap-2">
             <Boton variante="contorno" icono={<FileDown size={16} />} onClick={() => descargarSolicitudPdf(recibida)}>
-              Ver carta de solicitud
+              Descargar carta
             </Boton>
             <Boton icono={<ArrowRight size={16} />} onClick={() => onContinuar(recibida)}>
               Continuar con el diagnóstico
@@ -591,14 +592,14 @@ function Recibir({ peticion, onClose, onRecibida, onContinuar }) {
   }
 
   return (
-    <Modal titulo="Atender solicitud" subtitulo={`${peticion.folio} · ${v.nombre} · ${peticion.area}`} onClose={onClose} ancho="max-w-xl">
+    <Modal titulo="Atender solicitud" subtitulo={`${peticion.folio} · ${nombreVehiculo(v)} · ${peticion.area}`} onClose={onClose} ancho="max-w-xl">
       <div className="p-6 space-y-4">
         {error && <Alerta>{error}</Alerta>}
         <dl className="grid grid-cols-2 gap-2 text-xs">
           <div className="rounded-lg bg-slate-50 px-3 py-2 min-w-0">
             <dt className="text-slate-500">Vehículo</dt>
             <dd className="mt-0.5 font-semibold text-slate-800 truncate">
-              {[v.nombre, v.placas].filter(Boolean).join(" · ")}
+              {[nombreVehiculo(v), v.placas].filter(Boolean).join(" · ")}
             </dd>
           </div>
           <div className="rounded-lg bg-slate-50 px-3 py-2 min-w-0">
@@ -645,7 +646,7 @@ function Descartar({ peticion, onClose, onListo }) {
   };
 
   return (
-    <Modal titulo="Descartar solicitud" subtitulo={`${peticion.folio} · ${peticion.vehiculo?.nombre}`} onClose={onClose}>
+    <Modal titulo="Descartar solicitud" subtitulo={`${peticion.folio} · ${nombreVehiculo(peticion.vehiculo)}`} onClose={onClose}>
       <div className="p-6 space-y-4">
         {error && <Alerta>{error}</Alerta>}
         <Field label="Motivo" required error={errores.motivo}>

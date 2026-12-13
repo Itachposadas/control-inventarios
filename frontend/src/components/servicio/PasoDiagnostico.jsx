@@ -61,7 +61,7 @@ function Formulario({ s, onGuardado }) {
     <Section
       title="1. Diagnóstico"
       subtitle="Opinión del mecánico sobre el estado actual del vehículo"
-      actions={<BotonFormato listo={completo} onClick={descargar} falta="Escribe el diagnóstico y las acciones a realizar" />}
+      actions={<BotonFormato listo={completo} onClick={descargar} />}
     >
       <div className="space-y-5">
         {error && <Alerta>{error}</Alerta>}
@@ -123,10 +123,24 @@ function Formulario({ s, onGuardado }) {
   );
 }
 
+// Primera línea del diagnóstico y cuántas refacciones lleva
+function resumenDiagnostico(s) {
+  const primera = (s.fallas || "").trim().split(/\r?\n/)[0];
+  const n = s.refacciones.length;
+  return [primera, n ? `${n} ${n === 1 ? "refacción" : "refacciones"}` : "Sin refacciones"]
+    .filter(Boolean)
+    .join(" · ");
+}
+
 function Resumen({ s }) {
+  // Ya terminado: se muestra plegado en una línea; el paso actual queda abierto
+  const terminado = s.estado !== "diagnostico" && !!s.fallas;
   return (
     <Section
       title="1. Diagnóstico"
+      plegable={terminado}
+      abiertoInicial={!terminado}
+      resumen={terminado && resumenDiagnostico(s)}
       actions={s.fallas && <BotonFormato listo onClick={() => descargarDiagnosticoPdf(s)} />}
     >
       <dl className="space-y-4 text-sm">
@@ -153,17 +167,18 @@ function Resumen({ s }) {
   );
 }
 
-// Descarga del formato de un paso: se activa cuando están los campos obligatorios;
-// mientras tanto dice qué falta.
-export function BotonFormato({ listo, onClick, falta = "", texto = "Descargar formato" }) {
+// Descarga del formato de un paso. No aparece hasta que están los campos
+// obligatorios: un botón deshabilitado solo distrae.
+// Vocabulario fijo del sistema: "Ver" abre en otra pestaña, "Descargar PDF" descarga.
+export function BotonFormato({ listo, onClick, texto = "Descargar PDF", title = "Descarga el formato en PDF" }) {
+  if (!listo) return null;
   return (
     <Boton
       variante="contorno"
       tamano="sm"
       icono={<FileDown size={14} />}
       onClick={onClick}
-      disabled={!listo}
-      title={listo ? "Descarga el formato en PDF" : falta}
+      title={title}
       className="shrink-0"
     >
       {texto}

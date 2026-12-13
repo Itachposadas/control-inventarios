@@ -261,16 +261,18 @@ export default function FormatoIngreso() {
             <Boton variante="fantasma" onClick={() => navigate(`/mecanico/reparaciones/${id}`)}>
               Cancelar
             </Boton>
-            <Boton
-              variante="contorno"
-              icono={<FileDown size={16} />}
-              onClick={descargar}
-              disabled={!completo}
-              title={completo ? "Descarga el formato en PDF" : "Marca todos los accesorios y revisa la hoja"}
-              aria-label="Descargar formato"
-            >
-              <span className="hidden sm:inline">Descargar formato</span>
-            </Boton>
+            {/* Aparece cuando el formato está completo */}
+            {completo && (
+              <Boton
+                variante="contorno"
+                icono={<FileDown size={16} />}
+                onClick={descargar}
+                title="Descarga el formato en PDF"
+                aria-label="Descargar PDF"
+              >
+                <span className="hidden sm:inline">Descargar PDF</span>
+              </Boton>
+            )}
             <Boton type="submit" disabled={saving}>
               {saving ? "Registrando..." : "Registrar ingreso"}
             </Boton>

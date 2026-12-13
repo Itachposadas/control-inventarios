@@ -12,14 +12,15 @@ import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import DashboardLayout from "../../layouts/DashboardLayout";
 import ConfirmModal from "../../components/ConfirmModal";
 import DatosVehiculo from "../../components/solicitudes/DatosVehiculo";
-import Checklist from "../../components/solicitudes/Checklist";
 import FotosEvidencia from "../../components/solicitudes/FotosEvidencia";
 import { EstadoBadge, PrioridadBadge } from "../../components/solicitudes/Badges";
 import PasoDiagnostico, { BotonFormato } from "../../components/servicio/PasoDiagnostico";
 import PasoOrdenCompra from "../../components/servicio/PasoOrdenCompra";
 import PasoEntrega from "../../components/servicio/PasoEntrega";
+import PasoIngreso from "../../components/servicio/PasoIngreso";
+import { nombreVehiculo as nombreUnidad } from "../../utils/vehiculo";
 import MaterialAlmacen from "../../components/servicio/MaterialAlmacen";
-import { descargarIngresoPdf, descargarSolicitudPdf } from "../../utils/pdfs";
+import { descargarSolicitudPdf } from "../../utils/pdfs";
 import { peticionesApi } from "../../api/peticiones";
 import { Section, Field, inputClass, Boton, Alerta } from "../../components/ui";
 import { solicitudesApi } from "../../api/solicitudes";
@@ -33,11 +34,30 @@ import {
 } from "../../config/solicitudes";
 import { fechaCorta } from "../../config/reportes";
 import {
-  ArrowLeft, Undo2, Check, Loader2, CarFront, Trash2, Save, Camera, Truck, Plus,
+  ArrowLeft, ArrowDown, Undo2, Check, Loader2, CarFront, Trash2, Save, Camera, Truck, Plus,
   Stethoscope, ClipboardList, ShoppingCart, FileCheck2,
 } from "lucide-react";
 
 const FOTOS_REQUERIDAS = ["llegada", "reparacion", "final"];
+// "¿Qué sigue?" cuando el formulario del paso ya está a la vista
+const INDICACION_ABAJO = {
+  diagnostico: "Llena el diagnóstico abajo",
+  orden: "Llena la orden de compra abajo",
+  entrega: "Llena el formato de entrega abajo",
+};
+
+// true mientras el elemento de "ref" se ve en pantalla (al menos una parte útil)
+function useEnPantalla(ref, activo) {
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!activo || !el || typeof IntersectionObserver === "undefined") return undefined;
+    const obs = new IntersectionObserver(([e]) => setVisible(e.isIntersecting), { threshold: 0.15 });
+    obs.observe(el); // avisa de inmediato el estado actual y luego cada cambio
+    return () => obs.disconnect();
+  }, [ref, activo]);
+  return activo && visible;
+}
 const NOMBRE_FOTO = { llegada: "de llegada", reparacion: "de la reparación", final: "final" };
 
 function formDesdeSolicitud(s) {
@@ -107,6 +127,11 @@ export default function SolicitudDetail() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [irAEntrega, s?.id]);
 
+  // ¿El formulario del paso actual (diagnóstico, orden o entrega) ya se ve en pantalla?
+  const accionActual = s ? pasoSiguiente(s).accion : null;
+  const formularioVisible = useEnPantalla(refs[{ orden: "orden", entrega: "entrega" }[accionActual] || "diagnostico"],
+    !!s && ["diagnostico", "orden", "entrega"].includes(accionActual));
+
   useEffect(() => {
     if (esAdmin) {
       usuariosApi.listar({ role: "mecanico", activo: "true" }).then(setMecanicos).catch(() => {});
@@ -167,7 +192,7 @@ export default function SolicitudDetail() {
   const paso = pasoSiguiente(s);
   const fotosCompletas = FOTOS_REQUERIDAS.every((t) => s.fotos?.[t]);
   const sinCompra = s.refacciones.length === 0 && !s.orden_compra;
-  const nombreVehiculo = s.vehiculo?.numeroEconomico || s.vehiculo?.unidad || s.vehiculo?.noInventario;
+  const nombreVehiculo = nombreUnidad(s.vehiculo);
 
   const volver = () => {
     if (window.history.state?.idx > 0) navigate(-1);
@@ -279,7 +304,8 @@ export default function SolicitudDetail() {
           {s.peticion && (
             <BotonFormato
               listo
-              texto="Carta de solicitud"
+              texto="Descargar carta"
+              title="Descarga en PDF la carta de solicitud del área"
               onClick={async () => descargarSolicitudPdf(await peticionesApi.obtener(s.peticion.id))}
             />
           )}
@@ -310,10 +336,18 @@ export default function SolicitudDetail() {
             </p>
             <p className="mt-1 text-lg font-semibold text-slate-800 leading-snug">{paso.texto}</p>
           </div>
+          {/* Si el formulario del paso ya está a la vista, basta con señalarlo */}
           {puedeLlenar && paso.accion && (
-            <Boton tamano="lg" onClick={irAlPaso} icono={ETIQUETA_ACCION[paso.accion].icono} className="shrink-0">
-              {ETIQUETA_ACCION[paso.accion].texto}
-            </Boton>
+            formularioVisible && INDICACION_ABAJO[paso.accion] ? (
+              <p className="shrink-0 inline-flex items-center gap-1.5 text-sm font-medium text-institucional">
+                <ArrowDown size={16} aria-hidden="true" />
+                {INDICACION_ABAJO[paso.accion]}
+              </p>
+            ) : (
+              <Boton tamano="lg" onClick={irAlPaso} icono={ETIQUETA_ACCION[paso.accion].icono} className="shrink-0">
+                {ETIQUETA_ACCION[paso.accion].texto}
+              </Boton>
+            )
           )}
         </div>
       )}
@@ -343,37 +377,11 @@ export default function SolicitudDetail() {
           </div>
 
           {/* 2. Formato de ingreso */}
-          <Section
-            title="2. Formato de ingreso a taller"
-            subtitle="Accesorios y herramientas con los que llegó la unidad"
-            actions={
-              s.ingreso_at ? (
-                <BotonFormato listo onClick={() => descargarIngresoPdf(s)} />
-              ) : puedeLlenar && s.estado === "ingreso" && (
-                <Boton tamano="sm" icono={<ClipboardList size={14} />} onClick={() => navigate(`/mecanico/reparaciones/${s.id}/ingreso`)}>
-                  Llenar formato
-                </Boton>
-              )
-            }
-          >
-            {s.ingreso_at ? (
-              <>
-                <p className="mb-4 text-xs text-slate-500">
-                  Registrado {formatFecha(s.ingreso_at, true)}
-                  {s.hoja_no ? ` · Hoja ${s.hoja_no} de ${s.hoja_total}` : ""}
-                </p>
-                <Checklist value={s.checklist} onChange={() => {}} disabled />
-                <div className="mt-5">
-                  <p className="text-xs font-medium text-slate-500">Observaciones</p>
-                  <p className="mt-1 text-sm text-slate-800 whitespace-pre-line">{s.observaciones_ingreso || "—"}</p>
-                </div>
-              </>
-            ) : (
-              <p className="text-sm text-slate-500">
-                {s.estado === "diagnostico" ? "Se llena después del diagnóstico." : "Pendiente de llenar."}
-              </p>
-            )}
-          </Section>
+          <PasoIngreso
+            s={s}
+            puedeLlenar={puedeLlenar}
+            onLlenar={() => navigate(`/mecanico/reparaciones/${s.id}/ingreso`)}
+          />
 
           {/* 3. Orden de compra */}
           {despuesDe("ingreso") && (
@@ -439,6 +447,7 @@ export default function SolicitudDetail() {
               subtitle="Cuando la unidad no se puede reparar aquí y se manda a un taller externo"
               actions={puedeLlenar && (
                 <Boton
+                  variante="contorno"
                   tamano="sm"
                   onClick={() => navigate(`/mecanico/foraneo/nueva?servicio=${s.id}`)}
                   icono={<Plus size={14} />}

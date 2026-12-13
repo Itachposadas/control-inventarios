@@ -10,7 +10,7 @@ import { useAutoActualizar } from "../../hooks/useAutoActualizar";
 import { useDebounce } from "../../hooks/useDebounce";
 import { useCamposVacios } from "../../hooks/useCamposVacios";
 import DashboardLayout from "../../layouts/DashboardLayout";
-import { inputClass, Field, Boton, Alerta, Modal, Insignia, Paginacion } from "../../components/ui";
+import { inputClass, Field, Boton, Alerta, Modal, Insignia, Paginacion, Acciones } from "../../components/ui";
 import { almacenApi, cantidadTexto, avisoCantidad } from "../../api/almacen";
 import { useAuth } from "../../context/AuthContext";
 import { menusForRole } from "../../config/menus";
@@ -189,17 +189,14 @@ function Existencias({ puedeCapturar }) {
                     </td>
                     {puedeCapturar && (
                       <td className="px-3 sm:px-5 py-3">
-                        <div className="flex items-center justify-end sm:gap-1">
-                          <BotonIcono titulo={`Registrar entrada de ${m.nombre}`} onClick={() => setVentana({ tipo: "entrada", material: m })}>
-                            <ArrowDownToLine size={16} />
-                          </BotonIcono>
-                          <BotonIcono titulo={`Ajustar existencia de ${m.nombre}`} onClick={() => setVentana({ tipo: "ajuste", material: m })}>
-                            <Scale size={16} />
-                          </BotonIcono>
-                          <BotonIcono titulo={`Editar ${m.nombre}`} onClick={() => setVentana({ tipo: "editar", material: m })}>
-                            <Pencil size={16} />
-                          </BotonIcono>
-                        </div>
+                        <Acciones
+                          de={m.nombre}
+                          acciones={[
+                            { texto: "Entrada", icono: <ArrowDownToLine size={16} />, onClick: () => setVentana({ tipo: "entrada", material: m }) },
+                            { texto: "Ajustar", icono: <Scale size={16} />, onClick: () => setVentana({ tipo: "ajuste", material: m }) },
+                            { texto: "Editar", icono: <Pencil size={16} />, onClick: () => setVentana({ tipo: "editar", material: m }) },
+                          ]}
+                        />
                       </td>
                     )}
                   </tr>
@@ -220,20 +217,6 @@ function Existencias({ puedeCapturar }) {
         <AjusteModal material={ventana.material} onClose={() => setVentana(null)} onGuardado={guardado} />
       )}
     </>
-  );
-}
-
-function BotonIcono({ titulo, onClick, children }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      title={titulo}
-      aria-label={titulo}
-      className="tactil p-2 rounded-lg text-slate-500 hover:bg-slate-100 hover:text-institucional transition"
-    >
-      {children}
-    </button>
   );
 }
 

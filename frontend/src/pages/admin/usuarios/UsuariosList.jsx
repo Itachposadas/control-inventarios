@@ -12,7 +12,7 @@ import {
   Loader2,
 } from "lucide-react";
 
-import { Boton, Alerta, Paginacion } from "../../../components/ui";
+import { Boton, Alerta, Paginacion, Acciones } from "../../../components/ui";
 
 const POR_PAGINA = 20;
 
@@ -177,8 +177,8 @@ useEffect(() => {
               <option value="false">Inactivos</option>
             </select>
 
-            <Boton data-tour="nuevo" onClick={handleNuevo} icono={<Plus size={16} />} aria-label="Nuevo usuario" className="shrink-0">
-              <span className="hidden sm:inline">Nuevo usuario</span>
+            <Boton data-tour="nuevo" onClick={handleNuevo} icono={<Plus size={16} />} className="shrink-0">
+              Nuevo<span className="hidden sm:inline"> usuario</span>
             </Boton>
           </div>
         </div>
@@ -291,37 +291,19 @@ useEffect(() => {
                         )}
                       </td>
                       <td className="px-3 sm:px-5 py-3">
-                        <div className="flex items-center justify-end sm:gap-1">
-                          <button
-                            onClick={() => navigate(`/admin/usuarios/${u.id}`)}
-                            className="tactil p-2 rounded-lg text-slate-500 hover:bg-slate-100
-                                       hover:text-institucional transition"
-                            title="Ver detalle"
-                            aria-label={`Ver detalle de ${u.username}`}
-                          >
-                            <Eye size={16} />
-                          </button>
-                          <button
-                            onClick={() => handleEditar(u)}
-                            className="tactil p-2 rounded-lg text-slate-500 hover:bg-slate-100
-                                       hover:text-institucional transition"
-                            title="Editar"
-                            aria-label={`Editar ${u.username}`}
-                          >
-                            <Pencil size={16} />
-                          </button>
-                          <button
-                            onClick={() =>
-                              setDeleteModal({ open: true, usuario: u, loading: false })
-                            }
-                            className="tactil p-2 rounded-lg text-slate-500 hover:bg-red-50
-                                       hover:text-red-600 transition"
-                            title="Eliminar"
-                            aria-label={`Eliminar ${u.username}`}
-                          >
-                            <Trash2 size={16} />
-                          </button>
-                        </div>
+                        <Acciones
+                          de={u.username}
+                          acciones={[
+                            { texto: "Ver", icono: <Eye size={16} />, onClick: () => navigate(`/admin/usuarios/${u.id}`) },
+                            { texto: "Editar", icono: <Pencil size={16} />, onClick: () => handleEditar(u) },
+                            {
+                              texto: "Eliminar",
+                              icono: <Trash2 size={16} />,
+                              peligro: true,
+                              onClick: () => setDeleteModal({ open: true, usuario: u, loading: false }),
+                            },
+                          ]}
+                        />
                       </td>
                     </tr>
                   );

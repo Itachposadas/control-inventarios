@@ -17,6 +17,7 @@ import {
 import { Alerta } from "../../components/ui";
 import AvisosPreventivo from "../../components/dashboard/AvisosPreventivo";
 import RezagoAreas from "../../components/dashboard/RezagoAreas";
+import { nombreVehiculo } from "../../utils/vehiculo";
 const ACTIVAS = EN_TALLER;
 
 const ACCIONES = [
@@ -134,7 +135,7 @@ export default function MecanicoDashboard() {
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center gap-2 flex-wrap">
                       <span className="text-base font-semibold text-slate-800 truncate">
-                        {s.vehiculo?.numeroEconomico || s.vehiculo?.unidad || s.vehiculo?.noInventario}
+                        {nombreVehiculo(s.vehiculo)}
                       </span>
                       <EstadoBadge estado={s.estado} />
                     </span>

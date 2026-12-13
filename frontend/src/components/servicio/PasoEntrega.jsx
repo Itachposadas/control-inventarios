@@ -71,7 +71,6 @@ export default function PasoEntrega({ s, editable, fotosCompletas, onEntregada }
             onClick={() =>
               descargarEntregaPdf({ ...s, acciones: trabajo, observaciones, operador, fecha_entrega: new Date().toISOString() })
             }
-            falta="Describe el trabajo realizado"
           />
         )
       }

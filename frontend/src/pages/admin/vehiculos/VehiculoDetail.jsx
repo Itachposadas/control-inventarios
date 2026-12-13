@@ -14,6 +14,7 @@ import VehiculoModal from "../../../components/vehiculos/VehiculoModal";
 import ConfirmModal from "../../../components/ConfirmModal";
 import { vehiculosApi } from "../../../api/vehiculos";
 import { historialApi } from "../../../api/historial";
+import { nombreVehiculo } from "../../../utils/vehiculo";
 import {
   Car, ArrowLeft, CarFront, Hash, Tag, KeyRound, Wrench as WrenchIcon,
   CircleDot, Calendar, Loader2, Pencil, Trash2, } from "lucide-react";
@@ -114,12 +115,12 @@ export default function VehiculoDetail() {
 
   // Ficha técnica SIN kilometraje
   const ficha = [
-    { label: "N.P.",            value: vehiculo.np ?? "—",                icon: <Hash size={14} />, mono: true },
+    { label: "No. progresivo",  value: vehiculo.np ?? "—",                icon: <Hash size={14} />, mono: true },
     { label: "No. Inventario",  value: vehiculo.noInventario || "—",      icon: <Hash size={14} />, mono: true },
     { label: "No. Económico",   value: vehiculo.numeroEconomico || "—",   icon: <Tag size={14} />, mono: true },
-    { label: "Unidad",          value: vehiculo.unidad || "—",            icon: <Car size={14} /> },
+    { label: "Tipo de unidad",  value: vehiculo.unidad || "—",            icon: <Car size={14} /> },
     { label: "Marca",           value: vehiculo.marca || "—",             icon: <Car size={14} /> },
-    { label: "Modelo / Año",    value: vehiculo.modelo || "—",            icon: <Calendar size={14} /> },
+    { label: "Año (modelo)",    value: vehiculo.modelo || "—",            icon: <Calendar size={14} /> },
     { label: "Serie (VIN)",     value: vehiculo.serie || "—",             icon: <KeyRound size={14} />, mono: true },
     { label: "No. Motor",       value: vehiculo.noMotor || "—",           icon: <WrenchIcon size={14} />, mono: true },
     { label: "Placas",          value: vehiculo.placas || "S/P",          icon: <CircleDot size={14} />, mono: true },
@@ -152,7 +153,7 @@ export default function VehiculoDetail() {
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2 flex-wrap">
               <h2 className="text-xl font-semibold text-slate-800">
-                {vehiculo.numeroEconomico || vehiculo.unidad || "Sin unidad"}
+                {nombreVehiculo(vehiculo)}
               </h2>
               <span className={`inline-flex items-center gap-1.5 text-xs font-medium px-2 py-1 rounded-full ${estado.bg} ${estado.text}`}>
                 <span className={`w-1.5 h-1.5 rounded-full ${estado.dot}`} />

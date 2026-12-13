@@ -21,9 +21,10 @@ import { Avance } from "../../components/peticiones/AvanceSolicitud";
 import { etapaDe, situacion } from "../../config/etapasSolicitud";
 import { DIAS_LIMITE, plazoDe, textoVence, fechaCorta } from "../../config/espera";
 import {
-  Search, Loader2, CarFront, XCircle, AlertCircle, FileText, FileDown, Printer, CheckCircle2,
+  Search, Loader2, CarFront, XCircle, AlertCircle, FileText, FileDown, Eye, CheckCircle2,
   Clock, CalendarX,
 } from "lucide-react";
+import { nombreVehiculo } from "../../utils/vehiculo";
 
 
 const FILTROS = [
@@ -181,7 +182,7 @@ function Tarjeta({ p, primera }) {
             <CarFront size={18} />
           </span>
           <div className="min-w-0">
-            <p className="text-sm font-semibold text-slate-800 truncate">{v.nombre}</p>
+            <p className="text-sm font-semibold text-slate-800 truncate">{nombreVehiculo(v)}</p>
             <p className="text-xs text-slate-500 truncate">
               {[v.marca, v.modelo, v.placas && `Placas ${v.placas}`].filter(Boolean).join(" · ")}
             </p>
@@ -281,13 +282,14 @@ function FormatoSolicitud({ p, primera }) {
           Carta de solicitud
         </p>
         <div className="flex gap-2">
-          <Boton variante="secundario" tamano="sm" icono={icono("imprimir", Printer)}
-            onClick={() => generar("imprimir")} disabled={!!ocupado}>
-            Ver e imprimir
+          <Boton variante="secundario" tamano="sm" icono={icono("imprimir", Eye)}
+            onClick={() => generar("imprimir")} disabled={!!ocupado}
+            title="Abre la carta en otra pestaña; desde ahí la puedes imprimir">
+            Ver
           </Boton>
           <Boton variante="contorno" tamano="sm" icono={icono("descargar", FileDown)}
             onClick={() => generar("descargar")} disabled={!!ocupado}>
-            Descargar
+            Descargar PDF
           </Boton>
         </div>
       </div>

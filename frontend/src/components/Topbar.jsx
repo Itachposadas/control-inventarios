@@ -66,7 +66,7 @@ export default function Topbar({ onToggleSidebar, menuAbierto = false, onRecorri
 
   return (
     <header className="bg-white border-b border-slate-200 sticky top-0 z-30">
-      <div className="h-16 px-4 sm:px-6 flex items-center gap-3">
+      <div className="h-16 px-3 sm:px-6 flex items-center gap-1.5 sm:gap-3">
         <button
           onClick={onToggleSidebar}
           data-tour="menu-boton"
@@ -86,7 +86,7 @@ export default function Topbar({ onToggleSidebar, menuAbierto = false, onRecorri
             el usuario queden en el mismo lugar en todas las pantallas */}
         <div className="min-w-0 flex-1 lg:flex-none lg:w-72 xl:w-96">
           {/* En celular el título usa hasta dos renglones en lugar de cortarse */}
-          <h1 className="text-base sm:text-lg font-semibold text-slate-900 leading-tight tracking-tight line-clamp-2 sm:line-clamp-1 break-words">
+          <h1 className="text-base sm:text-lg font-semibold text-slate-900 leading-tight tracking-tight line-clamp-2 sm:line-clamp-1 break-words hyphens-auto">
             {title}
           </h1>
           {subtitle && (

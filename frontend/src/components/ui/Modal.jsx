@@ -4,6 +4,8 @@
 //   <Modal titulo="Nuevo préstamo" subtitulo="..." onClose={cerrar} ancho="max-w-3xl">
 //     ...contenido...
 //   </Modal>
+// completaEnCelular: en celular ocupa toda la pantalla (para formularios largos,
+// así el botón de guardar no queda fuera de vista); desde sm vuelve a ser caja.
 import { X } from "lucide-react";
 
 export default function Modal({
@@ -12,12 +14,13 @@ export default function Modal({
   onClose,
   ancho = "max-w-lg",
   cerrarAlTocarFondo = false,
+  completaEnCelular = false,
   className = "",
   children,
 }) {
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 animate-fade-in"
+      className={`fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 animate-fade-in ${completaEnCelular ? "sm:p-4" : "p-4"}`}
       // El fondo se oscurece mientras la caja crece desde el centro (las ventanas no se anclan a un botón)
       onClick={cerrarAlTocarFondo ? onClose : undefined}
     >
@@ -26,7 +29,9 @@ export default function Modal({
         aria-modal="true"
         aria-label={typeof titulo === "string" ? titulo : undefined}
         onClick={(e) => e.stopPropagation()}
-        className={`animate-modal bg-white rounded-2xl shadow-xl w-full ${ancho} max-h-[90vh] overflow-y-auto ${className}`}
+        className={`animate-modal bg-white shadow-xl w-full ${ancho} overflow-y-auto ${className} ${
+          completaEnCelular ? "h-dvh sm:h-auto sm:max-h-[90vh] sm:rounded-2xl" : "rounded-2xl max-h-[90vh]"
+        }`}
       >
         {titulo && (
           <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between gap-3 sticky top-0 bg-white z-10">

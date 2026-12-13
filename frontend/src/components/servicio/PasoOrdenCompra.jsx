@@ -12,7 +12,7 @@ import { ESTADO_ORDEN } from "../../api/ordenesCompra";
 import { useTitularActual } from "../../utils/titular";
 import { descargarOrdenCompraPdf } from "../../utils/pdfs";
 import { formatFecha, formatMoneda } from "../../config/solicitudes";
-import { FileDown, Send, Loader2, Clock } from "lucide-react";
+import { Send, Loader2, Clock } from "lucide-react";
 import { useCamposVacios } from "../../hooks/useCamposVacios";
 
 export default function PasoOrdenCompra({ s, editable, esAdmin, onEnviada }) {
@@ -26,7 +26,9 @@ export default function PasoOrdenCompra({ s, editable, esAdmin, onEnviada }) {
       </Section>
     );
   }
-  return <Resumen o={o} esAdmin={esAdmin} />;
+  // Atendida y con el servicio ya en reparación o entregado: paso terminado
+  const terminado = o.estado === "atendida" && ["reparacion", "entregada"].includes(s.estado);
+  return <Resumen o={o} esAdmin={esAdmin} terminado={terminado} />;
 }
 
 function Formulario({ s, onEnviada }) {
@@ -67,7 +69,7 @@ function Formulario({ s, onEnviada }) {
       hoja_no: hoja.no,
       hoja_total: hoja.total,
       vehiculo: {
-        nombre: s.vehiculo?.numeroEconomico || s.vehiculo?.unidad || s.vehiculo?.noInventario,
+        nombre: s.vehiculo?.numeroEconomico || s.vehiculo?.unidad || s.vehiculo?.noInventario, // el PDF lleva su propio renglón de unidad
         unidad: ing.unidad, area: ing.area, modelo: ing.modelo, marca: ing.marca,
         no_inventario: ing.no_inventario, serie: ing.serie, placas: ing.placas,
       },
@@ -80,7 +82,7 @@ function Formulario({ s, onEnviada }) {
     <Section
       title="3. Orden de compra"
       subtitle="Se manda a administración con las refacciones del diagnóstico; administración captura proveedor y precios"
-      actions={<BotonFormato listo={hojaValida} onClick={descargar} falta="Revisa el número de hoja" />}
+      actions={<BotonFormato listo={hojaValida} onClick={descargar} />}
     >
       <div className="space-y-5">
         {error && <Alerta>{error}</Alerta>}
@@ -132,17 +134,23 @@ function Formulario({ s, onEnviada }) {
   );
 }
 
-function Resumen({ o, esAdmin }) {
+function Resumen({ o, esAdmin, terminado }) {
   const navigate = useNavigate();
   const estado = ESTADO_ORDEN[o.estado];
+  const n = o.piezas?.length || 0;
+  const resumen = [
+    o.folio,
+    o.proveedor?.nombre,
+    `${n} ${n === 1 ? "refacción" : "refacciones"}`,
+    esAdmin && o.total != null && `Total ${formatMoneda(o.total)}`,
+  ].filter(Boolean).join(" · ");
   return (
     <Section
       title="3. Orden de compra"
-      actions={
-        <Boton variante="contorno" tamano="sm" icono={<FileDown size={14} />} onClick={() => descargarOrdenCompraPdf(o)}>
-          Ver orden de compra
-        </Boton>
-      }
+      plegable={terminado}
+      abiertoInicial={!terminado}
+      resumen={terminado && resumen}
+      actions={<BotonFormato listo onClick={() => descargarOrdenCompraPdf(o)} title="Descarga la orden de compra en PDF" />}
     >
       <div className="space-y-4">
         <div className="flex flex-wrap items-center gap-2 text-sm">

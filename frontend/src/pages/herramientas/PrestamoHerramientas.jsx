@@ -463,6 +463,7 @@ function NuevoPrestamo({ onClose, onGuardado }) {
       subtitulo="Da clic en las herramientas que se lleva el mecánico"
       onClose={onClose}
       ancho="max-w-3xl"
+      completaEnCelular
     >
       <form onSubmit={handleSubmit} noValidate className="p-6 space-y-4">
         {error && <Alerta>{error}</Alerta>}
@@ -615,7 +616,7 @@ function NuevoPrestamo({ onClose, onGuardado }) {
           </div>
         )}
 
-        <div className="flex items-center justify-end gap-2 pt-4 border-t border-slate-200">
+        <div className="sticky bottom-0 -mx-6 -mb-6 px-6 py-4 bg-white flex items-center justify-end gap-2 border-t border-slate-200">
           <Boton variante="fantasma" onClick={onClose}>
             Cancelar
           </Boton>

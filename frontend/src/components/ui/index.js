@@ -7,6 +7,7 @@ export { default as Modal } from "./Modal";
 export { default as Insignia } from "./Insignia";
 export { default as MarcaAgua } from "./MarcaAgua";
 export { default as Paginacion } from "./Paginacion";
+export { default as Acciones } from "./Acciones";
 export { default as ReglasPassword } from "./ReglasPassword";
 export { default as OjoPassword } from "./OjoPassword";
 export { inputClass, Section, Field, TextArea, AvisoCampo } from "./Formulario";

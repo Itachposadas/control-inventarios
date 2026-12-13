@@ -19,6 +19,7 @@ import { DIAS_VIGENTE, DIAS_LIMITE, fechaLimite, fechaCorta } from "../../config
 import {
   Search, Loader2, CarFront, ChevronRight, ArrowLeft, CheckCircle2, Send, AlertCircle, Clock,
 } from "lucide-react";
+import { nombreVehiculo } from "../../utils/vehiculo";
 
 const PASOS = ["Vehículo", "Carta de solicitud"];
 
@@ -191,7 +192,7 @@ function ElegirVehiculo({ area, onElegir }) {
                   </span>
                   <span className="flex-1 min-w-0">
                     <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                      <span className="text-sm font-semibold text-slate-800 leading-snug">{v.nombre}</span>
+                      <span className="text-sm font-semibold text-slate-800 leading-snug">{nombreVehiculo(v)}</span>
                       {v.en_taller ? (
                         <Etiqueta>En servicio</Etiqueta>
                       ) : v.peticion_pendiente ? (
@@ -294,7 +295,7 @@ function DatosSolicitud({ area, vehiculo, onAtras, onEnviada }) {
         </p>
 
         <dl className="mt-4 grid grid-cols-2 lg:grid-cols-3 gap-px rounded-lg border border-slate-200 bg-slate-200 overflow-hidden">
-          <DatoGeneral etiqueta="Unidad" valor={vehiculo.nombre} />
+          <DatoGeneral etiqueta="Unidad" valor={nombreVehiculo(vehiculo)} />
           <DatoGeneral etiqueta="Marca" valor={vehiculo.marca} />
           <DatoGeneral etiqueta="Modelo" valor={vehiculo.modelo} />
           <DatoGeneral etiqueta="Placas" valor={vehiculo.placas} />
@@ -391,7 +392,7 @@ function Enviada({ datos, onOtra }) {
       <h2 className="mt-5 text-2xl font-semibold text-slate-800">¡Solicitud enviada!</h2>
       <p className="mt-2 text-sm text-slate-500">
         El taller ya tiene tu solicitud para{" "}
-        <span className="font-semibold text-slate-700">{datos.vehiculo.nombre}</span>.
+        <span className="font-semibold text-slate-700">{nombreVehiculo(datos.vehiculo)}</span>.
       </p>
 
       <div className="mt-6 inline-block rounded-xl border-2 border-dashed border-institucional/30 bg-institucional/[0.03] px-8 py-4">

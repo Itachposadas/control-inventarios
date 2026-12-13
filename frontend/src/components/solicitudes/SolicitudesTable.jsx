@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { ClipboardList, ChevronRight } from "lucide-react";
 import { EstadoBadge, PrioridadBadge } from "./Badges";
 import { TIPO_LABEL, formatFecha } from "../../config/solicitudes";
+import { nombreVehiculo } from "../../utils/vehiculo";
 
 export default function SolicitudesTable({
   items = [],
@@ -21,7 +22,7 @@ export default function SolicitudesTable({
     );
   }
 
-  const nombre = (s) => s.vehiculo?.numeroEconomico || s.vehiculo?.unidad || s.vehiculo?.noInventario;
+  const nombre = (s) => nombreVehiculo(s.vehiculo);
 
   return (
     <>

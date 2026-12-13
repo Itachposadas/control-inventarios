@@ -1,6 +1,6 @@
 // src/pages/admin/vehiculos/VehiculosList.jsx
 // Catálogo de vehículos. Admin: lo administra. Mecánico: solo lo consulta.
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useBusquedaDiferida } from "../../../hooks/useDebounce";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import DashboardLayout from "../../../layouts/DashboardLayout";
@@ -8,7 +8,8 @@ import { menusForRole } from "../../../config/menus";
 import { ROLES, VEHICULOS_BASE } from "../../../config/roles";
 import { useAuth } from "../../../context/AuthContext";
 import FiltrosVehiculos from "../../../components/vehiculos/FiltrosVehiculos";
-import VehiculoCard from "../../../components/vehiculos/VehiculoCard";
+import TablaVehiculos from "../../../components/vehiculos/TablaVehiculos";
+import { ordenarVehiculos } from "../../../utils/vehiculo";
 import VehiculoModal from "../../../components/vehiculos/VehiculoModal";
 import { vehiculosApi } from "../../../api/vehiculos";
 import {
@@ -32,6 +33,7 @@ export default function VehiculosList() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [pagina, setPagina] = useState(1);
+  const [orden, setOrden] = useState({ campo: "vehiculo", dir: "asc" });
 
   const [modalOpen, setModalOpen] = useState(false);
   const [vehiculoEditando, setVehiculoEditando] = useState(null);
@@ -88,6 +90,11 @@ useEffect(() => {
   // Paginación en pantalla: la lista ya viene completa y filtrada del servidor
   const paginas = Math.max(1, Math.ceil(vehiculos.length / POR_PAGINA));
   const paginaActual = Math.min(pagina, paginas);
+  const ordenados = useMemo(() => ordenarVehiculos(vehiculos, orden), [vehiculos, orden]);
+  const ordenarPor = (campo) => {
+    setOrden((o) => ({ campo, dir: o.campo === campo && o.dir === "asc" ? "desc" : "asc" }));
+    setPagina(1);
+  };
   const cambiarPagina = (n) => {
     setPagina(n);
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -154,26 +161,26 @@ useEffect(() => {
           </p>
         </div>
       ) : (
-        <>
-          <div data-tour="lista" className="stagger grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-            {vehiculos.slice((paginaActual - 1) * POR_PAGINA, paginaActual * POR_PAGINA).map((v) => (
-              <VehiculoCard
-                key={v.id}
-                vehiculo={v}
-                serviciosCount={v.servicios || 0}
-                onClick={() => navigate(`${basePath}/${v.id}`)}
-              />
-            ))}
+          <div
+            data-tour="lista"
+            className="bg-white rounded-2xl border border-slate-200
+                       shadow-[0_1px_3px_rgba(15,23,42,0.04)] overflow-hidden"
+          >
+            <TablaVehiculos
+              vehiculos={ordenados.slice((paginaActual - 1) * POR_PAGINA, paginaActual * POR_PAGINA)}
+              orden={orden}
+              onOrdenar={ordenarPor}
+              onAbrir={(v) => navigate(`${basePath}/${v.id}`)}
+            />
+            <Paginacion
+              className="px-5 py-3 border-t border-slate-100"
+              pagina={paginaActual}
+              paginas={paginas}
+              total={vehiculos.length}
+              porPagina={POR_PAGINA}
+              onCambiar={cambiarPagina}
+            />
           </div>
-          <Paginacion
-            className="mt-6"
-            pagina={paginaActual}
-            paginas={paginas}
-            total={vehiculos.length}
-            porPagina={POR_PAGINA}
-            onCambiar={cambiarPagina}
-          />
-        </>
       )}
 
       {/* Modal de crear/editar (solo admin) */}

@@ -105,13 +105,53 @@ export default function VehiculoModal({ open, onClose, onSave, vehiculo = null }
       subtitulo={editando ? "Modifica los datos del vehículo" : "Ingresa los datos del inventario vehicular"}
       onClose={onClose}
       ancho="max-w-3xl"
+      completaEnCelular
     >
-      <form onSubmit={handleSubmit} noValidate className="p-6 space-y-4">
+      <form onSubmit={handleSubmit} noValidate className="p-6 space-y-6">
         {error && <Alerta>{error}</Alerta>}
 
-        <div className="grid grid-cols-1 sm:grid-cols-6 gap-4">
-          <div className="sm:col-span-1">
-            <Label htmlFor="veh-np">N.P.</Label>
+        <Grupo titulo="Identificación">
+          <div data-error={errores.no_inventario ? "" : undefined}>
+            <Label htmlFor="veh-no_inventario" required>No. de inventario</Label>
+            <input
+              name="no_inventario"
+              id="veh-no_inventario"
+              maxLength={50}
+              value={form.no_inventario}
+              onChange={handleChange}
+              required
+              aria-invalid={errores.no_inventario ? true : undefined}
+              className={inputClass}
+            />
+            {errores.no_inventario && <AvisoCampo>{errores.no_inventario}</AvisoCampo>}
+          </div>
+          <Campo nombre="numero_economico" etiqueta="No. económico" maxLength={50} form={form} onChange={handleChange} />
+          <Campo nombre="placas" etiqueta="Placas" maxLength={30} form={form} onChange={handleChange} />
+        </Grupo>
+
+        <Grupo titulo="Unidad">
+          <Campo nombre="unidad" etiqueta="Tipo de unidad" maxLength={150} form={form} onChange={handleChange} />
+          <Campo nombre="marca" etiqueta="Marca" maxLength={100} form={form} onChange={handleChange} />
+          <Campo nombre="modelo" etiqueta="Año (modelo)" maxLength={30} form={form} onChange={handleChange} />
+          <Campo nombre="color" etiqueta="Color" maxLength={50} form={form} onChange={handleChange} />
+          <div className="sm:col-span-2">
+            <Label htmlFor="veh-descripcion">Descripción</Label>
+            <input
+              name="descripcion"
+              id="veh-descripcion"
+              maxLength={255}
+              value={form.descripcion}
+              onChange={handleChange}
+              className={inputClass}
+            />
+          </div>
+        </Grupo>
+
+        <Grupo titulo="Datos técnicos">
+          <Campo nombre="serie" etiqueta="No. de serie" maxLength={100} form={form} onChange={handleChange} />
+          <Campo nombre="no_motor" etiqueta="No. de motor" maxLength={100} form={form} onChange={handleChange} />
+          <div>
+            <Label htmlFor="veh-np">No. progresivo</Label>
             <input
               name="np"
               id="veh-np"
@@ -124,20 +164,10 @@ export default function VehiculoModal({ open, onClose, onSave, vehiculo = null }
               className={inputClass}
             />
           </div>
-          <div className="sm:col-span-3" data-error={errores.no_inventario ? "" : undefined}>
-            <Label htmlFor="veh-no_inventario" required>No. Inventario</Label>
-            <input
-              name="no_inventario"
-              id="veh-no_inventario"
-              maxLength={50}
-              value={form.no_inventario}
-              onChange={handleChange}
-              required
-              className={inputClass}
-            />
-            {errores.no_inventario && <AvisoCampo>{errores.no_inventario}</AvisoCampo>}
-          </div>
-          <div className="sm:col-span-2" data-error={errores.area ? "" : undefined}>
+        </Grupo>
+
+        <Grupo titulo="Asignación">
+          <div data-error={errores.area ? "" : undefined}>
             <div className="flex items-center justify-between">
               <Label htmlFor="veh-area" required>Área</Label>
               <button
@@ -194,120 +224,6 @@ export default function VehiculoModal({ open, onClose, onSave, vehiculo = null }
             )}
             {errores.area && <AvisoCampo>{errores.area}</AvisoCampo>}
           </div>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <Label htmlFor="veh-unidad">Unidad</Label>
-            <input
-              name="unidad"
-              id="veh-unidad"
-              maxLength={150}
-              value={form.unidad}
-              onChange={handleChange}
-              className={inputClass}
-            />
-          </div>
-          <div>
-            <Label htmlFor="veh-descripcion">Descripción</Label>
-            <input
-              name="descripcion"
-              id="veh-descripcion"
-              maxLength={255}
-              value={form.descripcion}
-              onChange={handleChange}
-              className={inputClass}
-            />
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <Label htmlFor="veh-modelo">Modelo</Label>
-            <input
-              name="modelo"
-              id="veh-modelo"
-              maxLength={30}
-              value={form.modelo}
-              onChange={handleChange}
-              className={inputClass}
-            />
-          </div>
-          <div>
-            <Label htmlFor="veh-marca">Marca</Label>
-            <input
-              name="marca"
-              id="veh-marca"
-              maxLength={100}
-              value={form.marca}
-              onChange={handleChange}
-              className={inputClass}
-            />
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <Label htmlFor="veh-serie">Serie</Label>
-            <input
-              name="serie"
-              id="veh-serie"
-              maxLength={100}
-              value={form.serie}
-              onChange={handleChange}
-              className={inputClass}
-            />
-          </div>
-          <div>
-            <Label htmlFor="veh-no_motor">No. Motor</Label>
-            <input
-              name="no_motor"
-              id="veh-no_motor"
-              maxLength={100}
-              value={form.no_motor}
-              onChange={handleChange}
-              className={inputClass}
-            />
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <Label htmlFor="veh-placas">Placas</Label>
-            <input
-              name="placas"
-              id="veh-placas"
-              maxLength={30}
-              value={form.placas}
-              onChange={handleChange}
-              className={inputClass}
-            />
-          </div>
-          <div>
-            <Label htmlFor="veh-numero_economico">Número Económico</Label>
-            <input
-              name="numero_economico"
-              id="veh-numero_economico"
-              maxLength={50}
-              value={form.numero_economico}
-              onChange={handleChange}
-              className={inputClass}
-            />
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <Label htmlFor="veh-color">Color</Label>
-            <input
-              name="color"
-              id="veh-color"
-              maxLength={50}
-              value={form.color}
-              onChange={handleChange}
-              className={inputClass}
-            />
-          </div>
           <div>
             <Label htmlFor="veh-estado" required>Estado</Label>
             <select
@@ -322,9 +238,9 @@ export default function VehiculoModal({ open, onClose, onSave, vehiculo = null }
               <option value="baja">Baja</option>
             </select>
           </div>
-        </div>
+        </Grupo>
 
-        <div className="flex items-center justify-end gap-2 pt-4 border-t border-slate-200">
+        <div className="sticky bottom-0 -mx-6 -mb-6 px-6 py-4 bg-white flex items-center justify-end gap-2 border-t border-slate-200">
           <Boton variante="fantasma" onClick={onClose}>
             Cancelar
           </Boton>
@@ -342,5 +258,31 @@ function Label({ children, required = false, htmlFor }) {
     <label htmlFor={htmlFor} className="block text-sm font-medium text-slate-700 mb-1">
       {children} {required && <span className="text-red-600">*</span>}
     </label>
+  );
+}
+
+// Bloque de campos con su título (fieldset: el lector de pantalla anuncia el grupo)
+function Grupo({ titulo, children }) {
+  return (
+    <fieldset>
+      <legend className="mb-3 text-xs font-semibold uppercase tracking-wide text-slate-500">{titulo}</legend>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">{children}</div>
+    </fieldset>
+  );
+}
+
+function Campo({ nombre, etiqueta, maxLength, form, onChange }) {
+  return (
+    <div>
+      <Label htmlFor={`veh-${nombre}`}>{etiqueta}</Label>
+      <input
+        name={nombre}
+        id={`veh-${nombre}`}
+        maxLength={maxLength}
+        value={form[nombre]}
+        onChange={onChange}
+        className={inputClass}
+      />
+    </div>
   );
 }
