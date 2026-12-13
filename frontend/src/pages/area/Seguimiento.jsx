@@ -25,6 +25,8 @@ import {
   Clock, CalendarX,
 } from "lucide-react";
 import { nombreVehiculo } from "../../utils/vehiculo";
+import { fechaHora, normalizar } from "../../utils/formato";
+import Dato from "../../components/ui/Dato";
 
 
 const FILTROS = [
@@ -32,18 +34,6 @@ const FILTROS = [
   { value: "curso", label: "En curso" },
   { value: "concluidas", label: "Concluidas" },
 ];
-
-const aFecha = (iso) => new Date(iso.endsWith("Z") ? iso : `${iso}Z`);
-
-function fechaHora(iso) {
-  if (!iso) return "—";
-  return aFecha(iso).toLocaleString("es-MX", {
-    day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit",
-  });
-}
-
-const normalizar = (t) =>
-  (t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
 
 const concluida = (p) =>
@@ -99,7 +89,7 @@ export default function Seguimiento() {
     >
       <div className="space-y-4">
         {/* Buscador y filtro */}
-        <div className="bg-white rounded-2xl border border-slate-200 p-4 flex flex-col sm:flex-row gap-3">
+        <div className="tarjeta p-4 flex flex-col sm:flex-row gap-3">
           <div data-tour="buscar" className="relative flex-1">
             <Search size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 pointer-events-none" />
             <input
@@ -134,7 +124,7 @@ export default function Seguimiento() {
             <Loader2 size={26} className="animate-spin" />
           </div>
         ) : filtradas.length === 0 ? (
-          <div className="bg-white rounded-2xl border border-slate-200 px-5 py-12 text-center text-sm text-slate-500">
+          <div className="tarjeta px-5 py-12 text-center text-sm text-slate-500">
             {lista.length === 0
               ? "Tu área todavía no tiene solicitudes."
               : "No se encontró ninguna solicitud con esa búsqueda."}
@@ -159,7 +149,7 @@ function Tarjeta({ p, primera }) {
   const { texto, tono } = situacion(p);
 
   return (
-    <li className="bg-white rounded-2xl border border-slate-200 shadow-[0_1px_3px_rgba(15,23,42,0.04)] overflow-hidden">
+    <li className="tarjeta overflow-hidden">
       <div data-tour={primera ? "tarjeta" : undefined} className="p-4 sm:p-5">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div className="min-w-0">
@@ -294,15 +284,6 @@ function FormatoSolicitud({ p, primera }) {
         </div>
       </div>
       {error && <p className="mt-2 text-xs text-red-600">{error}</p>}
-    </div>
-  );
-}
-
-function Dato({ etiqueta, valor, mono = false }) {
-  return (
-    <div className="rounded-lg bg-slate-50 px-3 py-2">
-      <dt className="text-slate-500">{etiqueta}</dt>
-      <dd className={`mt-0.5 font-semibold text-slate-800 ${mono ? "font-mono" : ""}`}>{valor}</dd>
     </div>
   );
 }

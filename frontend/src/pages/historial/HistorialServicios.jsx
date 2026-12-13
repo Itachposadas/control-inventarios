@@ -110,7 +110,7 @@ export default function HistorialServicios() {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 items-start">
         {/* ─── Unidades con servicio ─── */}
-        <section data-tour="unidades" className="bg-white rounded-2xl border border-slate-200 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
+        <section data-tour="unidades" className="tarjeta">
           <div className="p-4 border-b border-slate-100 space-y-2.5">
             <div className="relative">
               <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 pointer-events-none" />
@@ -228,7 +228,7 @@ export default function HistorialServicios() {
             )
           ) : (
             <>
-              <section className="bg-white rounded-2xl border border-slate-200 shadow-[0_1px_3px_rgba(15,23,42,0.04)] p-5">
+              <section className="tarjeta p-5">
                 <div className="flex items-start gap-4">
                   <span className="w-12 h-12 rounded-2xl bg-institucional/10 text-institucional flex items-center justify-center shrink-0">
                     <CarFront size={24} />
@@ -252,7 +252,7 @@ export default function HistorialServicios() {
 
               <ResumenExpediente resumen={expediente.resumen} />
 
-              <section className="bg-white rounded-2xl border border-slate-200 shadow-[0_1px_3px_rgba(15,23,42,0.04)] p-5">
+              <section className="tarjeta p-5">
                 <h2 className="text-base font-semibold text-slate-900 mb-4">Servicios, del más reciente al más antiguo</h2>
                 <ExpedienteServicios
                   servicios={expediente.servicios}

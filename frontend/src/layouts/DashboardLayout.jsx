@@ -6,6 +6,7 @@ import Topbar from "../components/Topbar";
 import SystemStatus from "../components/layout/SystemStatus";
 import Logo from "../components/ui/Logo";
 import { useRecorrido } from "../hooks/useRecorrido";
+import { precargar } from "../config/pantallas";
 
 export default function DashboardLayout({
   children,
@@ -89,6 +90,8 @@ export default function DashboardLayout({
                 <li key={item.label}>
                   <button
                     data-tour={`menu:${item.to}`}
+                    onMouseEnter={() => item.to && precargar(item.to)}
+                    onFocus={() => item.to && precargar(item.to)}
                     onClick={() => {
                       if (item.onClick) item.onClick();
                       if (item.to) navigate(item.to);
@@ -138,6 +141,8 @@ export default function DashboardLayout({
                     <li key={item.label}>
                       <button
                         data-tour={`menu:${item.to}`}
+                        onMouseEnter={() => item.to && precargar(item.to)}
+                        onFocus={() => item.to && precargar(item.to)}
                         onClick={() => {
                           if (item.to) navigate(item.to);
                           setSidebarOpen(false);

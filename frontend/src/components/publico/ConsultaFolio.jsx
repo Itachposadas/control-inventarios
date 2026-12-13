@@ -11,14 +11,9 @@ import { publicoApi } from "../../api/publico";
 import { useCamposVacios } from "../../hooks/useCamposVacios";
 import { Avance } from "../peticiones/AvanceSolicitud";
 import { etapaDe, situacion } from "../../config/etapasSolicitud";
-import { DIAS_LIMITE, aFecha, fechaCorta, plazoDe, textoVence } from "../../config/espera";
-
-function fechaHora(iso) {
-  if (!iso) return "—";
-  return aFecha(iso).toLocaleString("es-MX", {
-    day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit",
-  });
-}
+import { DIAS_LIMITE, fechaCorta, plazoDe, textoVence } from "../../config/espera";
+import { fechaHora } from "../../utils/formato";
+import Dato from "../ui/Dato";
 
 export default function ConsultaFolio({ onClose }) {
   const [folio, setFolio] = useState("");
@@ -196,14 +191,5 @@ function Vigencia({ fecha }) {
         ({textoVence(fecha).toLowerCase()}).
       </span>
     </p>
-  );
-}
-
-function Dato({ etiqueta, valor, mono = false }) {
-  return (
-    <div className="rounded-lg bg-slate-50 px-3 py-2">
-      <dt className="text-slate-500">{etiqueta}</dt>
-      <dd className={`mt-0.5 font-semibold text-slate-800 ${mono ? "font-mono" : ""}`}>{valor}</dd>
-    </div>
   );
 }

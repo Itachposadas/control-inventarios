@@ -21,7 +21,7 @@ function Fila() {
 
 function Tarjeta() {
   return (
-    <div className="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+    <div className="tarjeta p-5 space-y-3">
       <div className="flex items-center gap-3">
         <div className="w-10 h-10 rounded-xl bg-slate-200/80 shrink-0" />
         <div className="flex-1 space-y-2">
@@ -44,7 +44,7 @@ export default function Esqueleto({ tipo = "tabla", filas = 4, etiqueta = "Carga
           {lista.map((i) => <Tarjeta key={i} />)}
         </div>
       ) : (
-        <div className="bg-white rounded-2xl border border-slate-200 divide-y divide-slate-100 overflow-hidden" aria-hidden="true">
+        <div className="tarjeta divide-y divide-slate-100 overflow-hidden" aria-hidden="true">
           {lista.map((i) => <Fila key={i} />)}
         </div>
       )}

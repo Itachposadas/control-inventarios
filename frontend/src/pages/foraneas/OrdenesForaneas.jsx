@@ -77,7 +77,7 @@ export default function OrdenesForaneas() {
         ))}
       </div>
 
-      <div data-tour="filtros" className="bg-white rounded-2xl border border-slate-200 shadow-[0_1px_3px_rgba(15,23,42,0.04)] p-4 mb-5">
+      <div data-tour="filtros" className="tarjeta p-4 mb-5">
         <div className="flex flex-col sm:flex-row gap-3">
           <div className="relative flex-1">
             <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
@@ -103,7 +103,7 @@ export default function OrdenesForaneas() {
       {loading ? (
         <Esqueleto tipo="tarjetas" etiqueta="Cargando órdenes foráneas" />
       ) : items.length === 0 ? (
-        <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center">
+        <div className="tarjeta p-12 text-center">
           <Truck size={44} className="mx-auto text-slate-300" />
           <p className="mt-4 text-sm font-medium text-slate-700">
             {q
@@ -119,7 +119,7 @@ export default function OrdenesForaneas() {
           )}
         </div>
       ) : (
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-[0_1px_3px_rgba(15,23,42,0.04)] overflow-hidden">
+        <div className="tarjeta overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>

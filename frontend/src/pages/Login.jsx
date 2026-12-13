@@ -143,7 +143,7 @@ export default function Login() {
 
             {/* ─── Tarjeta ─── */}
             <div
-              className="animate-fade-up bg-white rounded-2xl border border-slate-200/80
+              className="animate-fade-up tarjeta/80
                          shadow-[0_10px_40px_-12px_rgba(15,23,42,0.12)]
                          p-6 sm:p-8"
             >

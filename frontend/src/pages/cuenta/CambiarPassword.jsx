@@ -35,7 +35,7 @@ export default function CambiarPassword() {
       <div aria-hidden className="absolute inset-0 pointer-events-none">
         <MarcaAgua className="bg-institucional opacity-[0.05] h-[80%] -right-20 -bottom-10 rotate-[-8deg]" />
       </div>
-      <div className="relative w-full max-w-md bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div className="relative w-full max-w-md tarjeta shadow-sm overflow-hidden">
         <div className="h-1.5 bg-institucional" />
         <div className="p-6 sm:p-8">
           <div className="flex items-center justify-between gap-3 mb-6">

@@ -16,7 +16,7 @@ export default function EnConstruccion() {
       title="En construcción"
     >
       <div className="flex items-center justify-center py-16">
-        <div className="bg-white rounded-2xl border border-slate-200
+        <div className="tarjeta
                         shadow-sm p-10 text-center max-w-md">
           <div className="w-16 h-16 rounded-2xl bg-institucional/10
                           flex items-center justify-center

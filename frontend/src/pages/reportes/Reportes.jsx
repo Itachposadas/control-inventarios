@@ -97,7 +97,7 @@ export default function Reportes() {
       subtitle="Gasto y servicios del taller"
     >
       {/* ─── Filtros ─── */}
-      <div data-tour="filtros" className="bg-white rounded-2xl border border-slate-200 shadow-[0_1px_3px_rgba(15,23,42,0.04)] p-4 mb-5">
+      <div data-tour="filtros" className="tarjeta p-4 mb-5">
         <div className="flex flex-col lg:flex-row lg:items-end gap-3">
           <Filtro label="Periodo">
             <select value={periodo} onChange={(e) => cambiarPeriodo(e.target.value)} className={`${inputClass} lg:w-48`}>
@@ -207,7 +207,7 @@ export default function Reportes() {
           )}
 
           {vacio ? (
-            <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center">
+            <div className="tarjeta p-12 text-center">
               <BarChart3 size={44} className="mx-auto text-slate-300" />
               <p className="mt-4 text-sm font-medium text-slate-700">No hay servicios en este periodo</p>
               <p className="mt-1 text-xs text-slate-500">Prueba con otro periodo o área.</p>
@@ -335,7 +335,7 @@ function Filtro({ label, children }) {
 
 function Tarjeta({ titulo, subtitulo, children }) {
   return (
-    <section className="bg-white rounded-2xl border border-slate-200 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
+    <section className="tarjeta">
       <div className="px-5 py-4 border-b border-slate-100">
         <h2 className="text-base font-semibold text-slate-900">{titulo}</h2>
         {subtitulo && <p className="text-xs text-slate-500 mt-0.5">{subtitulo}</p>}

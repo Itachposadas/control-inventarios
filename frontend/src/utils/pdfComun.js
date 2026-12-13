@@ -10,7 +10,8 @@ export const AMARILLO = [242, 218, 150]; // amarillo crema: línea bajo los logo
 import { urlLogo, esPersonalizado } from "./logos";
 
 export const pesos = (n) => Number(n || 0).toLocaleString("es-MX", { style: "currency", currency: "MXN" });
-export const aFecha = (iso) => new Date(iso.endsWith("Z") ? iso : `${iso}Z`);
+import { aFecha } from "./formato";
+export { aFecha };
 export const fechaLarga = (iso) =>
   iso ? aFecha(iso).toLocaleDateString("es-MX", { day: "2-digit", month: "long", year: "numeric" }) : "—";
 export const cantidad = (n) => Number(n).toLocaleString("es-MX", { maximumFractionDigits: 2 });

@@ -20,11 +20,9 @@ import {
   Search, Loader2, CarFront, ChevronRight, ArrowLeft, CheckCircle2, Send, AlertCircle, Clock,
 } from "lucide-react";
 import { nombreVehiculo } from "../../utils/vehiculo";
+import { normalizar } from "../../utils/formato";
 
 const PASOS = ["Vehículo", "Carta de solicitud"];
-
-const normalizar = (t) =>
-  (t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
 export default function NuevaSolicitud() {
   const { user } = useAuth();
@@ -47,7 +45,7 @@ export default function NuevaSolicitud() {
       title="Nueva solicitud"
       subtitle={`Servicio para un vehículo de ${area}`}
     >
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-[0_1px_3px_rgba(15,23,42,0.04)] overflow-hidden">
+      <div className="tarjeta overflow-hidden">
         {enviada ? (
           <Enviada datos={enviada} onOtra={reiniciar} />
         ) : (

@@ -108,7 +108,7 @@ export default function EvidenciaFotografica() {
 
       <div className={`grid grid-cols-1 lg:grid-cols-3 gap-5 items-start ${puedeSubir && fotosCompletas ? "pb-24" : ""}`}>
         {/* ─── Vehículos en reparación ─── */}
-        <section data-tour="unidades" className="bg-white rounded-2xl border border-slate-200 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
+        <section data-tour="unidades" className="tarjeta">
           <div className="px-5 py-4 border-b border-slate-100">
             <h2 className="text-base font-semibold text-slate-900">Vehículos en reparación</h2>
             <p className="text-xs text-slate-500 mt-0.5">Elige uno para subir sus fotos</p>
@@ -186,7 +186,7 @@ export default function EvidenciaFotografica() {
             )
           ) : (
             <>
-              <section className="bg-white rounded-2xl border border-slate-200 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
+              <section className="tarjeta">
                 <div className="px-5 py-4 border-b border-slate-100 flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">

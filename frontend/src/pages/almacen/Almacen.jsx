@@ -18,6 +18,7 @@ import { ROLES } from "../../config/roles";
 import { SOLICITUDES_BASE, formatFecha } from "../../config/solicitudes";
 import { Plus, Loader2, Package, Search, ArrowDownToLine, Scale, Pencil, AlertTriangle } from "lucide-react";
 import Esqueleto from "../../components/ui/Esqueleto";
+import { normalizar } from "../../utils/formato";
 
 const PESTANAS = [
   { key: "existencias", label: "Existencias" },
@@ -31,11 +32,9 @@ const TIPOS = {
   ajuste: { label: "Ajuste", tono: "ambar" },
 };
 
-const card = "bg-white rounded-2xl border border-slate-200 shadow-[0_1px_3px_rgba(15,23,42,0.04)]";
+const card = "tarjeta";
 
 // Para buscar sin importar acentos ni mayúsculas
-const normalizar = (t) => (t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
-
 export default function Almacen() {
   const { role } = useAuth();
   const { menu, secondaryMenu } = menusForRole(role);

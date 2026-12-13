@@ -77,7 +77,7 @@ export default function OrdenesCompra() {
       {loading ? (
         <Esqueleto tipo="tarjetas" etiqueta="Cargando órdenes de compra" />
       ) : items.length === 0 ? (
-        <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center">
+        <div className="tarjeta p-12 text-center">
           <Inbox size={44} className="mx-auto text-slate-300" />
           <p className="mt-4 text-sm font-medium text-slate-700">{VACIO[estado]}</p>
         </div>
@@ -88,7 +88,7 @@ export default function OrdenesCompra() {
             return (
               <li
                 key={o.id}
-                className="animate-fade-up bg-white rounded-2xl border border-slate-200 shadow-[0_1px_3px_rgba(15,23,42,0.04)] flex flex-col"
+                className="animate-fade-up tarjeta flex flex-col"
               >
                 <div className="px-5 pt-4 flex items-center justify-between gap-3 flex-wrap">
                   <span className="flex items-center gap-2">

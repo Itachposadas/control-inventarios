@@ -131,7 +131,7 @@ export default function FormatoIngreso() {
           <Loader2 size={28} className="animate-spin" />
         </div>
       ) : errorCarga ? (
-        <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center">
+        <div className="tarjeta p-12 text-center">
           <Inbox size={44} className="mx-auto text-slate-300" />
           <p className="mt-4 text-sm font-medium text-slate-700">{errorCarga}</p>
           {servicio && (
@@ -143,7 +143,7 @@ export default function FormatoIngreso() {
       ) : (
       <form onSubmit={handleSubmit} noValidate className="space-y-5 pb-24">
         {/* ═════ ENCABEZADO ═════ */}
-        <section className="bg-white rounded-2xl border border-slate-200 shadow-[0_1px_3px_rgba(15,23,42,0.04)] overflow-hidden">
+        <section className="tarjeta overflow-hidden">
           <div className="h-1.5 bg-institucional" />
           <div className="p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center gap-5">
             <div className="flex items-center gap-4 flex-1 min-w-0">

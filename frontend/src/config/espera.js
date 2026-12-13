@@ -22,7 +22,8 @@ export const PLAZOS = [
 ];
 
 // Las fechas del servidor vienen en UTC sin zona
-export const aFecha = (iso) => new Date(iso.endsWith("Z") ? iso : `${iso}Z`);
+import { aFecha } from "../utils/formato";
+export { aFecha };
 
 export const diasEsperando = (iso) => Math.floor((Date.now() - aFecha(iso)) / DIA);
 

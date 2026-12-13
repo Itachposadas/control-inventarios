@@ -152,7 +152,7 @@ useEffect(() => {
       {loading ? (
         <Esqueleto tipo="tabla" etiqueta="Cargando vehículos" />
       ) : vehiculos.length === 0 ? (
-        <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center">
+        <div className="tarjeta p-12 text-center">
           <CarFront size={48} className="mx-auto text-slate-300" />
           <p className="mt-4 text-sm font-medium text-slate-700">
             No se encontraron vehículos
@@ -161,8 +161,7 @@ useEffect(() => {
       ) : (
           <div
             data-tour="lista"
-            className="bg-white rounded-2xl border border-slate-200
-                       shadow-[0_1px_3px_rgba(15,23,42,0.04)] overflow-hidden"
+            className="tarjeta overflow-hidden"
           >
             <TablaVehiculos
               vehiculos={ordenados.slice((paginaActual - 1) * POR_PAGINA, paginaActual * POR_PAGINA)}

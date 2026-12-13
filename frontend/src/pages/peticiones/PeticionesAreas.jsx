@@ -20,7 +20,7 @@ import { useAuth } from "../../context/AuthContext";
 import { menusForRole } from "../../config/menus";
 import { ROLES } from "../../config/roles";
 import { SOLICITUDES_BASE } from "../../config/solicitudes";
-import { PLAZOS, DIAS_LIMITE, plazoDe, textoVence, fechaCorta, aFecha } from "../../config/espera";
+import { PLAZOS, DIAS_LIMITE, plazoDe, textoVence, fechaCorta } from "../../config/espera";
 import TablaMateriales from "../../components/peticiones/TablaMateriales";
 import { descargarSolicitudPdf } from "../../utils/pdfs";
 import {
@@ -31,6 +31,7 @@ import { useCamposVacios } from "../../hooks/useCamposVacios";
 import ConfirmModal from "../../components/ConfirmModal";
 import { nombreVehiculo } from "../../utils/vehiculo";
 import Esqueleto from "../../components/ui/Esqueleto";
+import { fechaHora } from "../../utils/formato";
 
 const PESTANAS = [
   { valor: "pendiente", label: "Pendientes" },
@@ -45,13 +46,6 @@ const VACIO = {
   descartada: "No hay solicitudes descartadas",
   vencida: "Ninguna solicitud ha vencido",
 };
-
-function fechaHora(iso) {
-  if (!iso) return "—";
-  return aFecha(iso).toLocaleString("es-MX", {
-    day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit",
-  });
-}
 
 export default function PeticionesAreas() {
   const navigate = useNavigate();
@@ -198,7 +192,7 @@ export default function PeticionesAreas() {
       </div>
 
       {/* Filtros: plazo en un renglón y búsqueda debajo */}
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-[0_1px_3px_rgba(15,23,42,0.04)] p-4 mb-5
+      <div className="tarjeta p-4 mb-5
                       flex flex-col gap-3">
         {pendientes && (
           <div className="flex flex-col gap-2">
@@ -299,7 +293,7 @@ export default function PeticionesAreas() {
       {loading && !datos ? (
         <Esqueleto tipo="tarjetas" etiqueta="Cargando solicitudes" />
       ) : visibles.length === 0 ? (
-        <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center">
+        <div className="tarjeta p-12 text-center">
           <Inbox size={44} className="mx-auto text-slate-300" />
           <p className="mt-4 text-sm font-medium text-slate-700">
             {hayFiltro
@@ -320,8 +314,7 @@ export default function PeticionesAreas() {
             <li
               key={p.id}
               data-tour={i === 0 ? "tarjeta" : undefined}
-              className="animate-fade-up bg-white rounded-2xl border border-slate-200
-                         shadow-[0_1px_3px_rgba(15,23,42,0.04)] flex flex-col"
+              className="animate-fade-up tarjeta flex flex-col"
             >
               <div className="px-5 pt-4 flex items-center justify-between gap-3 flex-wrap">
                 <span className="flex items-center gap-2">

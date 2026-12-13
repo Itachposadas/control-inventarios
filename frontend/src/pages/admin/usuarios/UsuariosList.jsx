@@ -129,8 +129,7 @@ useEffect(() => {
       title="Usuarios"
       subtitle="Gestión de cuentas del sistema"
     >
-      <div className="bg-white rounded-2xl border border-slate-200
-                      shadow-[0_1px_3px_rgba(15,23,42,0.04)] p-4 mb-5">
+      <div className="tarjeta p-4 mb-5">
         <div data-tour="filtros" className="grid grid-cols-1 md:grid-cols-12 gap-3">
           <div className="md:col-span-6">
             <div className="relative">
@@ -208,15 +207,14 @@ useEffect(() => {
       {loading ? (
         <Esqueleto tipo="tabla" etiqueta="Cargando usuarios" />
       ) : usuarios.length === 0 ? (
-        <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center">
+        <div className="tarjeta p-12 text-center">
           <Users size={48} className="mx-auto text-slate-300" />
           <p className="mt-4 text-sm font-medium text-slate-700">
             No se encontraron usuarios
           </p>
         </div>
       ) : (
-        <div className="bg-white rounded-2xl border border-slate-200
-                        shadow-[0_1px_3px_rgba(15,23,42,0.04)] overflow-hidden">
+        <div className="tarjeta overflow-hidden">
           <div className="overflow-x-auto">
             <table data-tour="tabla" className="w-full text-sm">
               <thead>

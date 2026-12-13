@@ -21,7 +21,7 @@ export default function MiCuenta() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 max-w-5xl">
         {/* Datos */}
         <div className="space-y-5">
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-[0_1px_3px_rgba(15,23,42,0.04)] p-6 text-center">
+          <div className="tarjeta p-6 text-center">
             <div
               className={`w-20 h-20 mx-auto rounded-full ${ROLE_COLOR[role] || "bg-slate-500"}
                           flex items-center justify-center text-white text-3xl font-semibold`}

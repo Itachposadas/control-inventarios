@@ -67,7 +67,7 @@ export default function UsuarioDetail() {
   if (error || !usuario) {
     return (
       <DashboardLayout menu={ADMIN_MENU} secondaryMenu={ADMIN_SECONDARY_MENU} title="Usuario">
-        <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center">
+        <div className="tarjeta p-12 text-center">
           <Users size={48} className="mx-auto text-slate-300" />
           <p className="mt-4 text-sm font-medium text-slate-700">
             {error || "Usuario no encontrado"}
@@ -134,8 +134,7 @@ export default function UsuarioDetail() {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
         <div data-tour="perfil" className="lg:col-span-1">
-          <div className="bg-white rounded-2xl border border-slate-200
-                          shadow-[0_1px_3px_rgba(15,23,42,0.04)] p-6 text-center">
+          <div className="tarjeta p-6 text-center">
             <div className="w-20 h-20 mx-auto rounded-full bg-institucional
                             flex items-center justify-center
                             text-white text-3xl font-semibold">
@@ -159,8 +158,7 @@ export default function UsuarioDetail() {
         </div>
 
         <div data-tour="datos" className="lg:col-span-2">
-          <div className="bg-white rounded-2xl border border-slate-200
-                          shadow-[0_1px_3px_rgba(15,23,42,0.04)] overflow-hidden">
+          <div className="tarjeta overflow-hidden">
             <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
               <h2 className="text-base font-semibold text-slate-900">
                 Información de la cuenta

@@ -5,67 +5,68 @@ import { AuthProvider } from "./context/AuthContext";
 import { ROLES } from "./config/roles";
 import RoleRoute from "./components/RoleRoute";
 import ErrorBoundary from "./components/ErrorBoundary";
+import { PANTALLAS } from "./config/pantallas";
 
 // Inicio y login cargan de inmediato; las demás pantallas se descargan al abrirlas
 // (una cuenta de área no baja las pantallas del admin ni las gráficas)
 import Inicio from "./pages/Inicio";
 import Login from "./pages/Login";
-const AvisoPrivacidad = lazy(() => import("./pages/AvisoPrivacidad"));
+const AvisoPrivacidad = lazy(PANTALLAS.AvisoPrivacidad);
 
-const AdminDashboard = lazy(() => import("./pages/dashboards/AdminDashboard"));
-const MecanicoDashboard = lazy(() => import("./pages/dashboards/MecanicoDashboard"));
+const AdminDashboard = lazy(PANTALLAS.AdminDashboard);
+const MecanicoDashboard = lazy(PANTALLAS.MecanicoDashboard);
 
 // Módulo de vehículos (solo admin)
-const VehiculosList = lazy(() => import("./pages/admin/vehiculos/VehiculosList"));
-const VehiculoDetail = lazy(() => import("./pages/admin/vehiculos/VehiculoDetail"));
+const VehiculosList = lazy(PANTALLAS.VehiculosList);
+const VehiculoDetail = lazy(PANTALLAS.VehiculoDetail);
 
 // Módulo de usuarios (admin)
-const UsuariosList = lazy(() => import("./pages/admin/usuarios/UsuariosList"));
-const UsuarioDetail = lazy(() => import("./pages/admin/usuarios/UsuarioDetail"));
+const UsuariosList = lazy(PANTALLAS.UsuariosList);
+const UsuarioDetail = lazy(PANTALLAS.UsuarioDetail);
 
 // Módulo de solicitudes (admin y mecánico)
-const SolicitudesList = lazy(() => import("./pages/solicitudes/SolicitudesList"));
-const FormatoIngreso = lazy(() => import("./pages/solicitudes/FormatoIngreso"));
-const SolicitudDetail = lazy(() => import("./pages/solicitudes/SolicitudDetail"));
-const EvidenciaFotografica = lazy(() => import("./pages/solicitudes/EvidenciaFotografica"));
+const SolicitudesList = lazy(PANTALLAS.SolicitudesList);
+const FormatoIngreso = lazy(PANTALLAS.FormatoIngreso);
+const SolicitudDetail = lazy(PANTALLAS.SolicitudDetail);
+const EvidenciaFotografica = lazy(PANTALLAS.EvidenciaFotografica);
 
 // Órdenes de reparación en taller foráneo (mecánico genera, admin consulta)
-const OrdenesForaneas = lazy(() => import("./pages/foraneas/OrdenesForaneas"));
-const OrdenForanea = lazy(() => import("./pages/foraneas/OrdenForanea"));
+const OrdenesForaneas = lazy(PANTALLAS.OrdenesForaneas);
+const OrdenForanea = lazy(PANTALLAS.OrdenForanea);
 
 // Solicitudes que mandan las áreas desde la página de inicio
-const PeticionesAreas = lazy(() => import("./pages/peticiones/PeticionesAreas"));
+const PeticionesAreas = lazy(PANTALLAS.PeticionesAreas);
 
 // Órdenes de compra: las manda el mecánico, las atiende administración (admin)
-const OrdenesCompra = lazy(() => import("./pages/ordenes/OrdenesCompra"));
+const OrdenesCompra = lazy(PANTALLAS.OrdenesCompra);
 
 // Historial de servicios por vehículo (admin y parque vehicular)
-const HistorialServicios = lazy(() => import("./pages/historial/HistorialServicios"));
+const HistorialServicios = lazy(PANTALLAS.HistorialServicios);
 
 // Préstamo de herramientas (solo mecánico)
-const PrestamoHerramientas = lazy(() => import("./pages/herramientas/PrestamoHerramientas"));
+const PrestamoHerramientas = lazy(PANTALLAS.PrestamoHerramientas);
 
 // Almacén: solo parque vehicular (el admin no lo maneja)
-const Almacen = lazy(() => import("./pages/almacen/Almacen"));
+const Almacen = lazy(PANTALLAS.Almacen);
 
 // Titular de la Coordinación de Parque Vehicular (solo admin)
-const Coordinacion = lazy(() => import("./pages/admin/coordinacion/Coordinacion"));
-const Logotipos = lazy(() => import("./pages/admin/logos/Logotipos"));
+const Coordinacion = lazy(PANTALLAS.Coordinacion);
+const Logotipos = lazy(PANTALLAS.Logotipos);
 
 // Reportes (solo admin)
-const Reportes = lazy(() => import("./pages/reportes/Reportes"));
+const Reportes = lazy(PANTALLAS.Reportes);
 
 // Cuenta de un área: solo hace solicitudes
-const NuevaSolicitud = lazy(() => import("./pages/area/NuevaSolicitud"));
-const Seguimiento = lazy(() => import("./pages/area/Seguimiento"));
+const NuevaSolicitud = lazy(PANTALLAS.NuevaSolicitud);
+const Seguimiento = lazy(PANTALLAS.Seguimiento);
 
 // Mi cuenta y ayuda (todos los roles)
-const MiCuenta = lazy(() => import("./pages/cuenta/MiCuenta"));
-const CambiarPassword = lazy(() => import("./pages/cuenta/CambiarPassword"));
-const Ayuda = lazy(() => import("./pages/ayuda/Ayuda"));
+const MiCuenta = lazy(PANTALLAS.MiCuenta);
+const CambiarPassword = lazy(PANTALLAS.CambiarPassword);
+const Ayuda = lazy(PANTALLAS.Ayuda);
 
 // Placeholder para subrutas no implementadas aún
-const EnConstruccion = lazy(() => import("./pages/admin/EnConstruccion"));
+const EnConstruccion = lazy(PANTALLAS.EnConstruccion);
 
 const { ADMIN, MECANICO, AREA } = ROLES;
 

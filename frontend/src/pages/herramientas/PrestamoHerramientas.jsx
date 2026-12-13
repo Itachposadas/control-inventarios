@@ -17,6 +17,7 @@ import {
   Plus, Loader2, Hammer, X, Undo2, Check, Pencil, Trash2, Search, Clock, ListChecks,
 } from "lucide-react";
 import Esqueleto from "../../components/ui/Esqueleto";
+import { normalizar } from "../../utils/formato";
 
 const PESTANAS = [
   { key: "activos", label: "Prestadas" },
@@ -24,7 +25,7 @@ const PESTANAS = [
   { key: "catalogo", label: "Catálogo" },
 ];
 
-const card = "bg-white rounded-2xl border border-slate-200 shadow-[0_1px_3px_rgba(15,23,42,0.04)]";
+const card = "tarjeta";
 
 export default function PrestamoHerramientas() {
   const { role } = useAuth();
@@ -60,8 +61,6 @@ export default function PrestamoHerramientas() {
 // ─────────────────────────── Préstamos ───────────────────────────
 
 // Para buscar sin importar acentos ni mayúsculas ("hidraulico" encuentra "hidráulico")
-const normalizar = (t) => (t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
-
 const piezas = (n) => `${n} pieza${n === 1 ? "" : "s"}`;
 
 // "Luis (2), Pepe (1)"

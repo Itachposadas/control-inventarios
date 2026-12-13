@@ -88,7 +88,7 @@ export default function VehiculoDetail() {
   if (error || !vehiculo) {
     return (
       <DashboardLayout menu={menu} secondaryMenu={secondaryMenu} title="Vehículo">
-        <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center">
+        <div className="tarjeta p-12 text-center">
           <CarFront size={48} className="mx-auto text-slate-300" />
           <p className="mt-4 text-sm font-medium text-slate-700">
             {error || "Vehículo no encontrado"}
@@ -143,8 +143,7 @@ export default function VehiculoDetail() {
       </button>
 
       {/* Encabezado del vehículo */}
-      <div data-tour="encabezado" className="bg-white rounded-2xl border border-slate-200
-                      shadow-[0_1px_3px_rgba(15,23,42,0.04)] p-6 mb-5">
+      <div data-tour="encabezado" className="tarjeta p-6 mb-5">
         <div className="flex flex-col sm:flex-row sm:items-center gap-4">
           <div className="w-16 h-16 rounded-2xl bg-institucional/10
                           flex items-center justify-center text-institucional shrink-0">
@@ -199,8 +198,7 @@ export default function VehiculoDetail() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
         {/* Ficha técnica */}
         <div className="lg:col-span-1 space-y-5">
-          <div data-tour="ficha" className="bg-white rounded-2xl border border-slate-200
-                          shadow-[0_1px_3px_rgba(15,23,42,0.04)] overflow-hidden">
+          <div data-tour="ficha" className="tarjeta overflow-hidden">
             <div className="px-5 py-4 border-b border-slate-100">
               <h2 className="text-base font-semibold text-slate-900">Ficha técnica</h2>
               <p className="text-xs text-slate-500 mt-0.5">
@@ -232,8 +230,7 @@ export default function VehiculoDetail() {
         <div className="lg:col-span-2 space-y-5">
           {expediente && <ResumenExpediente resumen={expediente.resumen} />}
 
-          <div data-tour="historial" className="bg-white rounded-2xl border border-slate-200
-                          shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
+          <div data-tour="historial" className="tarjeta">
             <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between flex-wrap gap-2">
               <div>
                 <h2 className="text-base font-semibold text-slate-900">

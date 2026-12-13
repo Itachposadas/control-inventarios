@@ -111,7 +111,7 @@ export default function MecanicoDashboard() {
       ) : error ? (
         <Alerta>{error}</Alerta>
       ) : activas.length === 0 ? (
-        <div className="bg-white rounded-2xl border border-slate-200 p-10 text-center">
+        <div className="tarjeta p-10 text-center">
           <CheckCircle2 size={40} className="mx-auto text-emerald-600" />
           <p className="mt-3 text-base font-medium text-slate-700">No tienes vehículos pendientes</p>
           <p className="mt-1 text-sm text-slate-500">Cuando llegue una unidad, atiende su solicitud en “Solicitudes”.</p>

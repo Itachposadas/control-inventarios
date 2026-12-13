@@ -154,7 +154,7 @@ export default function OrdenForanea() {
             <Loader2 size={28} className="animate-spin" />
           </div>
         ) : (
-          <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center">
+          <div className="tarjeta p-12 text-center">
             <p className="text-sm font-medium text-slate-700">{loadError}</p>
             <button onClick={() => navigate(base)} className="mt-4 text-sm font-medium text-institucional hover:underline">
               Ir a Taller foráneo
@@ -169,7 +169,7 @@ export default function OrdenForanea() {
   if (esNueva && !puedeEditar) {
     return (
       <DashboardLayout menu={menu} secondaryMenu={secondaryMenu} title={titulo}>
-        <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center text-sm text-slate-600">
+        <div className="tarjeta p-12 text-center text-sm text-slate-600">
           Solo el mecánico asignado puede generar la orden, mientras la unidad siga en el taller.
           <div className="mt-4">
             <button onClick={() => navigate(-1)} className="font-medium text-institucional hover:underline">Volver</button>
@@ -198,7 +198,7 @@ export default function OrdenForanea() {
 
       <form onSubmit={handleSubmit} noValidate className={`space-y-5 ${puedeEditar ? "pb-24" : ""}`}>
         {/* ═════ ENCABEZADO ═════ */}
-        <section className="bg-white rounded-2xl border border-slate-200 shadow-[0_1px_3px_rgba(15,23,42,0.04)] overflow-hidden">
+        <section className="tarjeta overflow-hidden">
           <div className="h-1.5 bg-institucional" />
           <div className="p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center gap-5">
             <div className="flex items-center gap-4 flex-1 min-w-0">

@@ -16,6 +16,7 @@ import { formatFecha, formatMoneda } from "../../config/solicitudes";
 import {
   Wrench, CheckCircle2, Clock, DollarSign, Timer, FileDown, ExternalLink, Loader2, Building2, UserRound,
 } from "lucide-react";
+import Dato from "../ui/Dato";
 
 export function ResumenExpediente({ resumen }) {
   const tarjetas = [
@@ -40,7 +41,7 @@ export function ResumenExpediente({ resumen }) {
   return (
     <div className={`grid grid-cols-2 gap-3 ${tarjetas.length === 5 ? "lg:grid-cols-5" : "lg:grid-cols-4"}`}>
       {tarjetas.map((c) => (
-        <div key={c.label} className="bg-white rounded-2xl border border-slate-200 p-4 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
+        <div key={c.label} className="tarjeta p-4">
           <div className={`w-9 h-9 rounded-lg ${c.bg} ${c.color} flex items-center justify-center`}>{c.icon}</div>
           <p className="mt-3 text-xl font-semibold text-slate-800 leading-none">{c.value}</p>
           <p className="mt-1 text-xs text-slate-500">{c.label}</p>
@@ -130,8 +131,8 @@ function Servicio({ s, onAbrir }) {
         </p>
 
         <dl className="mt-3 grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
-          <Dato titulo="Diagnóstico" texto={s.fallas} />
-          <Dato titulo="Trabajo realizado" texto={s.trabajo_realizado} vacio={entregado ? "—" : "Aún no se entrega"} />
+          <Dato etiqueta="Diagnóstico" valor={s.fallas} largo />
+          <Dato largo etiqueta="Trabajo realizado" valor={s.trabajo_realizado} vacio={entregado ? "—" : "Aún no se entrega"} />
         </dl>
 
         {s.refacciones.length > 0 && (
@@ -159,14 +160,5 @@ function Servicio({ s, onAbrir }) {
         </div>
       </div>
     </li>
-  );
-}
-
-function Dato({ titulo, texto, vacio = "—" }) {
-  return (
-    <div className="rounded-xl bg-slate-50 px-3 py-2 min-w-0">
-      <dt className="text-xs text-slate-500">{titulo}</dt>
-      <dd className="mt-0.5 text-slate-800 whitespace-pre-line line-clamp-4">{texto || vacio}</dd>
-    </div>
   );
 }

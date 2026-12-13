@@ -15,7 +15,7 @@ export default function SolicitudesTable({
 
   if (items.length === 0) {
     return (
-      <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center">
+      <div className="tarjeta p-12 text-center">
         <ClipboardList size={44} className="mx-auto text-slate-300" />
         <p className="mt-4 text-sm font-medium text-slate-700">{vacio}</p>
       </div>
@@ -54,8 +54,7 @@ export default function SolicitudesTable({
       ))}
     </ul>
 
-    <div className="hidden sm:block bg-white rounded-2xl border border-slate-200
-                    shadow-[0_1px_3px_rgba(15,23,42,0.04)] overflow-hidden">
+    <div className="hidden sm:block tarjeta overflow-hidden">
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead>

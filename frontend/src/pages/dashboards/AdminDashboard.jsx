@@ -139,7 +139,7 @@ export default function AdminDashboard() {
           <div className="grid grid-cols-1 xl:grid-cols-3 gap-5 items-start">
             <div className="xl:col-span-2 space-y-5">
               {/* ─── Requiere atención ─── */}
-              <section data-tour="atencion" className="bg-white rounded-2xl border border-slate-200">
+              <section data-tour="atencion" className="tarjeta">
                 <div className="px-5 py-4 border-b border-slate-100 flex items-baseline justify-between gap-3">
                   <h2 className="text-base font-semibold text-slate-900">Requiere atención</h2>
                   {(porAtender.length + totalPendientes) > 0 && (
@@ -254,7 +254,7 @@ function ParqueVehicular({ stats }) {
         onClick={() => setAbierto((a) => !a)}
         aria-expanded={abierto}
         aria-controls="parque-graficas"
-        className="group w-full flex items-center gap-3 px-5 py-4 bg-white rounded-2xl border border-slate-200
+        className="group w-full flex items-center gap-3 px-5 py-4 tarjeta
                    text-left hover:border-institucional/30 transition"
       >
         <ChevronDown

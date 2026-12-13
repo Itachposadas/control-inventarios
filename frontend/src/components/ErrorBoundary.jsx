@@ -28,7 +28,7 @@ export default class ErrorBoundary extends Component {
 
     return (
       <div className="min-h-screen flex items-center justify-center bg-fondo p-4">
-        <div className="animate-pop bg-white rounded-2xl border border-slate-200 shadow-sm p-8 max-w-md text-center">
+        <div className="animate-pop tarjeta shadow-sm p-8 max-w-md text-center">
           <div className="mx-auto w-14 h-14 rounded-full bg-amber-100 flex items-center justify-center">
             <AlertTriangle size={28} className="text-amber-900" />
           </div>

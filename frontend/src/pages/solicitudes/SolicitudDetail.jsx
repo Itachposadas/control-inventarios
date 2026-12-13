@@ -170,7 +170,7 @@ export default function SolicitudDetail() {
             <span className="ml-3 text-sm">Cargando servicio...</span>
           </div>
         ) : (
-          <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center">
+          <div className="tarjeta p-12 text-center">
             <p className="text-sm font-medium text-slate-700">{loadError || "Servicio no encontrado"}</p>
             <button onClick={() => navigate(basePath)} className="mt-4 text-sm font-medium text-institucional hover:underline">
               Volver a la lista
@@ -281,7 +281,7 @@ export default function SolicitudDetail() {
       </button>
 
       {/* Encabezado */}
-      <div data-tour="encabezado" className="bg-white rounded-2xl border border-slate-200 shadow-[0_1px_3px_rgba(15,23,42,0.04)] p-5 mb-5">
+      <div data-tour="encabezado" className="tarjeta p-5 mb-5">
         <div className="flex flex-col sm:flex-row sm:items-center gap-4">
           <div className="w-14 h-14 rounded-2xl bg-institucional/10 flex items-center justify-center text-institucional shrink-0">
             <CarFront size={28} />

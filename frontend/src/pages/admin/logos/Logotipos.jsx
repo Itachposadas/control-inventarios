@@ -12,16 +12,10 @@ import { ADMIN_MENU, ADMIN_SECONDARY_MENU } from "../../../config/menus";
 import { LOGOS } from "../../../config/logos";
 import { logosApi } from "../../../api/logos";
 import { actualizarLogo, useLogo } from "../../../utils/logos";
+import { fechaHora } from "../../../utils/formato";
 
 const TIPOS = ["image/png", "image/jpeg", "image/webp"];
 const MAX_MB = 5;
-
-const fechaHora = (iso) =>
-  iso
-    ? new Date(iso.endsWith("Z") ? iso : `${iso}Z`).toLocaleString("es-MX", {
-        day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit",
-      })
-    : "";
 
 export default function Logotipos() {
   const [info, setInfo] = useState(null); // { clave: {...} }
@@ -201,7 +195,7 @@ function TarjetaLogo({ logo, estado, onGuardado, onError, onRestaurar }) {
                   : <span className="font-medium break-all">{estado.nombre_archivo}</span>
                 </>
               )}
-              {estado.actualizado_at && ` · ${fechaHora(estado.actualizado_at)}`}
+              {estado.actualizado_at && ` · ${fechaHora(estado.actualizado_at, "")}`}
               {estado.actualizado_por && ` · ${estado.actualizado_por}`}
             </p>
           ) : (
