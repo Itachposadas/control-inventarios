@@ -2,8 +2,8 @@
 // Solicitudes del mecánico:
 //  - /mecanico/reparaciones  (las suyas)
 //  - /mecanico/historial     (las que ya terminó)
-import { useEffect, useState } from "react";
-import { useAutoActualizar } from "../../hooks/useAutoActualizar";
+import { useState } from "react";
+import { useDatos } from "../../hooks/useDatos";
 import { useBusquedaDiferida } from "../../hooks/useDebounce";
 import DashboardLayout from "../../layouts/DashboardLayout";
 import SolicitudesTable from "../../components/solicitudes/SolicitudesTable";
@@ -24,37 +24,17 @@ export default function SolicitudesList({
 }) {
 
   const [filters, setFilters] = useState(FILTROS_INICIALES);
-  const [items, setItems] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
 
-  // El texto espera a que se deje de escribir; estado y prioridad van al instante
+  // El texto espera a que se deje de escribir; estado y prioridad van al instante.
+  // Cada búsqueda tiene su clave y se actualiza sola con lo que hacen los demás.
   const consulta = useBusquedaDiferida(filters);
-
-  useEffect(() => {
-    let cancel = false;
-    setLoading(true);
-    setError("");
-
-    solicitudesApi
-      .listar({ ...consulta, estado: estadoFijo || consulta.estado })
-      .then((data) => !cancel && setItems(data))
-      .catch((e) => !cancel && setError(e.message || "Error al cargar solicitudes"))
-      .finally(() => !cancel && setLoading(false));
-
-    // Si llega una respuesta de una búsqueda anterior, se ignora
-    return () => {
-      cancel = true;
-    };
-  }, [consulta, estadoFijo]);
-
-  // Se actualiza solo con lo que hacen los demás usuarios
-  useAutoActualizar(() =>
-    solicitudesApi
-      .listar({ ...consulta, estado: estadoFijo || consulta.estado })
-      .then(setItems)
-      .catch(() => {})
+  const params = { ...consulta, estado: estadoFijo || consulta.estado };
+  const { datos, cargando: loading, error } = useDatos(
+    `servicios:${JSON.stringify(params)}`,
+    () => solicitudesApi.listar(params),
+    { mensajeError: "Error al cargar solicitudes" }
   );
+  const items = datos || [];
 
   const set = (campo) => (e) => setFilters((f) => ({ ...f, [campo]: e.target.value }));
 

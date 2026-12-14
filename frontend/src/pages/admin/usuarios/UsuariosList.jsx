@@ -14,6 +14,7 @@ import {
 
 import { Boton, Alerta, Paginacion, Acciones } from "../../../components/ui";
 import Esqueleto from "../../../components/ui/Esqueleto";
+import { useDatos } from "../../../hooks/useDatos";
 
 const POR_PAGINA = 20;
 
@@ -28,9 +29,6 @@ const ROLE_CONFIG = {
 export default function UsuariosList() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const [usuarios, setUsuarios] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
   const [filters, setFilters] = useState({ q: "", role: "", activo: "" });
   const [pagina, setPagina] = useState(1);
 
@@ -41,37 +39,22 @@ export default function UsuariosList() {
   // El texto espera a que se deje de escribir; rol y estado van al instante
   const consulta = useBusquedaDiferida(filters);
 
-  const cargarUsuarios = () => {
-    setLoading(true);
-    setError("");
-    usuariosApi
-      .listar(consulta)
-      .then(setUsuarios)
-      .catch((e) => {
-        console.error(e);
-        setError("Error al cargar usuarios");
-      })
-      .finally(() => setLoading(false));
-  };
+  const claveConsulta = `usuarios:${JSON.stringify(consulta)}`;
+  const { datos, cargando: loading, error: errorCarga, recargar: cargarUsuarios } = useDatos(
+    claveConsulta,
+    () => usuariosApi.listar(consulta),
+    { auto: false, mensajeError: "Error al cargar usuarios" }
+  );
+  const usuarios = datos || [];
+  const [errorAccion, setError] = useState(""); // p. ej. no se pudo eliminar
+  const error = errorAccion || errorCarga;
 
-  useEffect(() => {
-    let cancel = false;
+  // Al cambiar los filtros se vuelve a la página 1
+  const [consultaPrevia, setConsultaPrevia] = useState(claveConsulta);
+  if (consultaPrevia !== claveConsulta) {
+    setConsultaPrevia(claveConsulta);
     setPagina(1);
-    setLoading(true);
-    setError("");
-    usuariosApi
-      .listar(consulta)
-      .then((data) => !cancel && setUsuarios(data))
-      .catch((e) => {
-        console.error(e);
-        if (!cancel) setError("Error al cargar usuarios");
-      })
-      .finally(() => !cancel && setLoading(false));
-    // Si llega una respuesta de una búsqueda anterior, se ignora
-    return () => {
-      cancel = true;
-    };
-  }, [consulta]);
+  }
 
   // Paginación en pantalla: la lista ya viene completa y filtrada del servidor
   const paginas = Math.max(1, Math.ceil(usuarios.length / POR_PAGINA));

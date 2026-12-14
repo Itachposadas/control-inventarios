@@ -18,6 +18,7 @@ import {
 
 import { Boton, Alerta, Paginacion } from "../../../components/ui";
 import Esqueleto from "../../../components/ui/Esqueleto";
+import { useDatos } from "../../../hooks/useDatos";
 
 const POR_PAGINA = 24;
 
@@ -29,10 +30,7 @@ export default function VehiculosList() {
   const basePath = VEHICULOS_BASE[role];
   const [searchParams, setSearchParams] = useSearchParams();
   const [filters, setFilters] = useState({ q: "", area: "", estado: "" });
-  const [vehiculos, setVehiculos] = useState([]);
   const [areas, setAreas] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
   const [pagina, setPagina] = useState(1);
   const [orden, setOrden] = useState({ campo: "vehiculo", dir: "asc" });
 
@@ -62,31 +60,21 @@ useEffect(() => {
   // El texto espera a que se deje de escribir; área y estado van al instante
   const consulta = useBusquedaDiferida(filters);
 
-  // Cargar vehículos cada vez que cambian los filtros (y volver a la página 1)
-  useEffect(() => {
-    let cancel = false;
+  // Vehículos de la consulta actual (se recuerdan al regresar a la lista)
+  const claveConsulta = `vehiculos:${JSON.stringify(consulta)}`;
+  const { datos, cargando: loading, error, setDatos: setVehiculos } = useDatos(
+    claveConsulta,
+    () => vehiculosApi.listar(consulta),
+    { auto: false, mensajeError: "Error al cargar vehículos" }
+  );
+  const vehiculos = useMemo(() => datos || [], [datos]);
+
+  // Al cambiar los filtros se vuelve a la página 1
+  const [consultaPrevia, setConsultaPrevia] = useState(claveConsulta);
+  if (consultaPrevia !== claveConsulta) {
+    setConsultaPrevia(claveConsulta);
     setPagina(1);
-    setLoading(true);
-    setError("");
-
-    vehiculosApi
-      .listar(consulta)
-      .then((data) => {
-        if (!cancel) setVehiculos(data);
-      })
-      .catch((e) => {
-        console.error(e);
-        if (!cancel) setError("Error al cargar vehículos");
-      })
-      .finally(() => {
-        if (!cancel) setLoading(false);
-      });
-
-    // Si llega una respuesta de una búsqueda anterior, se ignora
-    return () => {
-      cancel = true;
-    };
-  }, [consulta]);
+  }
 
   // Paginación en pantalla: la lista ya viene completa y filtrada del servidor
   const paginas = Math.max(1, Math.ceil(vehiculos.length / POR_PAGINA));

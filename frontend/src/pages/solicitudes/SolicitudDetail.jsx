@@ -310,14 +310,14 @@ export default function SolicitudDetail() {
             />
           )}
           {esAdmin && (
-            <button
+            <Boton
+              variante="peligro-contorno"
               onClick={() => setDeleteModal({ open: true, loading: false })}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-red-200
-                         text-sm font-medium text-red-600 hover:bg-red-50 transition self-start sm:self-center"
+              icono={<Trash2 size={15} />}
+              className="self-start sm:self-center"
             >
-              <Trash2 size={15} />
               Eliminar
-            </button>
+            </Boton>
           )}
         </div>
       </div>

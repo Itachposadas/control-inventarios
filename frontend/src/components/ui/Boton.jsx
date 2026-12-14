@@ -11,6 +11,8 @@ const VARIANTES = {
   secundario: "border border-slate-200 text-slate-600 hover:bg-slate-50 font-medium disabled:opacity-50",
   fantasma: "text-slate-600 hover:bg-slate-100 font-medium disabled:opacity-50",
   peligro: "bg-red-600 hover:bg-red-700 text-white font-semibold disabled:bg-slate-300",
+  // Acción destructiva que no es la principal de la pantalla (p. ej. "Eliminar" en un encabezado)
+  "peligro-contorno": "border border-red-200 text-red-600 hover:bg-red-50 font-medium disabled:opacity-50",
 };
 
 const TAMANOS = {

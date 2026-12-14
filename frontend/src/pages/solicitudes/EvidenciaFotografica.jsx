@@ -195,14 +195,15 @@ export default function EvidenciaFotografica() {
                     </div>
                     <p className="text-xs text-slate-500 mt-0.5 font-mono">{detalle.folio}</p>
                   </div>
-                  <button
+                  <Boton
+                    variante="secundario"
+                    tamano="sm"
                     onClick={() => navigate(`/mecanico/reparaciones/${detalle.id}`)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200
-                               text-xs font-medium text-slate-600 hover:bg-slate-50 hover:text-institucional transition shrink-0"
+                    className="shrink-0"
                   >
                     Ver servicio
-                    <ExternalLink size={13} />
-                  </button>
+                    <ExternalLink size={13} aria-hidden />
+                  </Boton>
                 </div>
                 <div className="p-5">
                   <DatosVehiculo datos={detalle.ingreso} nota={false} />

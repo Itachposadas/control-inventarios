@@ -3,9 +3,9 @@
 // estado del taller en una franja y, debajo, lo que espera una acción
 // (órdenes de compra y solicitudes de las áreas). Al final, plegadas, las
 // gráficas del parque vehicular (vehículos por año y por área).
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useAutoActualizar } from "../../hooks/useAutoActualizar";
+import { useDatos } from "../../hooks/useDatos";
 import DashboardLayout from "../../layouts/DashboardLayout";
 import { ADMIN_MENU, ADMIN_SECONDARY_MENU } from "../../config/menus";
 import ActivityFeed from "../../components/dashboard/ActivityFeed";
@@ -27,35 +27,16 @@ const PASOS_TALLER = ESTADOS.filter((e) => e.value !== "entregada");
 
 export default function AdminDashboard() {
   const navigate = useNavigate();
-  const [stats, setStats] = useState(null);
-  const [porAtender, setPorAtender] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-
-  useEffect(() => {
-    dashboardApi
-      .stats()
-      .then(setStats)
-      .catch((e) => {
-        console.error("Error al cargar dashboard:", e);
-        setError("No se pudo cargar el panel de control");
-      })
-      .finally(() => setLoading(false));
-
-    // Órdenes de compra que mandó parque vehicular y falta atender
-    ordenesCompraApi
-      .listar({ estado: "enviada" })
-      .then(setPorAtender)
-      .catch(() => setPorAtender([]));
-  }, []);
-
-  // Se actualiza solo con lo que hacen los demás usuarios
-  useAutoActualizar(() =>
-    Promise.all([
-      dashboardApi.stats().then(setStats),
-      ordenesCompraApi.listar({ estado: "enviada" }).then(setPorAtender),
-    ]).catch(() => {})
-  );
+  // Se recuerdan al regresar al panel y se actualizan solos con lo que hacen los demás
+  const panel = useDatos("admin:panel", () => dashboardApi.stats(), {
+    mensajeError: "No se pudo cargar el panel de control",
+  });
+  // Órdenes de compra que mandó parque vehicular y falta atender
+  const ordenes = useDatos("ordenes-compra:enviada", () => ordenesCompraApi.listar({ estado: "enviada" }).catch(() => []));
+  const stats = panel.datos;
+  const porAtender = ordenes.datos || [];
+  const loading = panel.cargando;
+  const error = panel.error;
 
   const kpis = stats?.kpis || {};
   const pendientes = stats?.pendientes || [];

@@ -14,6 +14,7 @@ import { etapaDe, situacion } from "../../config/etapasSolicitud";
 import { DIAS_LIMITE, fechaCorta, plazoDe, textoVence } from "../../config/espera";
 import { fechaHora } from "../../utils/formato";
 import Dato from "../ui/Dato";
+import { Boton } from "../ui";
 
 export default function ConsultaFolio({ onClose }) {
   const [folio, setFolio] = useState("");
@@ -77,15 +78,14 @@ export default function ConsultaFolio({ onClose }) {
               className={`${inputClass} font-mono`}
             />
           </Field>
-          <button
+          <Boton
             type="submit"
             disabled={buscando}
-            className="sm:mt-6 inline-flex items-center justify-center gap-2 rounded-lg px-5 py-2.5 bg-institucional
-                       text-white text-sm font-semibold hover:bg-institucional-dark disabled:opacity-60 transition"
+            icono={buscando ? <Loader2 size={16} className="animate-spin" /> : <Search size={16} />}
+            className="sm:mt-6 py-2.5"
           >
-            {buscando ? <Loader2 size={16} className="animate-spin" /> : <Search size={16} />}
             Consultar
-          </button>
+          </Boton>
         </form>
         <p id="ayuda-folio" className="-mt-3 text-xs text-slate-500">
           El folio y el código de consulta vienen en la carta de solicitud. Con el código también se muestran el

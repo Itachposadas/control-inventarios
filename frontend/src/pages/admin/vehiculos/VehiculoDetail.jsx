@@ -15,6 +15,7 @@ import ConfirmModal from "../../../components/ConfirmModal";
 import { vehiculosApi } from "../../../api/vehiculos";
 import { historialApi } from "../../../api/historial";
 import { nombreVehiculo } from "../../../utils/vehiculo";
+import { Boton } from "../../../components/ui";
 import {
   Car, ArrowLeft, CarFront, Hash, Tag, KeyRound, Wrench as WrenchIcon,
   CircleDot, Calendar, Loader2, Pencil, Trash2, } from "lucide-react";
@@ -170,24 +171,16 @@ export default function VehiculoDetail() {
           <div className="flex items-center gap-2 shrink-0 flex-wrap">
             {esAdmin && (
               <>
-                <button
-                  onClick={() => setModalOpen(true)}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg
-                             border border-slate-200 text-sm font-medium text-slate-700
-                             hover:bg-slate-50 hover:text-institucional transition"
-                >
-                  <Pencil size={15} />
+                <Boton variante="secundario" onClick={() => setModalOpen(true)} icono={<Pencil size={15} />}>
                   Editar
-                </button>
-                <button
+                </Boton>
+                <Boton
+                  variante="peligro-contorno"
                   onClick={() => setDeleteModal({ open: true, loading: false, error: "" })}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg
-                             border border-red-200 text-sm font-medium text-red-600
-                             hover:bg-red-50 transition"
+                  icono={<Trash2 size={15} />}
                 >
-                  <Trash2 size={15} />
                   Eliminar
-                </button>
+                </Boton>
               </>
             )}
           </div>

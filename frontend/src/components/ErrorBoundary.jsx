@@ -3,6 +3,7 @@
 // en blanco se muestra un aviso con opciones para recuperarse.
 import { Component } from "react";
 import { AlertTriangle, RotateCw, Home } from "lucide-react";
+import { Boton } from "./ui";
 
 export default class ErrorBoundary extends Component {
   state = { error: null };
@@ -38,22 +39,12 @@ export default class ErrorBoundary extends Component {
             avisa al administrador.
           </p>
           <div className="mt-6 flex flex-col sm:flex-row gap-2 justify-center">
-            <button
-              onClick={() => window.location.reload()}
-              className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-institucional
-                         hover:bg-institucional-dark text-white text-sm font-semibold transition"
-            >
-              <RotateCw size={15} />
+            <Boton onClick={() => window.location.reload()} icono={<RotateCw size={15} />}>
               Recargar
-            </button>
-            <button
-              onClick={() => { window.location.href = "/"; }}
-              className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg border border-slate-200
-                         text-slate-600 hover:bg-slate-50 text-sm font-medium transition"
-            >
-              <Home size={15} />
+            </Boton>
+            <Boton variante="secundario" onClick={() => { window.location.href = "/"; }} icono={<Home size={15} />}>
               Ir al inicio
-            </button>
+            </Boton>
           </div>
         </div>
       </div>

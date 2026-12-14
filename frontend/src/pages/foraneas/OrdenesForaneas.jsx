@@ -3,7 +3,7 @@
 // Mecánico: ve las suyas y genera nuevas a partir de un ingreso a taller.
 // Admin: consulta todas.
 import { useEffect, useState } from "react";
-import { useAutoActualizar } from "../../hooks/useAutoActualizar";
+import { useDatos } from "../../hooks/useDatos";
 import { useDebounce } from "../../hooks/useDebounce";
 import { useNavigate } from "react-router-dom";
 import DashboardLayout from "../../layouts/DashboardLayout";
@@ -28,30 +28,17 @@ export default function OrdenesForaneas() {
 
   const [q, setQ] = useState("");
   const [entregadas, setEntregadas] = useState(false);
-  const [items, setItems] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
   const [eligiendo, setEligiendo] = useState(false);
 
-  // El texto espera a que se deje de escribir; "entregadas" va al instante
+  // El texto espera a que se deje de escribir; "entregadas" va al instante.
+  // Cada búsqueda tiene su clave: una respuesta vieja nunca pisa a la nueva.
   const buscar = useDebounce(q.trim());
-
-  useEffect(() => {
-    let cancel = false;
-    setLoading(true);
-    foraneasApi
-      .listar({ q: buscar, entregadas })
-      .then((d) => !cancel && setItems(d))
-      .catch((e) => !cancel && setError(e.message || "No se pudieron cargar las órdenes"))
-      .finally(() => !cancel && setLoading(false));
-    // Si llega una respuesta de una búsqueda anterior, se ignora
-    return () => {
-      cancel = true;
-    };
-  }, [buscar, entregadas]);
-
-  // Se actualiza solo con lo que hacen los demás usuarios
-  useAutoActualizar(() => foraneasApi.listar({ q: buscar, entregadas }).then(setItems).catch(() => {}));
+  const { datos, cargando: loading, error } = useDatos(
+    `foraneas:${entregadas}:${buscar}`,
+    () => foraneasApi.listar({ q: buscar, entregadas }),
+    { mensajeError: "No se pudieron cargar las órdenes" }
+  );
+  const items = datos || [];
 
   return (
     <DashboardLayout

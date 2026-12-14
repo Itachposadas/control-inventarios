@@ -9,6 +9,7 @@ import { authApi } from "../api/auth";
 import { AUTH_EXPIRED_EVENT, CAMBIAR_PASSWORD_EVENT, venceToken } from "../api/client";
 import { HOME_BY_ROLE, ROLES } from "../config/roles";
 import AvisoSesion from "../components/AvisoSesion";
+import { limpiarDatos } from "../hooks/useDatos";
 
 const AuthContext = createContext(null);
 
@@ -35,6 +36,7 @@ export function AuthProvider({ children }) {
 
   const logout = useCallback(() => {
     authApi.logout();
+    limpiarDatos(); // la siguiente cuenta no debe ver lo que quedó en memoria
     setUser(null);
     setAviso(null);
   }, []);
@@ -97,6 +99,7 @@ export function AuthProvider({ children }) {
 
   const login = async (identifier, password) => {
     const { user } = await authApi.login({ identifier, password });
+    limpiarDatos();
     ultimaActividad.current = Date.now();
     setUser(user);
     return user;

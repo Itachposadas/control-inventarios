@@ -3,8 +3,8 @@
 // unidad, el diagnóstico y las refacciones a comprar. Administración captura el
 // proveedor, los precios unitarios y el IVA, y la atiende: el servicio sigue a
 // Reparación y su costo es el total de la orden. No lleva firmas.
-import { useEffect, useMemo, useState } from "react";
-import { useAutoActualizar } from "../../hooks/useAutoActualizar";
+import { useMemo, useState } from "react";
+import { useDatos } from "../../hooks/useDatos";
 import { useNavigate } from "react-router-dom";
 import DashboardLayout from "../../layouts/DashboardLayout";
 import { Boton, Alerta, Insignia, Modal, Field, TextArea, AvisoCampo, inputClass } from "../../components/ui";
@@ -31,25 +31,15 @@ const VACIO = {
 export default function OrdenesCompra() {
   const navigate = useNavigate();
   const [estado, setEstado] = useState("enviada");
-  const [items, setItems] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
   const [atendiendo, setAtendiendo] = useState(null);
 
-  const cargar = () => {
-    setLoading(true);
-    setError("");
-    ordenesCompraApi
-      .listar({ estado })
-      .then(setItems)
-      .catch((e) => setError(e.message || "No se pudieron cargar las órdenes de compra"))
-      .finally(() => setLoading(false));
-  };
-
-  useEffect(cargar, [estado]);
-
-  // Se actualiza solo con lo que hacen los demás usuarios
-  useAutoActualizar(() => ordenesCompraApi.listar({ estado }).then(setItems).catch(() => {}));
+  // Cada pestaña se recuerda y se actualiza sola con lo que hacen los demás usuarios
+  const { datos, cargando: loading, error, setDatos: setItems } = useDatos(
+    `ordenes-compra:${estado}`,
+    () => ordenesCompraApi.listar({ estado }),
+    { mensajeError: "No se pudieron cargar las órdenes de compra" }
+  );
+  const items = datos || [];
 
   return (
     <DashboardLayout
@@ -160,10 +150,10 @@ export default function OrdenesCompra() {
         <AtenderOrden
           orden={atendiendo}
           onClose={() => setAtendiendo(null)}
-          onGuardada={(o) => setItems((lista) => lista.map((x) => (x.id === o.id ? o : x)))}
+          onGuardada={(o) => setItems((lista) => (lista || []).map((x) => (x.id === o.id ? o : x)))}
           onAtendida={(o) => {
             setAtendiendo(null);
-            setItems((lista) => lista.filter((x) => x.id !== o.id));
+            setItems((lista) => (lista || []).filter((x) => x.id !== o.id));
           }}
         />
       )}

@@ -1,8 +1,7 @@
 // src/pages/dashboards/MecanicoDashboard.jsx
 // Inicio del mecánico: botones grandes para lo que más hace y, por cada
 // vehículo que tiene en el taller, qué le toca hacer ahora.
-import { useEffect, useState } from "react";
-import { useAutoActualizar } from "../../hooks/useAutoActualizar";
+import { useDatos } from "../../hooks/useDatos";
 import { useNavigate } from "react-router-dom";
 import DashboardLayout from "../../layouts/DashboardLayout";
 import { MECANICO_MENU, MECANICO_SECONDARY_MENU } from "../../config/menus";
@@ -46,21 +45,12 @@ const ACCIONES = [
 export default function MecanicoDashboard() {
   const navigate = useNavigate();
   const { user } = useAuth();
-  const [items, setItems] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-
-  useEffect(() => {
-    // El backend ya devuelve solo los servicios asignados a este mecánico
-    solicitudesApi
-      .listar()
-      .then(setItems)
-      .catch((e) => setError(e.message || "No se pudieron cargar tus reparaciones"))
-      .finally(() => setLoading(false));
-  }, []);
-
-  // Se actualiza solo con lo que hacen los demás usuarios
-  useAutoActualizar(() => solicitudesApi.listar().then(setItems).catch(() => {}));
+  // El backend ya devuelve solo los servicios asignados a este mecánico; se
+  // actualiza solo con lo que hacen los demás usuarios
+  const { datos, cargando: loading, error } = useDatos("mecanico:servicios", () => solicitudesApi.listar(), {
+    mensajeError: "No se pudieron cargar tus reparaciones",
+  });
+  const items = datos || [];
 
   const activas = items.filter((s) => ACTIVAS.includes(s.estado));
   const nombre = (user?.nombre_completo || user?.username || "").split(" ")[0];
