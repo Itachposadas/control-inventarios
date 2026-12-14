@@ -11,7 +11,8 @@ import { autorizaEn } from "./titular";
 const NEGRO = [15, 23, 42];
 
 /** @param {object} s  servicio tal como lo regresa /api/solicitudes/<id> */
-export async function descargarEntregaPdf(s) {
+// ventana: pestaña ya abierta donde mostrarlo (Ver); sin ella, se descarga
+export async function descargarEntregaPdf(s, ventana) {
   // Titular de la coordinación vigente en la fecha del documento
   const autoriza = await autorizaEn(s.fecha_entrega);
   const doc = new jsPDF({ unit: "mm", format: "letter" });
@@ -96,5 +97,6 @@ export async function descargarEntregaPdf(s) {
   dato("Autorizó:", `${autoriza.nombre}, ${autoriza.cargo}`);
 
   pie(doc);
-  doc.save(`entrega_${s.folio || s.id}.pdf`);
+  if (ventana) ventana.location.href = doc.output("bloburl");
+  else doc.save(`entrega_${s.folio || s.id}.pdf`);
 }

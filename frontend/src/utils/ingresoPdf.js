@@ -15,7 +15,8 @@ const GRIS = [120, 120, 120];
 const FUENTE = "times";
 
 /** @param {object} s  servicio tal como lo regresa /api/solicitudes/<id> */
-export async function descargarIngresoPdf(s) {
+// ventana: pestaña ya abierta donde mostrarlo (Ver); sin ella, se descarga
+export async function descargarIngresoPdf(s, ventana) {
   // Titular de la coordinación vigente en la fecha del documento
   const autoriza = await autorizaEn(s.fecha_ingreso);
   const doc = new jsPDF({ unit: "mm", format: "letter" });
@@ -171,5 +172,6 @@ export async function descargarIngresoPdf(s) {
   texto(`${autoriza.nombre}, ${autoriza.cargo}`, MARGEN + 30, y + 5.5, { negrita: false, tam: 10 });
 
   pie(doc);
-  doc.save(`ingreso_${s.folio || s.id}.pdf`);
+  if (ventana) ventana.location.href = doc.output("bloburl");
+  else doc.save(`ingreso_${s.folio || s.id}.pdf`);
 }

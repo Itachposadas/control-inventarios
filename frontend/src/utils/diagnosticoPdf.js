@@ -16,7 +16,8 @@ const RENGLONES_REFACCIONES = 8;
 const MESES = ["ene.", "feb.", "mar.", "abr.", "may.", "jun.", "jul.", "ago.", "sep.", "oct.", "nov.", "dic."];
 
 /** @param {object} s  servicio tal como lo regresa /api/solicitudes/<id> */
-export async function descargarDiagnosticoPdf(s) {
+// ventana: pestaña ya abierta donde mostrarlo (Ver); sin ella, se descarga
+export async function descargarDiagnosticoPdf(s, ventana) {
   // Titular de la coordinación vigente en la fecha del documento
   const autoriza = await autorizaEn(s.fecha_ingreso);
   const doc = new jsPDF({ unit: "mm", format: "letter" });
@@ -193,5 +194,6 @@ export async function descargarDiagnosticoPdf(s) {
   texto(`${autoriza.nombre}, ${autoriza.cargo}`, MARGEN + 26, y + 6, { negrita: false, tam: 10.5 });
 
   pie(doc);
-  doc.save(`dictamen_${s.folio || s.id}.pdf`);
+  if (ventana) ventana.location.href = doc.output("bloburl");
+  else doc.save(`dictamen_${s.folio || s.id}.pdf`);
 }

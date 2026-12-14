@@ -14,7 +14,7 @@ import {
 import { cantidadTexto } from "../../api/almacen";
 import { formatFecha, formatMoneda } from "../../config/solicitudes";
 import {
-  Wrench, CheckCircle2, Clock, DollarSign, Timer, FileDown, ExternalLink, Loader2, Building2, UserRound,
+  Wrench, CheckCircle2, Clock, DollarSign, Timer, FileDown, ExternalLink, Loader2, Eye, Building2, UserRound,
 } from "lucide-react";
 import Dato from "../ui/Dato";
 
@@ -74,33 +74,59 @@ function Servicio({ s, onAbrir }) {
   const [descargando, setDescargando] = useState(null);
   const entregado = s.estado === "entregada";
 
-  // Cada formato se pide al momento con sus datos completos
-  const descargar = async (cual) => {
-    setDescargando(cual);
+  // Cada formato se pide al momento con sus datos completos.
+  // "Ver" lo abre en otra pestaña (sin descargar); el otro botón lo descarga.
+  // La pestaña se abre en el clic para que el navegador no la bloquee.
+  const generar = async (cual, ver) => {
+    const ventana = ver ? window.open("", "_blank") : null;
+    setDescargando(`${cual}:${ver ? "ver" : "pdf"}`);
     try {
-      if (cual === "solicitud") await descargarSolicitudPdf(await peticionesApi.obtener(s.solicitud.id));
-      if (cual === "diagnostico") await descargarDiagnosticoPdf(await solicitudesApi.obtener(s.id));
-      if (cual === "ingreso") await descargarIngresoPdf(await solicitudesApi.obtener(s.id));
-      if (cual === "orden") await descargarOrdenCompraPdf(await ordenesCompraApi.obtener(s.orden_compra.id));
-      if (cual === "entrega") await descargarEntregaPdf(await solicitudesApi.obtener(s.id));
+      const destino = ventana || undefined;
+      if (cual === "solicitud") await descargarSolicitudPdf(await peticionesApi.obtener(s.solicitud.id), destino);
+      if (cual === "diagnostico") await descargarDiagnosticoPdf(await solicitudesApi.obtener(s.id), destino);
+      if (cual === "ingreso") await descargarIngresoPdf(await solicitudesApi.obtener(s.id), destino);
+      if (cual === "orden") await descargarOrdenCompraPdf(await ordenesCompraApi.obtener(s.orden_compra.id), destino);
+      if (cual === "entrega") await descargarEntregaPdf(await solicitudesApi.obtener(s.id), destino);
     } catch {
-      // si falla, el botón vuelve a quedar disponible
+      ventana?.close(); // si falla, el botón vuelve a quedar disponible
     } finally {
       setDescargando(null);
     }
   };
 
-  const boton = (cual, texto) => (
-    <Boton
-      variante="contorno"
-      tamano="sm"
-      onClick={() => descargar(cual)}
-      disabled={!!descargando}
-      icono={descargando === cual ? <Loader2 size={14} className="animate-spin" /> : <FileDown size={14} />}
-    >
-      {texto}
-    </Boton>
-  );
+  // Un formato: "Ver <nombre>" y, pegado, el botón de descarga
+  const boton = (cual, texto) => {
+    const girando = (modo) => descargando === `${cual}:${modo}`;
+    return (
+      <span className="inline-flex rounded-lg border border-institucional/30 overflow-hidden">
+        <button
+          type="button"
+          onClick={() => generar(cual, true)}
+          disabled={!!descargando}
+          title={`Abre ${texto.toLowerCase()} en otra pestaña`}
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-institucional
+                     hover:bg-institucional/5 disabled:opacity-50 disabled:cursor-not-allowed transition"
+        >
+          {girando("ver") ? <Loader2 size={14} className="animate-spin" /> : <Eye size={14} aria-hidden />}
+          <span>
+            <span className="sr-only">Ver </span>
+            {texto}
+          </span>
+        </button>
+        <button
+          type="button"
+          onClick={() => generar(cual, false)}
+          disabled={!!descargando}
+          aria-label={`Descargar ${texto.toLowerCase()} en PDF`}
+          title="Descargar PDF"
+          className="tactil px-2 border-l border-institucional/30 text-institucional
+                     hover:bg-institucional/5 disabled:opacity-50 disabled:cursor-not-allowed transition"
+        >
+          {girando("pdf") ? <Loader2 size={14} className="animate-spin" /> : <FileDown size={14} aria-hidden />}
+        </button>
+      </span>
+    );
+  };
 
   return (
     <li className="relative pl-11">

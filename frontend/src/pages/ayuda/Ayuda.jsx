@@ -114,7 +114,7 @@ const GUIA_MECANICO = [
     pasos: [
       "En Historial de servicios aparecen solo las unidades que ya han tenido servicio. Búscalas por placas, inventario o vehículo, o filtra por área.",
       "Elige una unidad para ver su expediente: cada servicio con sus fechas, diagnóstico, trabajo realizado y refacciones.",
-      "Descarga sus formatos (solicitud, orden de compra y entrega) o pulsa “Ver servicio” para abrirlo.",
+      "Pulsa el nombre de un formato (solicitud, orden de compra, entrega…) para verlo en otra pestaña, o la flecha para descargarlo en PDF. Con “Ver servicio” lo abres.",
       "Con el filtro de mantenimiento preventivo ves las unidades que ya deben volver a revisión. En tu inicio también aparecen.",
     ],
     nota: "Cada unidad debe revisarse 6 meses después de su último servicio entregado; se avisa 30 días antes.",
@@ -214,7 +214,7 @@ const GUIA_ADMIN = [
       "Muestra solo las unidades que han tenido servicio, con cuántos servicios llevan, el último y el gasto total.",
       "Busca por placas o inventario, filtra por área u ordena por más recientes, más servicios o mayor gasto.",
       "El filtro de mantenimiento preventivo muestra las unidades vencidas o próximas a revisión.",
-      "Al elegir una unidad ves su expediente completo y puedes descargar los formatos de cada servicio.",
+      "Al elegir una unidad ves su expediente completo y puedes ver o descargar los formatos de cada servicio.",
     ],
     nota: "Parque vehicular también ve el historial, pero sin gastos ni costos.",
   },

@@ -15,7 +15,8 @@ const RENGLONES = 15; // renglones de la tabla (en papel son 17; así cabe todo 
 const FUENTE = "times";
 
 /** @param {object} o  orden tal como la regresa /api/ordenes-compra */
-export async function descargarOrdenCompraPdf(o) {
+// ventana: pestaña ya abierta donde mostrarlo (Ver); sin ella, se descarga
+export async function descargarOrdenCompraPdf(o, ventana) {
   // Titular de la coordinación vigente en la fecha del documento
   const autoriza = await autorizaEn(o.fecha);
   const doc = new jsPDF({ unit: "mm", format: "letter" });
@@ -200,5 +201,6 @@ export async function descargarOrdenCompraPdf(o) {
   texto(autoriza.cargo, ancho / 2, yF + 11, { negrita: false, tam: 10, alinear: "center" });
 
   pie(doc);
-  doc.save(`orden-compra_${o.folio || o.id}.pdf`);
+  if (ventana) ventana.location.href = doc.output("bloburl");
+  else doc.save(`orden-compra_${o.folio || o.id}.pdf`);
 }

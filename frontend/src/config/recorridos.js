@@ -19,7 +19,7 @@ const MENU = {
   "/admin/ordenes-compra":
     "Las órdenes que manda parque vehicular después del diagnóstico. Aquí capturas el proveedor y los precios.",
   "/admin/vehiculos": "Catálogo de unidades: dar de alta, editar, cambiar su estado y ver su historial.",
-  "/admin/historial": "Los servicios que ha tenido cada unidad, con su gasto y los formatos para descargar.",
+  "/admin/historial": "Los servicios que ha tenido cada unidad, con su gasto y sus formatos para ver o descargar.",
   "/admin/foraneo": "Órdenes de reparación que se mandaron a un taller externo.",
   "/admin/usuarios": "Cuentas del sistema: crear, desactivar, desbloquear o asignar una contraseña nueva.",
   "/admin/reportes": "Reportes del periodo que elijas, listos para descargar en PDF.",
@@ -250,7 +250,7 @@ const VEHICULO = [
   {
     el: t("historial"),
     titulo: "Historial de servicios",
-    texto: "Todos los servicios de la unidad. Pulsa uno para ver su detalle o descargar sus formatos.",
+    texto: "Todos los servicios de la unidad. Pulsa “Ver servicio” para abrir uno; en cada formato, el nombre lo abre en otra pestaña y la flecha lo descarga.",
   },
 ];
 
@@ -297,7 +297,7 @@ const HISTORIAL = [
   {
     el: t("expediente"),
     titulo: "Expediente",
-    texto: "Cada servicio de la unidad con sus fechas, diagnóstico y refacciones, y sus formatos para descargar.",
+    texto: "Cada servicio de la unidad con sus fechas, diagnóstico y refacciones. En cada formato, el nombre lo abre en otra pestaña y la flecha lo descarga en PDF.",
   },
 ];
 
