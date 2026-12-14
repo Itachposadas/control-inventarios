@@ -88,8 +88,9 @@ const GUIA_MECANICO = [
     icon: <Hammer size={20} />,
     titulo: "Préstamo de herramientas",
     pasos: [
-      "En Préstamo de herramientas → Catálogo están las herramientas del taller y cuántas piezas hay de cada una. Ahí puedes registrar, editar o eliminar herramientas.",
-      "Cuando un mecánico pida herramientas, ve a la pestaña Prestadas y pulsa “Nuevo préstamo”: escribe el nombre del mecánico y elige las herramientas y la cantidad.",
+      "En Préstamo de herramientas → Catálogo están las herramientas del taller y cuántas piezas hay de cada una. Ahí puedes registrar, editar o quitar herramientas.",
+      "Si una herramienta se perdió o ya no sirve, pulsa “Quitar” y anota el motivo: si ya se había prestado queda “dada de baja” (su historial se conserva) y la puedes reactivar desde “Dadas de baja”.",
+      "Cuando un mecánico pida herramientas, ve a la pestaña Prestadas y pulsa “Nuevo préstamo”: escribe el nombre del mecánico y elige las herramientas y la cantidad. Si la herramienta no está en la lista, regístrala ahí mismo con “¿No está la herramienta? Regístrala”.",
       "Cuando las regrese, pulsa “Devolvió todo”. Si solo regresó algunas, pulsa “Devolvió algunas”, marca las que entregó (y cuántas piezas) y confirma: lo que falta queda como Pendiente.",
       "Cuando ya regresó todo, el préstamo pasa a la pestaña Devueltas.",
       "Para saber quién tiene una herramienta, búscala por nombre en Prestadas o en Catálogo (columna “La tiene”).",

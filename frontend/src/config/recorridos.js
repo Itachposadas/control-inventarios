@@ -407,7 +407,7 @@ const HERRAMIENTAS = [
   {
     el: t("pestanas"),
     titulo: "Préstamos",
-    texto: "Prestadas: lo que falta por regresar. Devueltas: el historial. Catálogo: las herramientas del taller.",
+    texto: "Prestadas: lo que falta por regresar. Devueltas: el historial. Catálogo: registrar herramientas o quitar las que ya no están.",
   },
   { el: t("nuevo"), titulo: "Nuevo préstamo", texto: "Escribe quién se lleva las herramientas y cuántas piezas." },
   {

@@ -7,7 +7,8 @@ import { useAutoActualizar } from "../../hooks/useAutoActualizar";
 import ConfirmModal from "../../components/ConfirmModal";
 import { inputClass, Field, Boton, Alerta, Modal } from "../../components/ui";
 import { herramientasApi } from "../../api/herramientas";
-import { Plus, Hammer, Pencil, Trash2, Search } from "lucide-react";
+import { Plus, Hammer, Pencil, Trash2, Search, Archive, ArrowLeft, RotateCcw } from "lucide-react";
+import { formatFecha } from "../../config/solicitudes";
 import Esqueleto from "../../components/ui/Esqueleto";
 import { normalizar } from "../../utils/formato";
 import { card, quienLaTiene } from "./comun";
@@ -16,18 +17,24 @@ import { card, quienLaTiene } from "./comun";
 
 export default function Catalogo() {
   const [items, setItems] = useState([]);
+  const [bajas, setBajas] = useState([]);
+  const [verBajas, setVerBajas] = useState(false);
   const [q, setQ] = useState("");
   const buscar = useDebounce(q.trim());
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [aviso, setAviso] = useState("");
   const [editando, setEditando] = useState(null); // {} = nueva, objeto = editar
-  const [borrando, setBorrando] = useState(null);
-  const [eliminandoLoading, setEliminandoLoading] = useState(false);
+  const [quitando, setQuitando] = useState(null);
+  const [motivo, setMotivo] = useState("");
+  const [ocupado, setOcupado] = useState(false);
 
   const cargar = () =>
-    herramientasApi
-      .listar()
-      .then(setItems)
+    Promise.all([herramientasApi.listar(), herramientasApi.bajas()])
+      .then(([vigentes, deBaja]) => {
+        setItems(vigentes);
+        setBajas(deBaja);
+      })
       .catch((e) => setError(e.message || "No se pudo cargar el catálogo"))
       .finally(() => setLoading(false));
 
@@ -40,21 +47,45 @@ export default function Catalogo() {
 
   // Filtra cuando se deja de escribir
   const texto = normalizar(buscar);
-  const filtrados = items.filter(
+  const lista = verBajas ? bajas : items;
+  const filtrados = lista.filter(
     (h) => normalizar(h.nombre).includes(texto) || h.en_uso.some((e) => normalizar(e.mecanico).includes(texto))
   );
 
-  const eliminar = async () => {
-    setEliminandoLoading(true);
+  const avisar = (t) => {
     setError("");
+    setAviso(t);
+  };
+
+  // Si nunca se prestó se borra; si tiene historial, se da de baja (se conserva)
+  const quitar = async () => {
+    setOcupado(true);
     try {
-      await herramientasApi.eliminar(borrando.id);
-      setItems((l) => l.filter((h) => h.id !== borrando.id));
+      const r = await herramientasApi.eliminar(quitando.id, motivo.trim());
+      await cargar();
+      avisar(
+        r?.baja
+          ? `«${quitando.nombre}» quedó dada de baja. Ya no se presta, pero su historial de préstamos se conserva.`
+          : `«${quitando.nombre}» se eliminó del catálogo.`
+      );
     } catch (e) {
-      setError(e.message || "No se pudo eliminar la herramienta");
+      setAviso("");
+      setError(e.message || "No se pudo quitar la herramienta");
     } finally {
-      setEliminandoLoading(false);
-      setBorrando(null);
+      setOcupado(false);
+      setQuitando(null);
+      setMotivo("");
+    }
+  };
+
+  const reactivar = async (h) => {
+    try {
+      await herramientasApi.reactivar(h.id);
+      await cargar();
+      avisar(`«${h.nombre}» regresó al catálogo.`);
+    } catch (e) {
+      setAviso("");
+      setError(e.message || "No se pudo reactivar la herramienta");
     }
   };
 
@@ -67,18 +98,53 @@ export default function Catalogo() {
             <input
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="Buscar herramienta o mecánico..."
+              placeholder={verBajas ? "Buscar herramienta dada de baja..." : "Buscar herramienta o mecánico..."}
+              aria-label="Buscar herramienta"
               className={`${inputClass} pl-9`}
             />
           </div>
-          <Boton onClick={() => setEditando({})} icono={<Plus size={16} />} className="shrink-0">
-            Registrar herramienta
-          </Boton>
+          {!verBajas && (
+            <Boton onClick={() => setEditando({})} icono={<Plus size={16} />} className="shrink-0">
+              Registrar herramienta
+            </Boton>
+          )}
+        </div>
+        {/* Catálogo vigente / dadas de baja */}
+        <div className="mt-3 flex items-center justify-between gap-3 text-xs text-slate-500">
+          <span>
+            {verBajas
+              ? "Herramientas que se perdieron o ya no sirven. Su historial de préstamos se conserva."
+              : `${items.length} ${items.length === 1 ? "herramienta" : "herramientas"} en el catálogo`}
+          </span>
+          {(bajas.length > 0 || verBajas) && (
+            <button
+              type="button"
+              onClick={() => {
+                setVerBajas((v) => !v);
+                setQ("");
+              }}
+              aria-pressed={verBajas}
+              className="inline-flex items-center gap-1 font-medium text-institucional hover:underline shrink-0"
+            >
+              {verBajas ? (
+                <>
+                  <ArrowLeft size={14} aria-hidden /> Volver al catálogo
+                </>
+              ) : (
+                <>
+                  <Archive size={14} aria-hidden /> Dadas de baja ({bajas.length})
+                </>
+              )}
+            </button>
+          )}
         </div>
       </div>
 
-      {error && (
-        <Alerta className="mb-4">{error}</Alerta>
+      {error && <Alerta className="mb-4">{error}</Alerta>}
+      {aviso && !error && (
+        <Alerta tipo="exito" className="mb-4">
+          {aviso}
+        </Alerta>
       )}
 
       {loading ? (
@@ -87,9 +153,43 @@ export default function Catalogo() {
         <div className={`${card} p-12 text-center`}>
           <Hammer size={44} className="mx-auto text-slate-300" />
           <p className="mt-4 text-sm font-medium text-slate-700">
-            {q ? "No se encontraron herramientas" : "El catálogo está vacío"}
+            {q ? "No se encontraron herramientas" : verBajas ? "No hay herramientas dadas de baja" : "El catálogo está vacío"}
           </p>
-          {!q && <p className="mt-1 text-xs text-slate-500">Agrega las herramientas que tiene el taller.</p>}
+          {!q && !verBajas && <p className="mt-1 text-xs text-slate-500">Agrega las herramientas que tiene el taller.</p>}
+        </div>
+      ) : verBajas ? (
+        <div className={`${card} overflow-hidden`}>
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="bg-slate-50 text-slate-500 text-xs">
+                  <th className="text-left font-medium px-5 py-3">Herramienta</th>
+                  <th className="text-left font-medium px-5 py-3">Dada de baja</th>
+                  <th className="text-left font-medium px-5 py-3">Motivo</th>
+                  <th className="px-5 py-3"><span className="sr-only">Acciones</span></th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {filtrados.map((h) => (
+                  <tr key={h.id} className="hover:bg-slate-50 transition">
+                    <td className="px-5 py-3 font-medium text-slate-800">
+                      {h.nombre}
+                      <span className="block text-xs font-normal text-slate-500">{h.cantidad} {h.cantidad === 1 ? "pieza" : "piezas"}</span>
+                    </td>
+                    <td className="px-5 py-3 text-slate-600 whitespace-nowrap">{formatFecha(h.baja_at)}</td>
+                    <td className="px-5 py-3 text-slate-600">{h.baja_motivo || <span className="text-slate-400">—</span>}</td>
+                    <td className="px-5 py-3">
+                      <div className="flex justify-end">
+                        <Boton variante="secundario" tamano="sm" onClick={() => reactivar(h)} icono={<RotateCcw size={13} />}>
+                          Reactivar<span className="sr-only"> {h.nombre}</span>
+                        </Boton>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       ) : (
         <div className={`${card} overflow-hidden`}>
@@ -131,15 +231,18 @@ export default function Catalogo() {
                                      text-slate-600 hover:bg-slate-100 hover:text-institucional transition"
                         >
                           <Pencil size={13} />
-                          Editar
+                          Editar<span className="sr-only"> {h.nombre}</span>
                         </button>
                         <button
-                          onClick={() => setBorrando(h)}
+                          onClick={() => setQuitando(h)}
+                          disabled={h.prestadas > 0}
+                          title={h.prestadas > 0 ? "Tiene piezas prestadas: primero registra su devolución" : "Quitar del catálogo"}
                           className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium
-                                     text-slate-600 hover:bg-red-50 hover:text-red-600 transition"
+                                     text-slate-600 hover:bg-red-50 hover:text-red-600 transition
+                                     disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-slate-600"
                         >
                           <Trash2 size={13} />
-                          Eliminar
+                          Quitar<span className="sr-only"> {h.nombre}</span>
                         </button>
                       </div>
                     </td>
@@ -155,21 +258,49 @@ export default function Catalogo() {
         <HerramientaModal
           herramienta={editando.id ? editando : null}
           onClose={() => setEditando(null)}
-          onGuardado={() => {
+          onGuardado={(nombre) => {
             setEditando(null);
             cargar();
+            avisar(editando.id ? `Se guardaron los cambios de «${nombre}».` : `«${nombre}» se registró en el catálogo.`);
           }}
         />
       )}
 
       <ConfirmModal
-        open={Boolean(borrando)}
-        onClose={() => setBorrando(null)}
-        onConfirm={eliminar}
-        loading={eliminandoLoading}
-        title="¿Eliminar herramienta?"
+        open={Boolean(quitando)}
+        onClose={() => {
+          setQuitando(null);
+          setMotivo("");
+        }}
+        onConfirm={quitar}
+        loading={ocupado}
+        title="¿Quitar herramienta del catálogo?"
+        confirmLabel="Sí, quitar"
+        loadingLabel="Quitando..."
       >
-        Se quitará <span className="font-semibold">{borrando?.nombre}</span> del catálogo.
+        <span className="block">
+          <span className="font-semibold text-slate-700">{quitando?.nombre}</span> dejará de aparecer en el catálogo y en los
+          préstamos nuevos. Si ya se prestó alguna vez, queda <strong>dada de baja</strong> y su historial se conserva; la
+          puedes reactivar después.
+        </span>
+        <label htmlFor="motivo-baja" className="block mt-4 text-sm font-medium text-slate-700">
+          Motivo (opcional)
+        </label>
+        <input
+          id="motivo-baja"
+          list="motivos-baja"
+          value={motivo}
+          onChange={(e) => setMotivo(e.target.value)}
+          maxLength={200}
+          placeholder="Selecciona o escribe el motivo"
+          className={`${inputClass} mt-1`}
+        />
+        <datalist id="motivos-baja">
+          <option value="Se perdió" />
+          <option value="Se rompió" />
+          <option value="Ya no sirve" />
+          <option value="Se registró por error" />
+        </datalist>
       </ConfirmModal>
     </>
   );
@@ -204,7 +335,7 @@ function HerramientaModal({ herramienta, onClose, onGuardado }) {
       const payload = { nombre: nombre.trim(), cantidad: Number(cantidad) };
       if (herramienta) await herramientasApi.editar(herramienta.id, payload);
       else await herramientasApi.crear(payload);
-      onGuardado();
+      onGuardado(payload.nombre);
     } catch (err) {
       setError(err.message || "No se pudo guardar la herramienta");
       setSaving(false);

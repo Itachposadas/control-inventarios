@@ -611,6 +611,10 @@ class Herramienta(db.Model):
     nombre = db.Column(db.String(120), unique=True, nullable=False)
     cantidad = db.Column(db.Integer, nullable=False, default=1)  # piezas que tiene el taller
     created_at = db.Column(db.DateTime, default=utcnow)
+    # Dada de baja (se perdió, se rompió…): ya no se presta ni aparece en el
+    # catálogo, pero se conserva para el historial de préstamos
+    baja_at = db.Column(db.DateTime, nullable=True)
+    baja_motivo = db.Column(db.String(200), nullable=True)
 
     def to_dict(self, en_uso=None):
         # en_uso: [{"mecanico", "cantidad"}] de quienes la tienen sin devolver
@@ -623,6 +627,8 @@ class Herramienta(db.Model):
             "prestadas": prestadas,
             "disponibles": max(self.cantidad - prestadas, 0),
             "en_uso": en_uso,
+            "baja_at": _iso(self.baja_at),
+            "baja_motivo": self.baja_motivo,
         }
 
 

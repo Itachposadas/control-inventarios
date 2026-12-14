@@ -6,11 +6,18 @@ export const herramientasApi = {
   // Catálogo
   listar: () => request("/herramientas"),
 
+  // Herramientas dadas de baja (perdidas, rotas…)
+  bajas: () => request("/herramientas?bajas=1"),
+
   crear: (payload) => request("/herramientas", { method: "POST", body: payload }),
 
   editar: (id, payload) => request(`/herramientas/${id}`, { method: "PUT", body: payload }),
 
-  eliminar: (id) => request(`/herramientas/${id}`, { method: "DELETE" }),
+  // Quita una herramienta: si nunca se prestó se borra; si tiene historial se da de baja.
+  // Responde { baja: true|false }.
+  eliminar: (id, motivo = "") => request(`/herramientas/${id}`, { method: "DELETE", body: { motivo } }),
+
+  reactivar: (id) => request(`/herramientas/${id}/reactivar`, { method: "POST" }),
 
   // Préstamos: estado "activos" o "devueltos"
   prestamos: ({ estado = "activos" } = {}) =>

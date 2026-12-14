@@ -52,6 +52,9 @@ COLUMNAS_NUEVAS = [
     # Seguridad: versión de sesión (revocar tokens) y código de la consulta pública
     ("usuarios", "token_version", "INT NOT NULL DEFAULT 0"),
     ("peticiones_servicio", "codigo_consulta", "VARCHAR(12) NULL"),
+    # Herramientas dadas de baja (perdidas o rotas) sin borrar su historial de préstamos
+    ("herramientas", "baja_at", "DATETIME NULL"),
+    ("herramientas", "baja_motivo", "VARCHAR(200) NULL"),
 ]
 
 def _codigos_consulta(app):

@@ -71,8 +71,14 @@ def _nombre_repetido(nombre, excepto_id=None):
 @herramientas_bp.route("/", methods=["GET"])
 @role_required("mecanico")
 def listar_herramientas():
+    """Catálogo vigente; con ?bajas=1, las herramientas dadas de baja."""
     en_uso = _en_uso()
-    items = Herramienta.query.order_by(Herramienta.nombre).all()
+    query = Herramienta.query
+    if request.args.get("bajas") == "1":
+        query = query.filter(Herramienta.baja_at.isnot(None))
+    else:
+        query = query.filter(Herramienta.baja_at.is_(None))
+    items = query.order_by(Herramienta.nombre).all()
     return jsonify([h.to_dict(en_uso.get(h.id)) for h in items]), 200
 
 
@@ -83,7 +89,10 @@ def crear_herramienta():
     nombre, cantidad, error = _nombre_y_cantidad(request.get_json() or {})
     if error:
         return jsonify({"msg": error}), 400
-    if _nombre_repetido(nombre):
+    repetida = Herramienta.query.filter(func.lower(Herramienta.nombre) == nombre.lower()).first()
+    if repetida and repetida.baja_at:
+        return jsonify({"msg": "Esa herramienta está dada de baja: reactívala en «Dadas de baja»"}), 409
+    if repetida:
         return jsonify({"msg": "Esa herramienta ya está en el catálogo"}), 409
 
     h = Herramienta(nombre=nombre, cantidad=cantidad)
@@ -121,13 +130,34 @@ def eliminar_herramienta(herramienta_id):
     h = db.session.get(Herramienta, herramienta_id)
     if not h:
         return jsonify({"msg": "Herramienta no encontrada"}), 404
-    # Si ya se prestó, borrarla rompería el historial de préstamos
+    # Con piezas prestadas no se puede quitar: primero tienen que regresar
+    prestadas = _prestadas().get(h.id, 0)
+    if prestadas:
+        return jsonify({"msg": f"No se puede quitar: tiene {prestadas} pieza(s) prestada(s). "
+                               "Registra primero su devolución."}), 409
+    # Si ya se prestó alguna vez, borrarla rompería el historial: se da de baja
     if PrestamoItem.query.filter_by(herramienta_id=h.id).first():
-        return jsonify({"msg": "No se puede eliminar: la herramienta ya tiene préstamos registrados"}), 409
+        h.baja_at = utcnow()
+        h.baja_motivo = (_texto((request.get_json(silent=True) or {}).get("motivo")) or "")[:200] or None
+        db.session.commit()
+        return jsonify({"msg": "Herramienta dada de baja", "baja": True}), 200
 
     db.session.delete(h)
     db.session.commit()
-    return jsonify({"msg": "Herramienta eliminada"}), 200
+    return jsonify({"msg": "Herramienta eliminada", "baja": False}), 200
+
+
+@herramientas_bp.route("/<int:herramienta_id>/reactivar", methods=["POST"])
+@role_required("mecanico")
+def reactivar_herramienta(herramienta_id):
+    """Regresa al catálogo una herramienta dada de baja (p. ej. apareció)."""
+    h = db.session.get(Herramienta, herramienta_id)
+    if not h:
+        return jsonify({"msg": "Herramienta no encontrada"}), 404
+    h.baja_at = None
+    h.baja_motivo = None
+    db.session.commit()
+    return jsonify(h.to_dict(_en_uso().get(h.id))), 200
 
 
 # ─── Préstamos ───
@@ -180,8 +210,8 @@ def crear_prestamo():
     )
     for hid, cant in pedidas.items():
         h = db.session.get(Herramienta, hid)
-        if not h:
-            return jsonify({"msg": "Una de las herramientas ya no existe"}), 400
+        if not h or h.baja_at:
+            return jsonify({"msg": "Una de las herramientas ya no está en el catálogo"}), 400
         disponibles = max(h.cantidad - prestadas.get(h.id, 0), 0)
         if cant > disponibles:
             return jsonify({"msg": f"Solo hay {disponibles} disponible(s) de «{h.nombre}»"}), 400

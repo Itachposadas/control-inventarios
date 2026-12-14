@@ -18,6 +18,9 @@ export default function NuevoPrestamo({ onClose, onGuardado }) {
   const [seleccion, setSeleccion] = useState({});
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
+  // Registrar aquí mismo una herramienta que no está en el catálogo
+  const [nueva, setNueva] = useState(null); // { nombre, cantidad } mientras se captura
+  const [registrando, setRegistrando] = useState(false);
 
   useEffect(() => {
     herramientasApi.listar().then(setCatalogo).catch(() => setCatalogo([]));
@@ -34,6 +37,40 @@ export default function NuevoPrestamo({ onClose, onGuardado }) {
     const q = normalizar(buscar);
     return (catalogo || []).filter((h) => !q || normalizar(h.nombre).includes(q));
   }, [catalogo, buscar]);
+
+  // Enter en la herramienta nueva la registra (no envía el préstamo)
+  const enterRegistra = (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      registrarNueva();
+    }
+  };
+
+  const abrirNueva = () => setNueva({ nombre: busqueda.trim(), cantidad: "1" });
+
+  // Se registra en el catálogo y queda elegida una pieza para este préstamo
+  const registrarNueva = async () => {
+    const nombre = nueva.nombre.trim();
+    const cantidad = Number(nueva.cantidad);
+    if (!nombre) return setError("Escribe el nombre de la herramienta nueva");
+    if (!Number.isInteger(cantidad) || cantidad < 1 || cantidad > 9999) {
+      return setError("Las piezas de la herramienta nueva deben ser un número entero de 1 a 9999");
+    }
+    setError("");
+    setRegistrando(true);
+    try {
+      const h = await herramientasApi.crear({ nombre, cantidad });
+      setCatalogo(await herramientasApi.listar());
+      setSeleccion((sel) => ({ ...sel, [h.id]: 1 }));
+      limpiar("herramientas");
+      setNueva(null);
+      setBusqueda("");
+    } catch (e) {
+      setError(e.message || "No se pudo registrar la herramienta");
+    } finally {
+      setRegistrando(false);
+    }
+  };
 
   const elegidas = Object.entries(seleccion).map(([id, cantidad]) => ({ h: porId[id], cantidad }));
   const totalPiezas = elegidas.reduce((t, e) => t + e.cantidad, 0);
@@ -125,7 +162,19 @@ export default function NuevoPrestamo({ onClose, onGuardado }) {
               </div>
               <ul className="h-72 overflow-y-auto rounded-xl border border-slate-200 divide-y divide-slate-100">
                 {filtradas.length === 0 ? (
-                  <li className="px-3 py-8 text-center text-sm text-slate-500">No se encontraron herramientas</li>
+                  <li className="px-3 py-8 text-center text-sm text-slate-500">
+                    No se encontraron herramientas
+                    {buscar && !nueva && (
+                      <button
+                        type="button"
+                        onClick={abrirNueva}
+                        className="mt-3 mx-auto flex items-center gap-1.5 font-medium text-institucional hover:underline"
+                      >
+                        <Plus size={15} aria-hidden />
+                        Registrar «{busqueda.trim()}» en el catálogo
+                      </button>
+                    )}
+                  </li>
                 ) : (
                   filtradas.map((h) => {
                     const elegida = seleccion[h.id] || 0;
@@ -170,6 +219,51 @@ export default function NuevoPrestamo({ onClose, onGuardado }) {
                   })
                 )}
               </ul>
+              {nueva ? (
+                <div className="mt-2 rounded-xl border border-institucional/30 bg-institucional/[0.03] p-3 space-y-2">
+                  <p className="text-xs font-semibold text-slate-700">Herramienta nueva para el catálogo</p>
+                  <div className="flex gap-2">
+                    <input
+                      aria-label="Nombre de la herramienta nueva"
+                      value={nueva.nombre}
+                      onChange={(e) => setNueva((n) => ({ ...n, nombre: e.target.value }))}
+                      onKeyDown={enterRegistra}
+                      maxLength={120}
+                      placeholder="Nombre de la herramienta"
+                      autoFocus
+                      className={`${inputClass} flex-1`}
+                    />
+                    <input
+                      aria-label="Piezas que tiene el taller"
+                      title="Piezas que tiene el taller"
+                      type="number"
+                      min={1}
+                      max={9999}
+                      value={nueva.cantidad}
+                      onChange={(e) => setNueva((n) => ({ ...n, cantidad: e.target.value }))}
+                      onKeyDown={enterRegistra}
+                      className={`${inputClass} w-20 text-center`}
+                    />
+                  </div>
+                  <div className="flex justify-end gap-2">
+                    <Boton variante="fantasma" tamano="sm" onClick={() => setNueva(null)}>
+                      Cancelar
+                    </Boton>
+                    <Boton tamano="sm" onClick={registrarNueva} disabled={registrando} icono={<Plus size={14} />}>
+                      {registrando ? "Registrando..." : "Registrar y elegir"}
+                    </Boton>
+                  </div>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={abrirNueva}
+                  className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-institucional hover:underline"
+                >
+                  <Plus size={13} aria-hidden />
+                  ¿No está la herramienta? Regístrala
+                </button>
+              )}
             </div>
 
             {/* Vista de lo que se va a prestar */}
