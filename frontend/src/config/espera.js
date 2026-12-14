@@ -36,10 +36,13 @@ export const fechaCorta = (fecha) =>
 /** Plazo de una solicitud pendiente: { ...PLAZOS[i], vence, diasRestantes } */
 export function plazoDe(iso) {
   const vence = fechaLimite(iso);
-  const restante = vence.getTime() - Date.now();
   const dias = diasEsperando(iso);
   const base = dias >= DIAS_VIGENTE ? PLAZOS[1] : PLAZOS[0];
-  return { ...base, vence, diasRestantes: Math.max(0, Math.ceil(restante / DIA)) };
+  // Días de calendario hasta la fecha límite: si vence hoy a las 9:00 y son las
+  // 8:00, es "hoy" (contar bloques de 24 h decía "mañana")
+  const inicioDia = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  const diasRestantes = Math.max(0, Math.round((inicioDia(vence) - inicioDia(new Date())) / DIA));
+  return { ...base, vence, diasRestantes };
 }
 
 // "Vence hoy", "Vence mañana", "Vence en 5 días"
