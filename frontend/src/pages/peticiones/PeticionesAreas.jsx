@@ -14,24 +14,23 @@ import { useAutoActualizar } from "../../hooks/useAutoActualizar";
 import { useDebounce } from "../../hooks/useDebounce";
 import { useNavigate } from "react-router-dom";
 import DashboardLayout from "../../layouts/DashboardLayout";
-import { Boton, Alerta, Modal, Field, TextArea, Paginacion, inputClass } from "../../components/ui";
+import { Boton, Alerta, Paginacion, inputClass } from "../../components/ui";
 import { peticionesApi } from "../../api/peticiones";
 import { useAuth } from "../../context/AuthContext";
 import { menusForRole } from "../../config/menus";
 import { ROLES } from "../../config/roles";
 import { SOLICITUDES_BASE } from "../../config/solicitudes";
 import { PLAZOS, DIAS_LIMITE, plazoDe, textoVence, fechaCorta } from "../../config/espera";
-import TablaMateriales from "../../components/peticiones/TablaMateriales";
 import { descargarSolicitudPdf } from "../../utils/pdfs";
 import {
-  Inbox, CarFront, XCircle, Building2, Clock, FileDown, UserRound,
-  CheckCircle2, ArrowRight, Search, Archive, ArrowLeft, Eye,
+  Inbox, CarFront, XCircle, Building2, Clock, FileDown, UserRound, CheckCircle2, Search, Archive, ArrowLeft, Eye,
 } from "lucide-react";
-import { useCamposVacios } from "../../hooks/useCamposVacios";
 import ConfirmModal from "../../components/ConfirmModal";
 import { nombreVehiculo } from "../../utils/vehiculo";
 import Esqueleto from "../../components/ui/Esqueleto";
 import { fechaHora } from "../../utils/formato";
+import Recibir, { Descartar } from "./VentanasSolicitud";
+import Falla, { Chip, Cuenta } from "./PartesSolicitud";
 
 const PESTANAS = [
   { valor: "pendiente", label: "Pendientes" },
@@ -496,188 +495,5 @@ export default function PeticionesAreas() {
         />
       )}
     </DashboardLayout>
-  );
-}
-
-// Lo que el área escribió en su carta. Desde tablet va en una línea con
-// "Ver más" (la tarjeta queda baja); en celular se ve como antes, hasta 6 líneas.
-// Las solicitudes anteriores al cambio no tienen descripción: muestran los
-// materiales que pidieron.
-function Falla({ p }) {
-  const [completa, setCompleta] = useState(false);
-  if (p.descripcion_falla) {
-    const larga = p.descripcion_falla.length > 90 || p.descripcion_falla.includes("\n");
-    return (
-      <div className="mx-5 mb-4 rounded-xl bg-slate-50 border border-slate-100 px-4 py-3">
-        <p className={`text-sm text-slate-700 whitespace-pre-line break-words ${completa ? "" : "line-clamp-6 sm:line-clamp-1"}`}>
-          <span className="font-semibold text-slate-600">Falla: </span>
-          {p.descripcion_falla}
-        </p>
-        {larga && (
-          <button
-            type="button"
-            onClick={() => setCompleta((c) => !c)}
-            aria-expanded={completa}
-            className="hidden sm:inline mt-1 text-xs font-medium text-institucional hover:underline rounded"
-          >
-            {completa ? "Ver menos" : "Ver más"}
-          </button>
-        )}
-      </div>
-    );
-  }
-  if (p.materiales?.length) {
-    return (
-      <div className="mx-5 mb-4">
-        <TablaMateriales materiales={p.materiales} />
-      </div>
-    );
-  }
-  return null;
-}
-
-function Chip({ activo, onClick, children }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-pressed={activo}
-      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-medium transition
-        ${activo
-          ? "border-institucional bg-institucional/5 text-institucional"
-          : "border-slate-200 text-slate-600 hover:border-slate-300"}`}
-    >
-      {children}
-    </button>
-  );
-}
-
-function Cuenta({ children }) {
-  return <span className="ml-0.5 px-1.5 rounded-full bg-slate-100 text-slate-600 tabular-nums">{children}</span>;
-}
-
-// "Atender": parque vehicular recibe la unidad y se abre su servicio (paso Diagnóstico).
-function Recibir({ peticion, onClose, onRecibida, onContinuar }) {
-  const [error, setError] = useState("");
-  const [guardando, setGuardando] = useState(false);
-  const [recibida, setRecibida] = useState(null);
-
-  const atender = async () => {
-    setError("");
-    setGuardando(true);
-    try {
-      const p = await peticionesApi.recibir(peticion.id);
-      setRecibida(p);
-      onRecibida(p);
-    } catch (e) {
-      setError(e.message || "No se pudo atender la solicitud");
-      setGuardando(false);
-    }
-  };
-
-  const v = peticion.vehiculo || {};
-
-  if (recibida) {
-    return (
-      <Modal titulo="Solicitud atendida" subtitulo={`${recibida.folio} · ${nombreVehiculo(v)}`} onClose={onClose} ancho="max-w-xl">
-        <div className="p-6 text-center">
-          <span className="mx-auto w-14 h-14 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center animate-check">
-            <CheckCircle2 size={30} />
-          </span>
-          <p className="mt-4 text-sm text-slate-600">
-            Se abrió el servicio <span className="font-mono font-semibold text-slate-800">{recibida.solicitud?.folio}</span>.
-            Sigue el diagnóstico de la unidad.
-          </p>
-          <div className="mt-6 flex flex-col sm:flex-row justify-center gap-2">
-            <Boton variante="contorno" icono={<FileDown size={16} />} onClick={() => descargarSolicitudPdf(recibida)}>
-              Descargar carta
-            </Boton>
-            <Boton icono={<ArrowRight size={16} />} onClick={() => onContinuar(recibida)}>
-              Continuar con el diagnóstico
-            </Boton>
-          </div>
-        </div>
-      </Modal>
-    );
-  }
-
-  return (
-    <Modal titulo="Atender solicitud" subtitulo={`${peticion.folio} · ${nombreVehiculo(v)} · ${peticion.area}`} onClose={onClose} ancho="max-w-xl">
-      <div className="p-6 space-y-4">
-        {error && <Alerta>{error}</Alerta>}
-        <dl className="grid grid-cols-2 gap-2 text-xs">
-          <div className="rounded-lg bg-slate-50 px-3 py-2 min-w-0">
-            <dt className="text-slate-500">Vehículo</dt>
-            <dd className="mt-0.5 font-semibold text-slate-800 truncate">
-              {[nombreVehiculo(v), v.placas].filter(Boolean).join(" · ")}
-            </dd>
-          </div>
-          <div className="rounded-lg bg-slate-50 px-3 py-2 min-w-0">
-            <dt className="text-slate-500">Solicita</dt>
-            <dd className="mt-0.5 font-semibold text-slate-800 truncate">{peticion.solicitante_nombre || "—"}</dd>
-          </div>
-        </dl>
-        {peticion.descripcion_falla && (
-          <div className="rounded-lg border border-slate-200 px-3 py-2">
-            <p className="text-xs text-slate-500">Falla que presenta</p>
-            <p className="mt-0.5 text-sm text-slate-700 whitespace-pre-line break-words">{peticion.descripcion_falla}</p>
-          </div>
-        )}
-        <p className="text-sm text-slate-600">
-          Al atenderla, la unidad queda en el taller y se abre su servicio en el paso de diagnóstico.
-        </p>
-        <div className="flex justify-end gap-2">
-          <Boton variante="fantasma" onClick={onClose}>Cancelar</Boton>
-          <Boton icono={<CheckCircle2 size={16} />} onClick={atender} disabled={guardando}>
-            {guardando ? "Guardando..." : "Atender y abrir servicio"}
-          </Boton>
-        </div>
-      </div>
-    </Modal>
-  );
-}
-
-function Descartar({ peticion, onClose, onListo }) {
-  const [motivo, setMotivo] = useState("");
-  const [error, setError] = useState("");
-  const [guardando, setGuardando] = useState(false);
-  const { errores, validar, limpiar } = useCamposVacios();
-
-  const confirmar = async () => {
-    if (!validar({ motivo: !motivo.trim() && "Rellena este campo con el motivo por el que no procede" })) return;
-    setGuardando(true);
-    try {
-      await peticionesApi.descartar(peticion.id, motivo);
-      onListo();
-    } catch (e) {
-      setError(e.message || "No se pudo descartar");
-      setGuardando(false);
-    }
-  };
-
-  return (
-    <Modal titulo="Descartar solicitud" subtitulo={`${peticion.folio} · ${nombreVehiculo(peticion.vehiculo)}`} onClose={onClose}>
-      <div className="p-6 space-y-4">
-        {error && <Alerta>{error}</Alerta>}
-        <Field label="Motivo" required error={errores.motivo}>
-          <TextArea
-            value={motivo}
-            onChange={(v) => {
-              setMotivo(v);
-              limpiar("motivo");
-            }}
-            rows={3}
-          />
-        </Field>
-        <div className="flex justify-end gap-2">
-          <Boton variante="fantasma" onClick={onClose}>
-            Cancelar
-          </Boton>
-          <Boton variante="peligro" onClick={confirmar} disabled={guardando}>
-            {guardando ? "Descartando..." : "Descartar"}
-          </Boton>
-        </div>
-      </div>
-    </Modal>
   );
 }
