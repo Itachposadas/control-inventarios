@@ -37,8 +37,9 @@ html, body, #root {
 }
 
 body {
-  /* El color de fondo viene de la clase bg-fondo en index.html (src/config/colors.js) */
-  color: #1e293b;
+  /* El color de fondo viene de la clase bg-fondo en index.html (src/config/colors.js).
+     El texto usa la tinta slate-800: cambia sola con el modo oscuro */
+  color: rgb(var(--t-slate-800));
   font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
@@ -61,7 +62,26 @@ td, th {
 /* Selección de texto con el guinda institucional */
 ::selection {
   background: rgba(159, 34, 65, 0.16);
-  color: #1e293b;
+  color: rgb(var(--t-slate-800));
+}
+.dark ::selection {
+  background: rgba(236, 138, 163, 0.3);
+}
+
+/* ─── Modo oscuro: lo que no sale de las clases de color ─── */
+
+/* Logotipos (tienen letras oscuras): en modo oscuro van sobre una placa clara */
+.dark img[data-logo] {
+  background: #fff;
+  border-radius: 6px;
+  box-shadow: 0 0 0 4px #fff;
+}
+/* Sombras: sobre fondo oscuro se marcan un poco más para separar las capas */
+.dark .shadow-lg,
+.dark .shadow-xl,
+.dark .shadow-2xl {
+  --tw-shadow-color: rgb(0 0 0 / 0.5);
+  --tw-shadow: var(--tw-shadow-colored);
 }
 
 /* ─── Animaciones ─── */
@@ -196,3 +216,26 @@ button:not(:disabled):active {
 .driver-popover.recorrido .driver-popover-close-btn {
   color: #94a3b8;
 }
+/* Recorrido guiado en modo oscuro */
+.dark .driver-popover.recorrido {
+  background: rgb(var(--f-white));
+  color: rgb(var(--t-slate-700));
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.5), 0 0 0 1px rgb(var(--f-slate-200));
+}
+.dark .driver-popover.recorrido .driver-popover-title { color: rgb(var(--t-slate-900)); }
+.dark .driver-popover.recorrido .driver-popover-description { color: rgb(var(--t-slate-600)); }
+.dark .driver-popover.recorrido .driver-popover-progress-text { color: rgb(var(--t-slate-500)); }
+.dark .driver-popover.recorrido .driver-popover-footer button {
+  border-color: rgb(var(--f-slate-200));
+  background: rgb(var(--f-slate-50));
+  color: rgb(var(--t-slate-700));
+}
+.dark .driver-popover.recorrido .driver-popover-footer .driver-popover-next-btn {
+  background: #9f2241;
+  border-color: #9f2241;
+  color: #fff;
+}
+.dark .driver-popover.recorrido .driver-popover-arrow-side-top { border-top-color: rgb(var(--f-white)); }
+.dark .driver-popover.recorrido .driver-popover-arrow-side-bottom { border-bottom-color: rgb(var(--f-white)); }
+.dark .driver-popover.recorrido .driver-popover-arrow-side-left { border-left-color: rgb(var(--f-white)); }
+.dark .driver-popover.recorrido .driver-popover-arrow-side-right { border-right-color: rgb(var(--f-white)); }

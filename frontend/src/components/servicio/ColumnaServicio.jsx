@@ -81,7 +81,7 @@ export function Avance({ s, paso, anterior, nota, setNota, regresar, saving }) {
                   ${noAplica ? "bg-slate-100 text-slate-400"
                     : hecho ? "bg-emerald-700 text-white"
                     : actual ? "bg-institucional text-white"
-                    : "bg-slate-100 text-slate-500"}`}
+                    : "bg-slate-100 text-slate-600"}`}
               >
                 {hecho && !noAplica ? <Check size={13} strokeWidth={3} /> : i + 1}
               </span>

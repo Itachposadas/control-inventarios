@@ -1,3 +1,5 @@
+// Primero el tema (claro u oscuro), para que la página no se dibuje con el equivocado
+import "./config/tema";
 import React from "react";
 import ReactDOM from "react-dom/client";
 import App from "./App";

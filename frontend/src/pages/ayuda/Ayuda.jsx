@@ -256,6 +256,10 @@ const GUIA_ADMIN = [
 
 const PREGUNTAS = [
   {
+    p: "¿Cómo activo el modo oscuro?",
+    r: "Pulsa tu nombre (arriba a la derecha) y en “Tema” elige Claro, Oscuro o Automático. Automático sigue el tema de tu equipo o celular. La elección se guarda en este navegador.",
+  },
+  {
     p: "Olvidé mi contraseña",
     r: "Pídele al administrador que te asigne una nueva. Al entrar, el sistema te pedirá cambiarla por una tuya.",
   },

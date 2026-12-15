@@ -7,10 +7,13 @@ import { useAuth } from "../context/AuthContext";
 import { ROLE_COLOR, ROLE_LABEL, ROLES, VEHICULOS_BASE } from "../config/roles";
 import { ESTADO_LABEL, SOLICITUDES_BASE, formatFecha } from "../config/solicitudes";
 import { generalApi } from "../api/general";
+import { TEMAS, useTema } from "../config/tema";
 import {
   Bell, Search, Car, ClipboardList, Loader2, X, UserCog, LogOut, CheckCircle2, Wrench, ShoppingCart,
-  CarFront, XCircle, Clock, CalendarX, Compass,
+  CarFront, XCircle, Clock, CalendarX, Compass, Sun, Moon, Monitor,
 } from "lucide-react";
+
+const ICONO_TEMA = { claro: <Sun size={14} />, oscuro: <Moon size={14} />, sistema: <Monitor size={14} /> };
 
 // Ícono y color de cada tipo de aviso de la campana
 const TIPO_AVISO = {
@@ -162,6 +165,7 @@ export default function Topbar({ onToggleSidebar, menuAbierto = false, onRecorri
                 <UserCog size={16} />
                 Mi cuenta
               </button>
+              <SelectorTema />
               <button
                 onClick={handleLogout}
                 className="w-full flex items-center gap-2 text-left px-4 py-2 text-sm text-slate-700
@@ -352,7 +356,7 @@ function Resultado({ icon, titulo, detalle, extra, onClick }) {
         {detalle && <span className="block text-xs text-slate-500 truncate">{detalle}</span>}
       </span>
       {extra && (
-        <span className="text-xs font-medium text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full shrink-0">
+        <span className="text-xs font-medium text-slate-600 bg-slate-100 px-2 py-0.5 rounded-full shrink-0">
           {extra}
         </span>
       )}
@@ -478,6 +482,37 @@ function Notificaciones({ role }) {
           )}
         </div>
       )}
+    </div>
+  );
+}
+
+
+// Tema de la interfaz: Claro, Oscuro o Automático (el del sistema operativo)
+function SelectorTema() {
+  const { preferencia, cambiar } = useTema();
+  return (
+    <div className="px-4 py-2 border-y border-slate-100 my-1">
+      <p id="tema-titulo" className="text-xs font-medium text-slate-500 mb-1.5">Tema</p>
+      <div role="radiogroup" aria-labelledby="tema-titulo" className="grid grid-cols-3 gap-1 rounded-lg bg-slate-100 p-0.5">
+        {TEMAS.map((t) => {
+          const activo = preferencia === t.valor;
+          return (
+            <button
+              key={t.valor}
+              type="button"
+              role="radio"
+              aria-checked={activo}
+              onClick={() => cambiar(t.valor)}
+              title={t.valor === "sistema" ? "Igual que el tema de tu equipo" : `Tema ${t.label.toLowerCase()}`}
+              className={`flex flex-col items-center gap-0.5 rounded-md py-1.5 text-xs font-semibold transition
+                ${activo ? "bg-white text-institucional shadow-sm" : "text-slate-600 hover:text-slate-800"}`}
+            >
+              {ICONO_TEMA[t.valor]}
+              {t.label}
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
 }

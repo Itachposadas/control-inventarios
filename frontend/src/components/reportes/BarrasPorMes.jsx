@@ -7,19 +7,25 @@ import {
 } from "chart.js";
 import { Bar } from "react-chartjs-2";
 import { INSTITUCIONAL } from "../../config/colors";
+import { colorTema, useTema } from "../../config/tema";
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, Tooltip);
 
 const GUINDA = INSTITUCIONAL.DEFAULT;
+// En modo oscuro el guinda se aclara un poco para destacar sobre la tarjeta (≥ 3:1)
+const GUINDA_OSCURO = "#D3567A";
 
 // formato: texto del valor en el globo; formatoEje: en las marcas del eje (por omisión, el mismo)
 const BarrasPorMes = forwardRef(function BarrasPorMes({ labels, values, formato = (v) => v, formatoEje }, ref) {
+  const { activo } = useTema();
+  const oscuro = activo === "oscuro";
+  const ejes = colorTema("t-slate-500");
   const data = {
     labels,
     datasets: [{
       data: values,
-      backgroundColor: GUINDA,
-      hoverBackgroundColor: INSTITUCIONAL.dark,
+      backgroundColor: oscuro ? GUINDA_OSCURO : GUINDA,
+      hoverBackgroundColor: oscuro ? "#E07090" : INSTITUCIONAL.dark,
       borderRadius: { topLeft: 4, topRight: 4 },
       borderSkipped: "bottom",
       maxBarThickness: 32,
@@ -42,14 +48,14 @@ const BarrasPorMes = forwardRef(function BarrasPorMes({ labels, values, formato 
     scales: {
       x: {
         grid: { display: false },
-        border: { color: "#e2e8f0" },
-        ticks: { color: "#64748b", font: { size: 11 } },
+        border: { color: colorTema("f-slate-200") },
+        ticks: { color: ejes, font: { size: 11 } },
       },
       y: {
         beginAtZero: true,
-        grid: { color: "#f1f5f9" },
+        grid: { color: colorTema("f-slate-100") },
         border: { display: false },
-        ticks: { color: "#64748b", font: { size: 11 }, callback: (v) => (formatoEje || formato)(v), maxTicksLimit: 5, precision: 0 },
+        ticks: { color: ejes, font: { size: 11 }, callback: (v) => (formatoEje || formato)(v), maxTicksLimit: 5, precision: 0 },
       },
     },
   };

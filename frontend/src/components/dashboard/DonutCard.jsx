@@ -2,6 +2,7 @@
 import { Chart as ChartJS, ArcElement, Tooltip, Legend } from "chart.js";
 import { Doughnut } from "react-chartjs-2";
 import { SERIES_GRAFICAS, SERIE_OTRAS } from "../../config/colors";
+import { colorTema, useTema } from "../../config/tema";
 
 ChartJS.register(ArcElement, Tooltip, Legend);
 
@@ -11,6 +12,8 @@ ChartJS.register(ArcElement, Tooltip, Legend);
 const colorDe = (item, i) => (item.otras ? SERIE_OTRAS : SERIES_GRAFICAS[i]);
 
 export default function DonutCard({ data = [] }) {
+  // Se vuelve a dibujar al cambiar el tema (claro u oscuro)
+  useTema();
   // Tomamos las 6 áreas con más vehículos + "Otras"
   const sorted = [...data].sort((a, b) => b.total - a.total);
   const top = sorted.slice(0, 6);
@@ -27,8 +30,8 @@ export default function DonutCard({ data = [] }) {
       {
         data: items.map((i) => i.total),
         backgroundColor: items.map(colorDe),
-        // 2 px de separación blanca entre rebanadas
-        borderColor: "#ffffff",
+        // 2 px de separación entre rebanadas, del color de la tarjeta
+        borderColor: colorTema("f-white"),
         borderWidth: 2,
       },
     ],
@@ -38,7 +41,7 @@ export default function DonutCard({ data = [] }) {
     cutout: "74%",
     plugins: {
       legend: { display: false },
-      tooltip: { backgroundColor: "#1e293b", padding: 10, cornerRadius: 8 },
+      tooltip: { backgroundColor: "#1e293b", padding: 10, cornerRadius: 8, borderColor: "#475569", borderWidth: 1 },
     },
   };
 

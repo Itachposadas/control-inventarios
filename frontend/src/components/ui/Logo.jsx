@@ -6,5 +6,6 @@ import { useLogo } from "../../utils/logos";
 
 export default function Logo({ clave, alt = "", ...props }) {
   const src = useLogo(clave);
-  return <img src={src} alt={alt} {...props} />;
+  // data-logo: en modo oscuro se muestra sobre una placa clara (index.css)
+  return <img src={src} alt={alt} data-logo {...props} />;
 }

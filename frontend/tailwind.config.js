@@ -1,8 +1,75 @@
-import { INSTITUCIONAL, FONDO } from "./src/config/colors.js";
+import plugin from "tailwindcss/plugin";
+import colores from "tailwindcss/colors.js";
+import { INSTITUCIONAL, FONDO, OSCURO } from "./src/config/colors.js";
+
+// ─── Modo claro / oscuro ───
+// Cada color se define como variable CSS en dos paletas: FONDOS (bg, border,
+// divide, ring) y TINTAS (text, placeholder, fill, stroke, outline). En modo
+// claro valen los colores de siempre; con la clase "dark" en <html> toman los
+// tonos de OSCURO (src/config/colors.js). Así no hay que escribir "dark:" en
+// cada clase del sistema.
+const FAMILIAS = ["slate", "red", "amber", "emerald", "blue", "sky", "purple", "yellow"];
+const TONOS = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950];
+const canales = (hex) => {
+  const h = hex.replace("#", "");
+  const n = parseInt(h.length === 3 ? [...h].map((c) => c + c).join("") : h, 16);
+  return `${(n >> 16) & 255} ${(n >> 8) & 255} ${n & 255}`;
+};
+const usa = (nombre) => `rgb(var(--${nombre}) / <alpha-value>)`;
+
+function paleta(rol) {
+  const p = {
+    white: usa(`${rol}-white`),
+    fondo: usa(`${rol}-fondo`),
+    institucional: {
+      DEFAULT: usa(`${rol}-institucional`),
+      dark: usa(`${rol}-institucional-dark`),
+      light: usa(`${rol}-institucional-light`),
+    },
+  };
+  FAMILIAS.forEach((f) => {
+    p[f] = Object.fromEntries(TONOS.map((t) => [t, usa(`${rol}-${f}-${t}`)]));
+  });
+  return p;
+}
+
+// Valores de las variables: claro (los de siempre) y oscuro (solo los que cambian)
+function variables(rol, oscuro) {
+  const claro = {
+    [`--${rol}-white`]: canales("#ffffff"),
+    [`--${rol}-fondo`]: canales(FONDO),
+    [`--${rol}-institucional`]: canales(INSTITUCIONAL.DEFAULT),
+    [`--${rol}-institucional-dark`]: canales(INSTITUCIONAL.dark),
+    [`--${rol}-institucional-light`]: canales(INSTITUCIONAL.light),
+  };
+  FAMILIAS.forEach((f) => TONOS.forEach((t) => {
+    claro[`--${rol}-${f}-${t}`] = canales(colores[f][t]);
+  }));
+  const dark = {};
+  Object.entries(oscuro).forEach(([clave, valor]) => {
+    if (typeof valor === "string") dark[`--${rol}-${clave}`] = canales(valor);
+    else Object.entries(valor).forEach(([t, hex]) => { dark[`--${rol}-${clave}-${t}`] = canales(hex); });
+  });
+  return { claro, dark };
+}
+
+const temas = plugin(({ addBase }) => {
+  const f = variables("f", OSCURO.fondos);
+  const t = variables("t", OSCURO.tintas);
+  addBase({
+    // --f-borde: borde de los elementos con "border" sin color (gris de Tailwind)
+    ":root": { ...f.claro, ...t.claro, "--f-borde": canales(colores.gray[200]) },
+    ".dark": { ...f.dark, ...t.dark, "--f-borde": canales(OSCURO.fondos.slate[200]), colorScheme: "dark" },
+  });
+});
+const FONDOS = paleta("f");
+const TINTAS = paleta("t");
 
 /** @type {import('tailwindcss').Config} */
 export default {
   content: ["./index.html", "./src/**/*.{js,jsx}"],
+  // dark: también funciona con la clase "dark" en <html> (la pone config/tema.js)
+  darkMode: "class",
   // Los efectos hover: solo en dispositivos con mouse. En pantallas táctiles,
   // tocar un elemento dejaba el efecto "pegado" hasta tocar otra cosa.
   future: {
@@ -17,6 +84,21 @@ export default {
         institucional: INSTITUCIONAL,
         fondo: FONDO,
       },
+      // Paleta de fondos y paleta de tintas (ver arriba)
+      backgroundColor: FONDOS,
+      borderColor: { ...FONDOS, DEFAULT: usa("f-borde") },
+      divideColor: { ...FONDOS, DEFAULT: usa("f-borde") },
+      ringColor: FONDOS,
+      ringOffsetColor: FONDOS,
+      gradientColorStops: FONDOS,
+      textColor: TINTAS,
+      placeholderColor: TINTAS,
+      fill: TINTAS,
+      stroke: TINTAS,
+      outlineColor: TINTAS,
+      caretColor: TINTAS,
+      accentColor: TINTAS,
+      textDecorationColor: TINTAS,
 
       fontFamily: {
         sans: ['"Inter"', "system-ui", "sans-serif"],
@@ -103,5 +185,5 @@ export default {
       },
     },
   },
-  plugins: [],
+  plugins: [temas],
 };
