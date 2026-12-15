@@ -15,9 +15,11 @@ const ENLACES = [
   { to: "/aviso-privacidad", label: "Aviso de privacidad" },
 ];
 
-const ENLACE = `hidden lg:inline-flex whitespace-nowrap px-3.5 py-2 rounded-full text-sm font-medium text-slate-600
-                hover:bg-institucional/5 hover:text-institucional transition-colors
-                focus:outline-none focus-visible:ring-2 focus-visible:ring-institucional/30`;
+// Subrayado animado al pasar el mouse (clase .subrayado en index.css), alineado
+// con el texto: --subrayado-margen igual al relleno lateral (px-3.5)
+const ENLACE = `subrayado [--subrayado-margen:0.875rem] hidden lg:inline-flex whitespace-nowrap px-3.5 py-2 rounded-full
+                text-sm font-medium text-slate-600 hover:text-institucional aria-[current=page]:text-institucional
+                transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-institucional/30`;
 
 export default function EncabezadoPublico() {
   const navigate = useNavigate();
@@ -74,7 +76,14 @@ export default function EncabezadoPublico() {
 
           <nav className="flex items-center gap-1" aria-label="Principal">
             {ENLACES.map((e) => (
-              <Link key={e.to} to={e.to} className={ENLACE}>{e.label}</Link>
+              <Link
+                key={e.to}
+                to={e.to}
+                className={ENLACE}
+                aria-current={pathname === e.to ? "page" : undefined}
+              >
+                {e.label}
+              </Link>
             ))}
             <button type="button" onClick={() => setConsultando(true)} className={`${ENLACE} items-center gap-1.5`}>
               <Search size={15} />

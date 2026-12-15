@@ -7,6 +7,38 @@
   .tarjeta {
     @apply bg-white rounded-2xl border border-slate-200 shadow-[0_1px_3px_rgba(15,23,42,0.04)];
   }
+
+  /* Subrayado animado de los enlaces de navegación: una línea del color del
+     texto crece de izquierda a derecha al pasar el mouse o al llegar con el
+     teclado, y se retira hacia la derecha al salir. Se queda en la página
+     actual (aria-current="page"). --subrayado-margen: distancia a los lados. */
+  .subrayado {
+    position: relative;
+  }
+  .subrayado::after {
+    content: "";
+    position: absolute;
+    left: var(--subrayado-margen, 0);
+    right: var(--subrayado-margen, 0);
+    bottom: 0.3rem;
+    height: 2px;
+    border-radius: 2px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform 0.28s cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .subrayado:focus-visible::after,
+  .subrayado[aria-current="page"]::after {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+  @media (hover: hover) {
+    .subrayado:hover::after {
+      transform: scaleX(1);
+      transform-origin: left;
+    }
+  }
 }
 
 /* Letra Inter servida por el propio sistema (no depende de Google ni de que la
@@ -153,6 +185,9 @@ button:not(:disabled):active {
   .animate-ring,
   .animate-grow-x {
     animation: none !important;
+  }
+  .subrayado::after {
+    transition: none;
   }
   button:not(:disabled):active {
     scale: none;
