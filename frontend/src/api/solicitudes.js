@@ -2,8 +2,9 @@
 import { request, toQuery } from "./client";
 
 export const solicitudesApi = {
-  listar: ({ q = "", estado = "", prioridad = "", mecanico_id = "", vehiculo_id = "" } = {}) =>
-    request(`/solicitudes${toQuery({ q, estado, prioridad, mecanico_id, vehiculo_id })}`),
+  // Con `pagina` responde { items, total, pagina, paginas, por_pagina }; sin ella, la lista completa
+  listar: ({ q = "", estado = "", prioridad = "", mecanico_id = "", vehiculo_id = "", pagina = "", por_pagina = "" } = {}) =>
+    request(`/solicitudes${toQuery({ q, estado, prioridad, mecanico_id, vehiculo_id, pagina, por_pagina })}`),
 
   obtener: (id) => request(`/solicitudes/${id}`),
 

@@ -45,9 +45,10 @@ const ACCIONES = [
 export default function MecanicoDashboard() {
   const navigate = useNavigate();
   const { user } = useAuth();
-  // El backend ya devuelve solo los servicios asignados a este mecánico; se
-  // actualiza solo con lo que hacen los demás usuarios
-  const { datos, cargando: loading, error } = useDatos("mecanico:servicios", () => solicitudesApi.listar(), {
+  // Solo los servicios del mecánico que siguen en el taller (el backend filtra
+  // por mecánico y por estado): no se descarga su historial de entregados.
+  // Se actualiza solo con lo que hacen los demás usuarios.
+  const { datos, cargando: loading, error } = useDatos("mecanico:abiertos", () => solicitudesApi.listar({ estado: "abiertas" }), {
     mensajeError: "No se pudieron cargar tus reparaciones",
   });
   const items = datos || [];

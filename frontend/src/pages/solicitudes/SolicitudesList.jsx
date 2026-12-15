@@ -2,12 +2,13 @@
 // Solicitudes del mecánico:
 //  - /mecanico/reparaciones  (las suyas)
 //  - /mecanico/historial     (las que ya terminó)
+// Paginada en el backend (25 por página): no se descarga todo el historial.
 import { useState } from "react";
 import { useDatos } from "../../hooks/useDatos";
 import { useBusquedaDiferida } from "../../hooks/useDebounce";
 import DashboardLayout from "../../layouts/DashboardLayout";
 import SolicitudesTable from "../../components/solicitudes/SolicitudesTable";
-import { inputClass, Alerta } from "../../components/ui";
+import { inputClass, Alerta, Paginacion } from "../../components/ui";
 import { solicitudesApi } from "../../api/solicitudes";
 import { MECANICO_MENU, MECANICO_SECONDARY_MENU } from "../../config/menus";
 import { ESTADOS, PRIORIDADES } from "../../config/solicitudes";
@@ -24,19 +25,24 @@ export default function SolicitudesList({
 }) {
 
   const [filters, setFilters] = useState(FILTROS_INICIALES);
+  const [pagina, setPagina] = useState(1);
 
   // El texto espera a que se deje de escribir; estado y prioridad van al instante.
   // Cada búsqueda tiene su clave y se actualiza sola con lo que hacen los demás.
   const consulta = useBusquedaDiferida(filters);
-  const params = { ...consulta, estado: estadoFijo || consulta.estado };
+  const params = { ...consulta, estado: estadoFijo || consulta.estado, pagina };
   const { datos, cargando: loading, error } = useDatos(
     `servicios:${JSON.stringify(params)}`,
     () => solicitudesApi.listar(params),
     { mensajeError: "Error al cargar solicitudes" }
   );
-  const items = datos || [];
+  const items = datos?.items || [];
 
-  const set = (campo) => (e) => setFilters((f) => ({ ...f, [campo]: e.target.value }));
+  // Cada búsqueda o filtro nuevo empieza en la página 1
+  const set = (campo) => (e) => {
+    setFilters((f) => ({ ...f, [campo]: e.target.value }));
+    setPagina(1);
+  };
 
   return (
     <DashboardLayout
@@ -84,12 +90,27 @@ export default function SolicitudesList({
       {loading ? (
         <Esqueleto tipo="tabla" etiqueta="Cargando solicitudes" />
       ) : (
-        <SolicitudesTable
-          items={items}
-          basePath={BASE}
-          mostrarMecanico={false}
-          vacio={estadoFijo ? "Aún no tienes servicios terminados" : "No se encontraron solicitudes"}
-        />
+        <>
+          <SolicitudesTable
+            items={items}
+            basePath={BASE}
+            mostrarMecanico={false}
+            vacio={estadoFijo ? "Aún no tienes servicios terminados" : "No se encontraron solicitudes"}
+          />
+          {datos?.paginas > 1 && (
+            <Paginacion
+              className="mt-4"
+              pagina={datos.pagina}
+              paginas={datos.paginas}
+              total={datos.total}
+              porPagina={datos.por_pagina}
+              onCambiar={(n) => {
+                setPagina(n);
+                window.scrollTo({ top: 0, behavior: "smooth" });
+              }}
+            />
+          )}
+        </>
       )}
     </DashboardLayout>
   );

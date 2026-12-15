@@ -12,6 +12,7 @@ from models import (
 )
 from auth_utils import role_required, get_current_user
 from consultas import servicio_en_lista
+from paginacion import pide_pagina, paginar
 
 solicitudes_bp = Blueprint("solicitudes", __name__, url_prefix="/api/solicitudes")
 
@@ -209,9 +210,13 @@ def listar():
             Vehiculo.unidad.like(like),
         ))
 
-    items = (query.options(*servicio_en_lista(con_vehiculo_unido=True))
-             .order_by(Solicitud.fecha_ingreso.desc(), Solicitud.id.desc()).all())
-    return jsonify([s.to_dict() for s in items]), 200
+    query = (query.options(*servicio_en_lista(con_vehiculo_unido=True))
+             .order_by(Solicitud.fecha_ingreso.desc(), Solicitud.id.desc()))
+    # Con ?pagina=N responde {items, total, pagina, paginas, por_pagina}
+    if pide_pagina():
+        items, info = paginar(query, por_defecto=25)
+        return jsonify({**info, "items": [s.to_dict() for s in items]}), 200
+    return jsonify([s.to_dict() for s in query.all()]), 200
 
 
 # ─── Detalle ───
