@@ -14,6 +14,7 @@ from paginacion import pide_pagina, paginar
 from vigencia import DIAS_VIGENTE, DIAS_LIMITE, vencer_si_toca, vencer_solicitudes
 from routes.solicitudes import EN_TALLER, abrir_servicio
 import limites
+from consultas import peticion_en_lista
 
 area_bp = Blueprint("area", __name__, url_prefix="/api/area")
 peticiones_bp = Blueprint("peticiones", __name__, url_prefix="/api/peticiones")
@@ -152,6 +153,7 @@ def mis_peticiones():
         PeticionServicio.query
         .join(Vehiculo, PeticionServicio.vehiculo_id == Vehiculo.id)
         .filter(Vehiculo.area == area)
+        .options(*peticion_en_lista(True))
         .order_by(PeticionServicio.created_at.desc(), PeticionServicio.id.desc())
         .limit(200)
         .all()
@@ -261,7 +263,7 @@ def listar():
         query = query.order_by(PeticionServicio.created_at.desc(), PeticionServicio.id.desc())
 
     if not pide_pagina():
-        return jsonify([p.to_dict() for p in query.limit(200).all()]), 200
+        return jsonify([p.to_dict() for p in query.options(*peticion_en_lista(True)).limit(200).all()]), 200
 
     # Áreas que tienen solicitudes en esta pestaña (para el filtro)
     areas = sorted({a for (a,) in query.order_by(None).with_entities(Vehiculo.area).distinct() if a})
@@ -306,7 +308,7 @@ def listar():
         .all()
     )
 
-    items, info = paginar(query, por_defecto=10)
+    items, info = paginar(query.options(*peticion_en_lista(True)), por_defecto=10)
     return jsonify({**info, "items": [p.to_dict() for p in items], "conteo": conteo,
                     "areas": areas, "vencidas": vencidas, "por_estado": por_estado}), 200
 
@@ -339,6 +341,7 @@ def por_vencer():
         PeticionServicio.query
         .filter(PeticionServicio.estado == "pendiente",
                 PeticionServicio.created_at <= ahora - timedelta(days=DIAS_VIGENTE))
+        .options(*peticion_en_lista())
         .order_by(PeticionServicio.created_at.asc(), PeticionServicio.id.asc())
         .all()
     )

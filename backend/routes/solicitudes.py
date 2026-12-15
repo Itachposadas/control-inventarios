@@ -11,6 +11,7 @@ from models import (
     ESTADOS_SOLICITUD, TIPOS_SOLICITUD, PRIORIDADES, utcnow,
 )
 from auth_utils import role_required, get_current_user
+from consultas import servicio_en_lista
 
 solicitudes_bp = Blueprint("solicitudes", __name__, url_prefix="/api/solicitudes")
 
@@ -208,7 +209,8 @@ def listar():
             Vehiculo.unidad.like(like),
         ))
 
-    items = query.order_by(Solicitud.fecha_ingreso.desc(), Solicitud.id.desc()).all()
+    items = (query.options(*servicio_en_lista(con_vehiculo_unido=True))
+             .order_by(Solicitud.fecha_ingreso.desc(), Solicitud.id.desc()).all())
     return jsonify([s.to_dict() for s in items]), 200
 
 

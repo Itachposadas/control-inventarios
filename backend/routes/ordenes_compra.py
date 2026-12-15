@@ -7,6 +7,7 @@ from flask import Blueprint, request, jsonify
 from extensions import db
 from models import OrdenCompra, Solicitud, ESTADOS_ORDEN_COMPRA, utcnow
 from auth_utils import role_required, get_current_user
+from consultas import orden_compra_en_lista
 from routes.solicitudes import _registrar, _avanzar, _texto
 from routes.peticiones import _numero
 
@@ -29,7 +30,8 @@ def listar():
         query = query.filter(OrdenCompra.estado == estado)
     # Por atender: la más antigua primero (lleva más tiempo esperando)
     orden = OrdenCompra.created_at.asc() if estado == "enviada" else OrdenCompra.created_at.desc()
-    items = query.order_by(orden, OrdenCompra.id.asc()).limit(200).all()
+    items = (query.options(*orden_compra_en_lista(con_solicitud_unida=True))
+             .order_by(orden, OrdenCompra.id.asc()).limit(200).all())
     return jsonify([o.to_dict() for o in items]), 200
 
 

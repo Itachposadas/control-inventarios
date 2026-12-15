@@ -3,8 +3,10 @@
 from collections import defaultdict
 from datetime import datetime, timedelta
 from flask import Blueprint, request, jsonify, send_file
-from sqlalchemy.orm import selectinload
-from models import Solicitud, Vehiculo, PeticionServicio, utcnow
+from sqlalchemy import func
+from sqlalchemy.orm import contains_eager
+from extensions import db
+from models import Solicitud, SolicitudEvento, Vehiculo, PeticionServicio, utcnow
 from auth_utils import role_required
 from routes.solicitudes import EN_TALLER
 
@@ -47,12 +49,18 @@ def _nombre(v):
     return v.numero_economico or v.unidad or v.no_inventario
 
 
-def _fecha_completada(s):
-    """Cuándo terminó el servicio: la entrega (antes, el paso "Completada" de la bitácora)."""
-    if s.fecha_entrega:
-        return s.fecha_entrega
-    fechas = [e.created_at for e in s.eventos if e.accion == "Avanzó a Completada"]
-    return max(fechas) if fechas else None
+def _completadas_por_bitacora(servicios):
+    """Servicios terminados sin fecha de entrega (registros de antes de que existiera):
+    su fecha de término es el paso "Completada" de la bitácora. Una sola consulta."""
+    ids = [s.id for s in servicios if s.estado in TERMINADOS and not s.fecha_entrega]
+    if not ids:
+        return {}
+    return dict(
+        db.session.query(SolicitudEvento.solicitud_id, func.max(SolicitudEvento.created_at))
+        .filter(SolicitudEvento.solicitud_id.in_(ids), SolicitudEvento.accion == "Avanzó a Completada")
+        .group_by(SolicitudEvento.solicitud_id)
+        .all()
+    )
 
 
 def _periodo():
@@ -128,7 +136,7 @@ def calcular_reporte(desde, hasta, area=""):
     """Resumen, gasto por mes/área/tipo y vehículos con más gasto e ingresos del periodo."""
     query = (
         Solicitud.query.join(Vehiculo)
-        .options(selectinload(Solicitud.eventos))
+        .options(contains_eager(Solicitud.vehiculo))
         .filter(
             Solicitud.fecha_ingreso >= _utc_desde_local(desde),
             Solicitud.fecha_ingreso < _utc_desde_local(hasta + timedelta(days=1)),
@@ -137,6 +145,7 @@ def calcular_reporte(desde, hasta, area=""):
     if area:
         query = query.filter(Vehiculo.area == area)
     servicios = query.order_by(Solicitud.fecha_ingreso.asc()).all()
+    completadas_bitacora = _completadas_por_bitacora(servicios)
 
     # ─── Acumuladores ───
     por_mes = {m: {"mes": m, "gasto": 0.0, "servicios": 0, "terminados": 0} for m in _meses(desde, hasta)}
@@ -183,7 +192,7 @@ def calcular_reporte(desde, hasta, area=""):
         pv["gasto"] += costo
         pv["servicios"] += 1
 
-        completada = _fecha_completada(s) if terminado else None
+        completada = (s.fecha_entrega or completadas_bitacora.get(s.id)) if terminado else None
         if completada:
             dias_taller.append((completada - s.fecha_ingreso).total_seconds() / 86400)
 

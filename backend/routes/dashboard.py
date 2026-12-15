@@ -8,6 +8,8 @@ from extensions import db
 from models import Vehiculo, Solicitud, SolicitudEvento, OrdenCompra, PeticionServicio, utcnow, _iso
 from auth_utils import role_required, get_current_user
 from routes.reportes import calcular_reporte, _local
+from sqlalchemy.orm import joinedload
+from consultas import evento_en_lista
 
 dashboard_bp = Blueprint("dashboard", __name__, url_prefix="/api/dashboard")
 
@@ -99,7 +101,8 @@ def stats():
 
     # ─── Solicitudes de las áreas que esperan al taller (las más antiguas primero) ───
     pendientes_q = PeticionServicio.query.filter_by(estado="pendiente")
-    pendientes = pendientes_q.order_by(PeticionServicio.created_at.asc()).limit(6).all()
+    pendientes = (pendientes_q.options(joinedload(PeticionServicio.vehiculo))
+                  .order_by(PeticionServicio.created_at.asc()).limit(6).all())
     fechas_pendientes = [f for (f,) in pendientes_q.with_entities(PeticionServicio.created_at).all()]
     # Rezago: solicitudes que vencieron porque el área no llevó la unidad (últimos 30 días)
     vencidas_30 = PeticionServicio.query.filter(
@@ -123,6 +126,7 @@ def stats():
     # ─── Actividad reciente (bitácora de solicitudes) ───
     eventos = (
         SolicitudEvento.query
+        .options(*evento_en_lista())
         .order_by(SolicitudEvento.created_at.desc(), SolicitudEvento.id.desc())
         .limit(6)
         .all()

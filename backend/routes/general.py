@@ -8,6 +8,8 @@ from auth_utils import role_required, get_current_user
 from routes.solicitudes import EN_TALLER
 from routes.peticiones import servicio_listo, por_vencer
 import vigencia
+from sqlalchemy.orm import joinedload
+from consultas import orden_compra_en_lista, peticion_en_lista
 
 general_bp = Blueprint("general", __name__, url_prefix="/api")
 
@@ -87,6 +89,7 @@ def _notificaciones_area(user):
     peticiones = (
         PeticionServicio.query.join(Vehiculo, PeticionServicio.vehiculo_id == Vehiculo.id)
         .filter(Vehiculo.area == user.area)
+        .options(*peticion_en_lista(True))
         .order_by(PeticionServicio.created_at.desc())
         .limit(100)
         .all()
@@ -152,6 +155,7 @@ def notificaciones():
         # Órdenes de compra que mandó parque vehicular y falta atender
         pendientes = (
             OrdenCompra.query.filter(OrdenCompra.estado == "enviada")
+            .options(*orden_compra_en_lista())
             .order_by(OrdenCompra.created_at.asc())
             .all()
         )
@@ -183,18 +187,21 @@ def notificaciones():
                 Solicitud.mecanico_id == user.id,
                 Solicitud.estado.in_(EN_TALLER),
             )
+            .options(joinedload(Solicitud.vehiculo))
             .order_by(Solicitud.updated_at.desc())
             .all()
         )
+        # ¿El admin se la asignó a este mecánico? (no la registró él). Una sola
+        # consulta para todos sus servicios en lugar de una por servicio.
+        ajenos = [s.id for s in activos if s.creado_por_id != user.id]
+        asignadas = {
+            sid for (sid,) in db.session.query(SolicitudEvento.solicitud_id).filter(
+                SolicitudEvento.solicitud_id.in_(ajenos),
+                SolicitudEvento.accion.like("Asignó a%"),
+            ).distinct()
+        } if ajenos else set()
         for s in activos:
-            # ¿El admin se la asignó a este mecánico? (no la registró él)
-            reasignada = (
-                s.creado_por_id != user.id
-                and SolicitudEvento.query.filter(
-                    SolicitudEvento.solicitud_id == s.id,
-                    SolicitudEvento.accion.like("Asignó a%"),
-                ).first() is not None
-            )
+            reasignada = s.id in asignadas
             items.append({
                 "id": f"taller-{s.id}",
                 "tipo": "reasignada" if reasignada else "en_taller",
