@@ -45,3 +45,11 @@ export function ordenarVehiculos(lista, { campo, dir }) {
     return r * signo;
   });
 }
+
+// Aviso de mantenimiento preventivo de una unidad del historial
+// "Preventivo vencido hace 12 días" / "Toca en 5 días" / "Toca hoy"
+export function textoPreventivo(p) {
+  if (p.dias < 0) return `Preventivo vencido hace ${-p.dias} ${p.dias === -1 ? "día" : "días"}`;
+  if (p.dias === 0) return "Preventivo: toca hoy";
+  return `Preventivo en ${p.dias} ${p.dias === 1 ? "día" : "días"}`;
+}

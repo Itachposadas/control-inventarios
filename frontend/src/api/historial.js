@@ -7,8 +7,9 @@ export const historialApi = {
   // { vehiculos: [...], areas: [...] }  orden: "reciente" | "servicios" | "gasto"
   // Con `pagina` agrega { total, pagina, paginas, por_pagina }
   // preventivo: "" | "avisos" | "vencido" | "proximo"
-  vehiculos: ({ q = "", area = "", orden = "", preventivo = "", pagina = "" } = {}) =>
-    request(`/historial/vehiculos${toQuery({ q, area, orden, preventivo, pagina })}`),
+  // Sin `pagina` llegan todas las unidades; por_pagina admite hasta 100
+  vehiculos: ({ q = "", area = "", orden = "", preventivo = "", pagina = "", por_pagina = "" } = {}) =>
+    request(`/historial/vehiculos${toQuery({ q, area, orden, preventivo, pagina, por_pagina })}`),
 
   // Unidades con mantenimiento preventivo vencido o próximo
   // { meses, dias_aviso, vencidos, proximos, avisos: [{ id, nombre, area, estado, proximo, dias, ... }] }

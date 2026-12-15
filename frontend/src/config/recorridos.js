@@ -295,6 +295,11 @@ const HISTORIAL = [
     texto: "Búscalas por placas o inventario, filtra por área o por mantenimiento preventivo, y elige una.",
   },
   {
+    el: t("ampliar-lista"),
+    titulo: "Ampliar lista",
+    texto: "Muestra las unidades en una tabla a pantalla completa. Con “Mostrar” eliges cuántas ver por página (25, 50, 100 o todas) para no ir página por página.",
+  },
+  {
     el: t("expediente"),
     titulo: "Expediente",
     texto: "Cada servicio de la unidad con sus fechas, diagnóstico y refacciones. En cada formato, el nombre lo abre en otra pestaña y la flecha lo descarga en PDF.",

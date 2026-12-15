@@ -114,6 +114,7 @@ const GUIA_MECANICO = [
     titulo: "Historial de servicios",
     pasos: [
       "En Historial de servicios aparecen solo las unidades que ya han tenido servicio. Búscalas por placas, inventario o vehículo, o filtra por área.",
+      "Si hay muchas unidades, pulsa “Ampliar lista” para verlas en una tabla a pantalla completa y, en “Mostrar”, elige 25, 50, 100 o todas por página.",
       "Elige una unidad para ver su expediente: cada servicio con sus fechas, diagnóstico, trabajo realizado y refacciones.",
       "Pulsa el nombre de un formato (solicitud, orden de compra, entrega…) para verlo en otra pestaña, o la flecha para descargarlo en PDF. Con “Ver servicio” lo abres.",
       "Con “Ampliar” ves el expediente a pantalla completa: filtra los servicios por año, estado o texto y míralos en tabla; cada renglón se despliega con su detalle y sus formatos.",
@@ -215,6 +216,7 @@ const GUIA_ADMIN = [
     pasos: [
       "Muestra solo las unidades que han tenido servicio, con cuántos servicios llevan, el último y el gasto total.",
       "Busca por placas o inventario, filtra por área u ordena por más recientes, más servicios o mayor gasto.",
+      "Con “Ampliar lista” ves las unidades en una tabla a pantalla completa; en “Mostrar” eliges 25, 50, 100 o todas por página.",
       "El filtro de mantenimiento preventivo muestra las unidades vencidas o próximas a revisión.",
       "Al elegir una unidad ves su expediente completo y puedes ver o descargar los formatos de cada servicio.",
       "Con “Ampliar” el expediente ocupa toda la pantalla: filtra por año, estado o texto, ve los servicios en tabla con el subtotal de cada año y despliega cada renglón para ver su detalle.",
