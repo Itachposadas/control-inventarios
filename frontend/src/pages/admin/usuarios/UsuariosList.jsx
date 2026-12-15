@@ -114,7 +114,7 @@ useEffect(() => {
     >
       <div className="tarjeta p-4 mb-5">
         <div data-tour="filtros" className="grid grid-cols-1 md:grid-cols-12 gap-3">
-          <div className="md:col-span-6">
+          <div className="md:col-span-5">
             <div className="relative">
               <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
               <input
@@ -146,12 +146,12 @@ useEffect(() => {
             </select>
           </div>
 
-          <div className="md:col-span-3 flex gap-2">
+          <div className="md:col-span-4 flex gap-2">
             <select
               aria-label="Filtrar por estado de la cuenta"
               value={filters.activo}
               onChange={(e) => setFilters({ ...filters, activo: e.target.value })}
-              className="flex-1 px-3 py-2 rounded-lg border border-slate-200 bg-slate-50
+              className="flex-1 min-w-0 px-3 py-2 rounded-lg border border-slate-200 bg-slate-50
                          text-sm text-slate-700 cursor-pointer
                          focus:outline-none focus:bg-white focus:border-institucional"
             >
@@ -203,7 +203,7 @@ useEffect(() => {
               <thead>
                 <tr className="bg-slate-50 text-slate-500 text-xs">
                   <th className="text-left font-medium px-3 sm:px-5 py-3">Usuario</th>
-                  <th className="hidden lg:table-cell text-left font-medium px-5 py-3">Correo</th>
+                  <th className="hidden 2xl:table-cell text-left font-medium px-5 py-3">Correo</th>
                   <th className="hidden md:table-cell text-left font-medium px-5 py-3">Rol</th>
                   <th className="hidden md:table-cell text-left font-medium px-5 py-3">Estado</th>
                   <th className="text-right font-medium px-3 sm:px-5 py-3">Acciones</th>
@@ -230,6 +230,10 @@ useEffect(() => {
                                 {u.nombre_completo}
                               </p>
                             )}
+                            {/* Sin la columna Correo (pantallas medianas), el correo va aquí */}
+                            {u.email && (
+                              <p className="hidden sm:block 2xl:hidden text-xs text-slate-500 truncate">{u.email}</p>
+                            )}
                             {/* En celular el rol y el estado van aquí (sus columnas se ocultan) */}
                             <p className="md:hidden mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
                               <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full font-medium ${cfg.color}`}>
@@ -243,7 +247,7 @@ useEffect(() => {
                           </div>
                         </div>
                       </td>
-                      <td className="hidden lg:table-cell px-5 py-3 text-slate-600">{u.email || <span className="text-slate-400">—</span>}</td>
+                      <td className="hidden 2xl:table-cell px-5 py-3 text-slate-600">{u.email || <span className="text-slate-400">—</span>}</td>
                       <td className="hidden md:table-cell px-5 py-3">
                         <span className={`inline-flex items-center gap-1.5 px-2.5 py-1
                                           rounded-full text-xs font-medium ${cfg.color}`}>
