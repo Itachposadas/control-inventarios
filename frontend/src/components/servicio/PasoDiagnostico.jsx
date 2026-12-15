@@ -6,12 +6,12 @@
 // El formato "Dictamen" se puede descargar en cuanto el diagnóstico y las
 // acciones están escritos (antes de guardar, con lo capturado).
 import { useState } from "react";
-import { Section, Field, TextArea, Boton, Alerta } from "../ui";
+import { Section, Field, TextArea, Boton, BotonVer, Alerta } from "../ui";
 import { solicitudesApi } from "../../api/solicitudes";
 import EditorMateriales, { materialVacio, erroresMateriales, paraEnviar } from "../peticiones/EditorMateriales";
 import { useCamposVacios } from "../../hooks/useCamposVacios";
 import { descargarDiagnosticoPdf } from "../../utils/pdfs";
-import { ArrowRight, Eye, FileDown, Loader2 } from "lucide-react";
+import { ArrowRight, FileDown, Loader2 } from "lucide-react";
 
 const cantidad = (n) => Number(n).toLocaleString("es-MX", { maximumFractionDigits: 2 });
 
@@ -54,14 +54,15 @@ function Formulario({ s, onGuardado }) {
   };
 
   const completo = fallas.trim() && acciones.trim();
-  const descargar = () =>
-    descargarDiagnosticoPdf({ ...s, fallas, acciones_a_realizar: acciones, refacciones: paraEnviar(refacciones) });
+  // Con lo capturado, aunque aún no se guarde. ventana: "Ver" (sin ella, se descarga)
+  const formato = (ventana) =>
+    descargarDiagnosticoPdf({ ...s, fallas, acciones_a_realizar: acciones, refacciones: paraEnviar(refacciones) }, ventana);
 
   return (
     <Section
       title="1. Diagnóstico"
       subtitle="Opinión del mecánico sobre el estado actual del vehículo"
-      actions={<BotonFormato listo={completo} onClick={descargar} />}
+      actions={<BotonFormato listo={completo} onClick={() => formato()} onVer={formato} />}
     >
       <div className="space-y-5">
         {error && <Alerta>{error}</Alerta>}
@@ -141,7 +142,9 @@ function Resumen({ s }) {
       plegable={terminado}
       abiertoInicial={!terminado}
       resumen={terminado && resumenDiagnostico(s)}
-      actions={s.fallas && <BotonFormato listo onClick={() => descargarDiagnosticoPdf(s)} />}
+      actions={s.fallas && (
+        <BotonFormato listo onClick={() => descargarDiagnosticoPdf(s)} onVer={(v) => descargarDiagnosticoPdf(s, v)} />
+      )}
     >
       <dl className="space-y-4 text-sm">
         <div>
@@ -170,10 +173,8 @@ function Resumen({ s }) {
 // Descarga del formato de un paso. No aparece hasta que están los campos
 // obligatorios: un botón deshabilitado solo distrae.
 // Vocabulario fijo del sistema: "Ver" abre en otra pestaña, "Descargar PDF" descarga.
-// onVer(ventana): si se pasa, aparece también "Ver"; recibe la pestaña ya abierta
-// (se abre en el clic para que el navegador no la bloquee) donde mostrar el PDF.
+// onVer(ventana): si se pasa, aparece también "Ver" (ver ui/BotonVer).
 export function BotonFormato({ listo, onClick, onVer, texto = "Descargar PDF", title = "Descarga el formato en PDF" }) {
-  const [abriendo, setAbriendo] = useState(false);
   if (!listo) return null;
   const descargar = (
     <Boton
@@ -188,29 +189,9 @@ export function BotonFormato({ listo, onClick, onVer, texto = "Descargar PDF", t
     </Boton>
   );
   if (!onVer) return descargar;
-  const ver = async () => {
-    const ventana = window.open("", "_blank");
-    setAbriendo(true);
-    try {
-      await onVer(ventana);
-    } catch {
-      ventana?.close(); // si falla, no queda una pestaña en blanco
-    } finally {
-      setAbriendo(false);
-    }
-  };
   return (
     <span className="inline-flex flex-wrap items-center gap-2 shrink-0">
-      <Boton
-        variante="contorno"
-        tamano="sm"
-        icono={abriendo ? <Loader2 size={14} className="animate-spin" /> : <Eye size={14} />}
-        onClick={ver}
-        disabled={abriendo}
-        title="Abre el formato en otra pestaña, sin descargarlo"
-      >
-        Ver
-      </Boton>
+      <BotonVer generar={onVer} />
       {descargar}
     </span>
   );

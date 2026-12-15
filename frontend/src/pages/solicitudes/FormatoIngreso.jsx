@@ -10,7 +10,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import DashboardLayout from "../../layouts/DashboardLayout";
 import DatosVehiculo from "../../components/solicitudes/DatosVehiculo";
 import Checklist from "../../components/solicitudes/Checklist";
-import { Section, Field, TextArea, inputClass, Boton } from "../../components/ui";
+import { Section, Field, TextArea, inputClass, Boton, BotonVer } from "../../components/ui";
 import { solicitudesApi } from "../../api/solicitudes";
 import { descargarIngresoPdf } from "../../utils/pdfs";
 import { useAuth } from "../../context/AuthContext";
@@ -102,14 +102,15 @@ export default function FormatoIngreso() {
   // Con la hoja y todos los accesorios marcados ya se puede descargar (antes de registrar)
   const hojaValida = Number(form.hoja_no) >= 1 && Number(form.hoja_total) >= 1 && Number(form.hoja_no) <= Number(form.hoja_total);
   const completo = hojaValida && !sinMarcar.length;
-  const descargar = () =>
+  // ventana: "Ver" (sin ella, se descarga)
+  const formato = (ventana) =>
     descargarIngresoPdf({
       ...servicio,
       hoja_no: form.hoja_no,
       hoja_total: form.hoja_total,
       checklist: form.checklist,
       observaciones_ingreso: form.observaciones_ingreso,
-    });
+    }, ventana);
 
   return (
     <DashboardLayout
@@ -262,11 +263,12 @@ export default function FormatoIngreso() {
               Cancelar
             </Boton>
             {/* Aparece cuando el formato está completo */}
+            {completo && <BotonVer generar={formato} tamano="md" />}
             {completo && (
               <Boton
                 variante="contorno"
                 icono={<FileDown size={16} />}
-                onClick={descargar}
+                onClick={() => formato()}
                 title="Descarga el formato en PDF"
                 aria-label="Descargar PDF"
               >

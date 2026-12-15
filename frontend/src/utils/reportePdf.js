@@ -15,8 +15,9 @@ const GRIS_CLARO = [200, 200, 200];
 const FONDO = [238, 238, 238];   // encabezados de tabla y recuadros
 const FUENTE = "helvetica";
 
-/** @param {object} reporte  respuesta de /api/reportes */
-export async function descargarReportePdf(reporte) {
+/** @param {object} reporte  respuesta de /api/reportes
+ *  @param {Window} [ventana] pestaña ya abierta donde mostrarlo (Ver); sin ella, se descarga */
+export async function descargarReportePdf(reporte, ventana) {
   const doc = new jsPDF({ unit: "mm", format: "letter" });
   const ancho = doc.internal.pageSize.getWidth();
   const alto = doc.internal.pageSize.getHeight();
@@ -256,7 +257,8 @@ export async function descargarReportePdf(reporte) {
   }
 
   const nombre = `reporte-mantenimiento_${periodo.desde}_${periodo.hasta}${periodo.area ? `_${periodo.area.replace(/\s+/g, "-")}` : ""}.pdf`;
-  doc.save(nombre);
+  if (ventana) ventana.location.href = doc.output("bloburl");
+  else doc.save(nombre);
 }
 
 function porcentaje(parte, total) {

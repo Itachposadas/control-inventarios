@@ -5,7 +5,7 @@ import { Link } from "react-router-dom";
 import DashboardLayout from "../../layouts/DashboardLayout";
 import { Cifras, Cifra } from "../../components/dashboard/Cifras";
 import BarrasPorMes from "../../components/reportes/BarrasPorMes";
-import { inputClass, Boton, Alerta } from "../../components/ui";
+import { inputClass, Boton, BotonVer, Alerta } from "../../components/ui";
 import { reportesApi } from "../../api/reportes";
 import { vehiculosApi } from "../../api/vehiculos";
 import { dashboardApi } from "../../api/dashboard";
@@ -145,6 +145,17 @@ export default function Reportes() {
             >
               {generando === "excel" ? "Generando Excel..." : "Descargar Excel"}
             </Boton>
+            <BotonVer
+              generar={async (ventana) => {
+                const { descargarReportePdf } = await import("../../utils/reportePdf");
+                await descargarReportePdf(reporte, ventana);
+              }}
+              texto="Ver PDF"
+              tamano="md"
+              disabled={!reporte || loading || !!generando}
+              className="w-full lg:w-auto"
+              title="Abre el reporte en PDF en otra pestaña, sin descargarlo"
+            />
             <Boton
               onClick={handlePdf}
               disabled={!reporte || loading || !!generando}

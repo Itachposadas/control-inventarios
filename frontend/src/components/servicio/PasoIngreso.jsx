@@ -36,7 +36,7 @@ export default function PasoIngreso({ s, puedeLlenar, onLlenar }) {
       resumen={terminado && lineaResumen}
       actions={
         capturado ? (
-          <BotonFormato listo onClick={() => descargarIngresoPdf(s)} />
+          <BotonFormato listo onClick={() => descargarIngresoPdf(s)} onVer={(v) => descargarIngresoPdf(s, v)} />
         ) : puedeLlenar && s.estado === "ingreso" && (
           <Boton tamano="sm" icono={<ClipboardList size={14} />} onClick={onLlenar}>
             Llenar formato

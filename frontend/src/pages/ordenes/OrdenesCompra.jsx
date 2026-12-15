@@ -7,7 +7,7 @@ import { useMemo, useState } from "react";
 import { useDatos } from "../../hooks/useDatos";
 import { useNavigate } from "react-router-dom";
 import DashboardLayout from "../../layouts/DashboardLayout";
-import { Boton, Alerta, Insignia, Modal, Field, TextArea, AvisoCampo, inputClass } from "../../components/ui";
+import { Boton, BotonVer, Alerta, Insignia, Modal, Field, TextArea, AvisoCampo, inputClass } from "../../components/ui";
 import { useCamposVacios } from "../../hooks/useCamposVacios";
 import { TablaRefacciones } from "../../components/servicio/PasoDiagnostico";
 import { ordenesCompraApi, ESTADO_ORDEN } from "../../api/ordenesCompra";
@@ -15,7 +15,7 @@ import { ADMIN_MENU, ADMIN_SECONDARY_MENU } from "../../config/menus";
 import { formatFecha, formatMoneda } from "../../config/solicitudes";
 import { descargarOrdenCompraPdf } from "../../utils/pdfs";
 import { DATOS_CLIENTE } from "../../config/ordenCompra";
-import { Inbox, CarFront, Building2, Wrench, FileDown, ClipboardCheck, Save, Eye, Loader2 } from "lucide-react";
+import { Inbox, CarFront, Building2, Wrench, FileDown, ClipboardCheck, Save } from "lucide-react";
 import Esqueleto from "../../components/ui/Esqueleto";
 
 const PESTANAS = [
@@ -131,7 +131,11 @@ export default function OrdenesCompra() {
                     </button>
                     {o.atendida_at && ` · Atendida ${formatFecha(o.atendida_at, true)}`}
                   </p>
-                  <BotonVer orden={o} />
+                  <BotonVer
+                    generar={(v) => descargarOrdenCompraPdf(o, v)}
+                    variante="fantasma"
+                    title="Abre la orden de compra en otra pestaña, sin descargarla"
+                  />
                   <Boton variante="fantasma" tamano="sm" icono={<FileDown size={14} />} onClick={() => descargarOrdenCompraPdf(o)}>
                     Descargar PDF
                   </Boton>
@@ -338,34 +342,5 @@ function AtenderOrden({ orden, onClose, onGuardada, onAtendida }) {
         </div>
       </div>
     </Modal>
-  );
-}
-
-// "Ver": abre la orden de compra en PDF en otra pestaña, sin descargarla.
-// La pestaña se abre en el clic para que el navegador no la bloquee.
-function BotonVer({ orden }) {
-  const [abriendo, setAbriendo] = useState(false);
-  const ver = async () => {
-    const ventana = window.open("", "_blank");
-    setAbriendo(true);
-    try {
-      await descargarOrdenCompraPdf(orden, ventana);
-    } catch {
-      ventana?.close();
-    } finally {
-      setAbriendo(false);
-    }
-  };
-  return (
-    <Boton
-      variante="fantasma"
-      tamano="sm"
-      icono={abriendo ? <Loader2 size={14} className="animate-spin" /> : <Eye size={14} />}
-      onClick={ver}
-      disabled={abriendo}
-      title="Abre la orden de compra en otra pestaña, sin descargarla"
-    >
-      Ver
-    </Boton>
   );
 }

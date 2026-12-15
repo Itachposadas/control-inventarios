@@ -306,6 +306,7 @@ export default function SolicitudDetail() {
               texto="Descargar carta"
               title="Descarga en PDF la carta de solicitud del área"
               onClick={async () => descargarSolicitudPdf(await peticionesApi.obtener(s.peticion.id))}
+              onVer={async (v) => descargarSolicitudPdf(await peticionesApi.obtener(s.peticion.id), v)}
             />
           )}
           {esAdmin && (

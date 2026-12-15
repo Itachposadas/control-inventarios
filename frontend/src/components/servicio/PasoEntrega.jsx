@@ -58,19 +58,22 @@ export default function PasoEntrega({ s, editable, fotosCompletas, onEntregada }
     ...(entregada ? [["Operador", s.operador]] : []),
   ];
 
+  // Antes de entregar: el formato con lo capturado y la fecha de hoy (ventana: "Ver")
+  const formatoPrevio = (ventana) =>
+    descargarEntregaPdf({ ...s, acciones: trabajo, observaciones, operador, fecha_entrega: new Date().toISOString() }, ventana);
+
   return (
     <Section
       title="5. Formato de entrega de vehículo y/o maquinaria reparada"
       actions={
         entregada ? (
-          <BotonFormato listo onClick={() => descargarEntregaPdf(s)} />
+          <BotonFormato listo onClick={() => descargarEntregaPdf(s)} onVer={(v) => descargarEntregaPdf(s, v)} />
         ) : editable && (
           // Antes de entregar: con lo capturado y la fecha de hoy
           <BotonFormato
             listo={!!trabajo.trim()}
-            onClick={() =>
-              descargarEntregaPdf({ ...s, acciones: trabajo, observaciones, operador, fecha_entrega: new Date().toISOString() })
-            }
+            onClick={() => formatoPrevio()}
+            onVer={formatoPrevio}
           />
         )
       }

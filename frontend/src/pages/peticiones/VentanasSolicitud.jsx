@@ -2,7 +2,7 @@
 // Ventanas de una solicitud del área: atenderla (recibir la unidad y abrir
 // su servicio) y descartarla con un motivo.
 import { useState } from "react";
-import { Boton, Alerta, Modal, Field, TextArea } from "../../components/ui";
+import { Boton, BotonVer, Alerta, Modal, Field, TextArea } from "../../components/ui";
 import { peticionesApi } from "../../api/peticiones";
 import { descargarSolicitudPdf } from "../../utils/pdfs";
 import { FileDown, CheckCircle2, ArrowRight } from "lucide-react";
@@ -42,6 +42,7 @@ export default function Recibir({ peticion, onClose, onRecibida, onContinuar }) 
             Sigue el diagnóstico de la unidad.
           </p>
           <div className="mt-6 flex flex-col sm:flex-row justify-center gap-2">
+            <BotonVer generar={(v) => descargarSolicitudPdf(recibida, v)} texto="Ver carta" tamano="md" />
             <Boton variante="contorno" icono={<FileDown size={16} />} onClick={() => descargarSolicitudPdf(recibida)}>
               Descargar carta
             </Boton>
