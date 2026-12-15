@@ -11,7 +11,7 @@ import { solicitudesApi } from "../../api/solicitudes";
 import EditorMateriales, { materialVacio, erroresMateriales, paraEnviar } from "../peticiones/EditorMateriales";
 import { useCamposVacios } from "../../hooks/useCamposVacios";
 import { descargarDiagnosticoPdf } from "../../utils/pdfs";
-import { ArrowRight, FileDown, Loader2 } from "lucide-react";
+import { ArrowRight, Eye, FileDown, Loader2 } from "lucide-react";
 
 const cantidad = (n) => Number(n).toLocaleString("es-MX", { maximumFractionDigits: 2 });
 
@@ -170,9 +170,12 @@ function Resumen({ s }) {
 // Descarga del formato de un paso. No aparece hasta que están los campos
 // obligatorios: un botón deshabilitado solo distrae.
 // Vocabulario fijo del sistema: "Ver" abre en otra pestaña, "Descargar PDF" descarga.
-export function BotonFormato({ listo, onClick, texto = "Descargar PDF", title = "Descarga el formato en PDF" }) {
+// onVer(ventana): si se pasa, aparece también "Ver"; recibe la pestaña ya abierta
+// (se abre en el clic para que el navegador no la bloquee) donde mostrar el PDF.
+export function BotonFormato({ listo, onClick, onVer, texto = "Descargar PDF", title = "Descarga el formato en PDF" }) {
+  const [abriendo, setAbriendo] = useState(false);
   if (!listo) return null;
-  return (
+  const descargar = (
     <Boton
       variante="contorno"
       tamano="sm"
@@ -183,6 +186,33 @@ export function BotonFormato({ listo, onClick, texto = "Descargar PDF", title = 
     >
       {texto}
     </Boton>
+  );
+  if (!onVer) return descargar;
+  const ver = async () => {
+    const ventana = window.open("", "_blank");
+    setAbriendo(true);
+    try {
+      await onVer(ventana);
+    } catch {
+      ventana?.close(); // si falla, no queda una pestaña en blanco
+    } finally {
+      setAbriendo(false);
+    }
+  };
+  return (
+    <span className="inline-flex flex-wrap items-center gap-2 shrink-0">
+      <Boton
+        variante="contorno"
+        tamano="sm"
+        icono={abriendo ? <Loader2 size={14} className="animate-spin" /> : <Eye size={14} />}
+        onClick={ver}
+        disabled={abriendo}
+        title="Abre el formato en otra pestaña, sin descargarlo"
+      >
+        Ver
+      </Boton>
+      {descargar}
+    </span>
   );
 }
 

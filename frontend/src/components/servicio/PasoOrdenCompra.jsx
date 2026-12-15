@@ -60,10 +60,10 @@ function Formulario({ s, onEnviada }) {
     }
   };
 
-  // Se puede descargar antes de enviarla (proveedor y precios quedan en blanco)
-  const descargar = () => {
+  // Se puede ver o descargar antes de enviarla (proveedor y precios quedan en blanco)
+  const formato = (ventana) => {
     const ing = s.ingreso || {};
-    descargarOrdenCompraPdf({
+    return descargarOrdenCompraPdf({
       id: s.folio, // aún no tiene folio de orden: el archivo lleva el del servicio
       fecha: new Date().toISOString(),
       hoja_no: hoja.no,
@@ -75,14 +75,14 @@ function Formulario({ s, onEnviada }) {
       },
       proveedor: {},
       piezas: s.refacciones,
-    });
+    }, ventana);
   };
 
   return (
     <Section
       title="3. Orden de compra"
       subtitle="Se manda a administración con las refacciones del diagnóstico; administración captura proveedor y precios"
-      actions={<BotonFormato listo={hojaValida} onClick={descargar} />}
+      actions={<BotonFormato listo={hojaValida} onClick={() => formato()} onVer={formato} />}
     >
       <div className="space-y-5">
         {error && <Alerta>{error}</Alerta>}
@@ -150,7 +150,14 @@ function Resumen({ o, esAdmin, terminado }) {
       plegable={terminado}
       abiertoInicial={!terminado}
       resumen={terminado && resumen}
-      actions={<BotonFormato listo onClick={() => descargarOrdenCompraPdf(o)} title="Descarga la orden de compra en PDF" />}
+      actions={(
+        <BotonFormato
+          listo
+          onClick={() => descargarOrdenCompraPdf(o)}
+          onVer={(ventana) => descargarOrdenCompraPdf(o, ventana)}
+          title="Descarga la orden de compra en PDF"
+        />
+      )}
     >
       <div className="space-y-4">
         <div className="flex flex-wrap items-center gap-2 text-sm">
