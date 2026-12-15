@@ -1,10 +1,11 @@
 // src/App.jsx
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useLayoutEffect } from "react";
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { AuthProvider } from "./context/AuthContext";
 import { ROLES } from "./config/roles";
 import RoleRoute from "./components/RoleRoute";
 import ErrorBoundary from "./components/ErrorBoundary";
+import { aplicarTemaDeRuta } from "./config/tema";
 import { PANTALLAS } from "./config/pantallas";
 
 // Inicio y login cargan de inmediato; las demás pantallas se descargan al abrirlas
@@ -74,6 +75,9 @@ const { ADMIN, MECANICO, AREA } = ROLES;
 // Al cambiar de ruta se vuelve a intentar.
 function ProtegerPantallas({ children }) {
   const location = useLocation();
+  // Inicio, login y aviso de privacidad van siempre en claro; el resto, con el
+  // tema elegido. Antes de dibujar la página nueva, para que no parpadee.
+  useLayoutEffect(() => aplicarTemaDeRuta(), [location.pathname]);
   return (
     <ErrorBoundary resetKey={location.pathname}>
       {/* Mientras llega una pantalla: solo el fondo (suele tardar menos que un spinner en parpadear) */}

@@ -4,6 +4,8 @@
 // "dark" en <html>; los colores salen de las variables que genera
 // tailwind.config.js (paletas de fondos y de tintas, ver src/config/colors.js).
 // main.jsx importa este archivo primero, para aplicar el tema antes de dibujar.
+// Las páginas públicas (inicio, inicio de sesión y aviso de privacidad) se ven
+// siempre en claro: el modo oscuro es solo dentro del sistema.
 import { useSyncExternalStore } from "react";
 
 export const TEMAS = [
@@ -13,6 +15,9 @@ export const TEMAS = [
 ];
 
 const CLAVE = "tema";
+// Páginas que siempre van en modo claro
+const SIEMPRE_CLARAS = ["/", "/login", "/aviso-privacidad"];
+const esPublica = () => SIEMPRE_CLARAS.includes(window.location.pathname.replace(/\/+$/, "") || "/");
 const media = typeof window !== "undefined" && window.matchMedia
   ? window.matchMedia("(prefers-color-scheme: dark)")
   : null;
@@ -36,7 +41,7 @@ export function temaActivo() {
 }
 
 function aplicar() {
-  const oscuro = temaActivo() === "oscuro";
+  const oscuro = !esPublica() && temaActivo() === "oscuro";
   document.documentElement.classList.toggle("dark", oscuro);
   oyentes.forEach((fn) => fn());
 }
@@ -64,6 +69,9 @@ window.addEventListener("storage", (e) => {
 });
 
 aplicar();
+
+/** Vuelve a aplicar el tema según la página actual (App.jsx lo llama al cambiar de ruta). */
+export const aplicarTemaDeRuta = aplicar;
 
 function suscribir(fn) {
   oyentes.add(fn);
