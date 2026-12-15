@@ -71,6 +71,22 @@ export default function ExpedienteServicios({ servicios, onAbrir }) {
 }
 
 function Servicio({ s, onAbrir }) {
+  const entregado = s.estado === "entregada";
+  return (
+    <li className="relative pl-11">
+      <span
+        className={`absolute left-0 top-1 w-8 h-8 rounded-full flex items-center justify-center ring-4 ring-white
+          ${entregado ? "bg-emerald-600 text-white" : "bg-amber-100 text-amber-900"}`}
+      >
+        {entregado ? <CheckCircle2 size={16} /> : <Clock size={16} />}
+      </span>
+      <TarjetaServicio s={s} onAbrir={onAbrir} />
+    </li>
+  );
+}
+
+/** Detalle de un servicio con sus formatos. También lo usa la vista ampliada al desplegar un renglón. */
+export function TarjetaServicio({ s, onAbrir, sinEncabezado = false }) {
   const [descargando, setDescargando] = useState(null);
   const entregado = s.estado === "entregada";
 
@@ -129,15 +145,8 @@ function Servicio({ s, onAbrir }) {
   };
 
   return (
-    <li className="relative pl-11">
-      <span
-        className={`absolute left-0 top-1 w-8 h-8 rounded-full flex items-center justify-center ring-4 ring-white
-          ${entregado ? "bg-emerald-600 text-white" : "bg-amber-100 text-amber-900"}`}
-      >
-        {entregado ? <CheckCircle2 size={16} /> : <Clock size={16} />}
-      </span>
-
-      <div className="rounded-2xl border border-slate-200 bg-white p-4">
+    <div className={sinEncabezado ? "" : "rounded-2xl border border-slate-200 bg-white p-4"}>
+      {!sinEncabezado && (
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
             <span className="font-mono text-sm font-semibold text-institucional">{s.folio}</span>
@@ -145,46 +154,46 @@ function Servicio({ s, onAbrir }) {
           </div>
           {s.costo != null && <span className="text-sm font-semibold text-slate-800">{formatMoneda(s.costo)}</span>}
         </div>
+      )}
 
-        <p className="mt-1 text-xs text-slate-500">
-          Recibido {formatFecha(s.fecha_recepcion)}
-          {s.fecha_entrega ? ` · Entregado ${formatFecha(s.fecha_entrega)}` : " · Sigue en el taller"}
-          {s.dias_taller != null && ` · ${s.dias_taller} ${s.dias_taller === 1 ? "día" : "días"} en taller`}
+      <p className={`${sinEncabezado ? "" : "mt-1 "}text-xs text-slate-500`}>
+        Recibido {formatFecha(s.fecha_recepcion)}
+        {s.fecha_entrega ? ` · Entregado ${formatFecha(s.fecha_entrega)}` : " · Sigue en el taller"}
+        {s.dias_taller != null && ` · ${s.dias_taller} ${s.dias_taller === 1 ? "día" : "días"} en taller`}
+      </p>
+      <p className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-600">
+        {s.area && <span className="inline-flex items-center gap-1"><Building2 size={12} /> {s.area}</span>}
+        {s.solicitud?.solicitante && <span className="inline-flex items-center gap-1"><UserRound size={12} /> Solicitó: {s.solicitud.solicitante}</span>}
+      </p>
+
+      <dl className="mt-3 grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
+        <Dato etiqueta="Diagnóstico" valor={s.fallas} largo />
+        <Dato largo etiqueta="Trabajo realizado" valor={s.trabajo_realizado} vacio={entregado ? "—" : "Aún no se entrega"} />
+      </dl>
+
+      {s.refacciones.length > 0 && (
+        <p className="mt-3 text-xs text-slate-600">
+          <span className="font-semibold">Refacciones:</span>{" "}
+          {s.refacciones.map((r) => `${Number(r.cantidad).toLocaleString("es-MX")} ${r.unidad_medida} ${r.concepto}`).join(" · ")}
         </p>
-        <p className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-600">
-          {s.area && <span className="inline-flex items-center gap-1"><Building2 size={12} /> {s.area}</span>}
-          {s.solicitud?.solicitante && <span className="inline-flex items-center gap-1"><UserRound size={12} /> Solicitó: {s.solicitud.solicitante}</span>}
+      )}
+      {s.material_almacen?.length > 0 && (
+        <p className="mt-1.5 text-xs text-slate-600">
+          <span className="font-semibold">Del almacén:</span>{" "}
+          {s.material_almacen.map((m) => `${cantidadTexto(m.cantidad)} ${m.unidad_medida} ${m.nombre}`).join(" · ")}
         </p>
+      )}
 
-        <dl className="mt-3 grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
-          <Dato etiqueta="Diagnóstico" valor={s.fallas} largo />
-          <Dato largo etiqueta="Trabajo realizado" valor={s.trabajo_realizado} vacio={entregado ? "—" : "Aún no se entrega"} />
-        </dl>
-
-        {s.refacciones.length > 0 && (
-          <p className="mt-3 text-xs text-slate-600">
-            <span className="font-semibold">Refacciones:</span>{" "}
-            {s.refacciones.map((r) => `${Number(r.cantidad).toLocaleString("es-MX")} ${r.unidad_medida} ${r.concepto}`).join(" · ")}
-          </p>
-        )}
-        {s.material_almacen?.length > 0 && (
-          <p className="mt-1.5 text-xs text-slate-600">
-            <span className="font-semibold">Del almacén:</span>{" "}
-            {s.material_almacen.map((m) => `${cantidadTexto(m.cantidad)} ${m.unidad_medida} ${m.nombre}`).join(" · ")}
-          </p>
-        )}
-
-        <div className="mt-4 flex flex-wrap items-center gap-2">
-          {s.solicitud && boton("solicitud", "Solicitud")}
-          {s.fallas && boton("diagnostico", "Diagnóstico")}
-          {s.ingreso_at && boton("ingreso", "Ingreso a taller")}
-          {s.orden_compra && boton("orden", "Orden de compra")}
-          {entregado && boton("entrega", "Formato de entrega")}
-          <Boton variante="fantasma" tamano="sm" onClick={() => onAbrir(s)} icono={<ExternalLink size={14} />} className="ml-auto">
-            Ver servicio
-          </Boton>
-        </div>
+      <div className="mt-4 flex flex-wrap items-center gap-2">
+        {s.solicitud && boton("solicitud", "Solicitud")}
+        {s.fallas && boton("diagnostico", "Diagnóstico")}
+        {s.ingreso_at && boton("ingreso", "Ingreso a taller")}
+        {s.orden_compra && boton("orden", "Orden de compra")}
+        {entregado && boton("entrega", "Formato de entrega")}
+        <Boton variante="fantasma" tamano="sm" onClick={() => onAbrir(s)} icono={<ExternalLink size={14} />} className="ml-auto">
+          Ver servicio
+        </Boton>
       </div>
-    </li>
+    </div>
   );
 }

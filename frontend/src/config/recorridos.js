@@ -299,6 +299,11 @@ const HISTORIAL = [
     titulo: "Expediente",
     texto: "Cada servicio de la unidad con sus fechas, diagnóstico y refacciones. En cada formato, el nombre lo abre en otra pestaña y la flecha lo descarga en PDF.",
   },
+  {
+    el: t("ampliar"),
+    titulo: "Ampliar",
+    texto: "Muestra el expediente a pantalla completa: filtra los servicios por año, estado o texto y velos en tabla; cada renglón se despliega con su detalle. Esc regresa a la lista.",
+  },
 ];
 
 const FORANEAS = [

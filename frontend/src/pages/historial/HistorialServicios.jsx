@@ -3,6 +3,8 @@
 // izquierda la lista (buscar, filtrar por área, ordenar); a la derecha el
 // expediente de la unidad elegida. ?vehiculo=ID la preselecciona y
 // ?preventivo=avisos abre la lista filtrada por mantenimiento preventivo.
+// "Ampliar" (?vista=amplia) oculta la lista y muestra el expediente a todo lo
+// ancho, con filtros por año, estado y texto, y la vista de tabla.
 // La lista se pagina en el backend (25 por página).
 // Admin y parque vehicular; el gasto solo lo ve el admin.
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -10,13 +12,16 @@ import { useDebounce } from "../../hooks/useDebounce";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import DashboardLayout from "../../layouts/DashboardLayout";
 import ExpedienteServicios, { ResumenExpediente } from "../../components/vehiculos/ExpedienteServicios";
-import { Alerta, Paginacion, inputClass } from "../../components/ui";
+import ExpedienteAmpliado from "../../components/historial/ExpedienteAmpliado";
+import { Alerta, Boton, Paginacion, inputClass } from "../../components/ui";
 import { historialApi } from "../../api/historial";
 import { useAuth } from "../../context/AuthContext";
 import { menusForRole } from "../../config/menus";
 import { ROLES } from "../../config/roles";
 import { SOLICITUDES_BASE, formatFecha, formatMoneda } from "../../config/solicitudes";
-import { Search, Loader2, CarFront, ChevronRight, History, Wrench, CalendarClock } from "lucide-react";
+import {
+  Search, Loader2, CarFront, ChevronRight, History, Wrench, CalendarClock, Maximize2, ArrowLeft,
+} from "lucide-react";
 import Esqueleto from "../../components/ui/Esqueleto";
 
 const FILTROS_PREVENTIVO = [
@@ -40,6 +45,7 @@ export default function HistorialServicios() {
   const esAdmin = role === ROLES.ADMIN;
   const [params, setParams] = useSearchParams();
   const seleccion = Number(params.get("vehiculo")) || null;
+  const amplia = !!seleccion && params.get("vista") === "amplia";
 
   const [q, setQ] = useState("");
   const [area, setArea] = useState("");
@@ -97,7 +103,21 @@ export default function HistorialServicios() {
   const lista = datos?.vehiculos || [];
   const total = datos?.total ?? lista.length;
   const elegir = (id) => setParams({ vehiculo: id });
+  const ampliar = (si) => {
+    setParams(si ? { vehiculo: seleccion, vista: "amplia" } : { vehiculo: seleccion });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
   const v = expediente?.vehiculo;
+
+  // En la vista ampliada, Esc regresa a la lista (si no hay una ventana abierta)
+  useEffect(() => {
+    if (!amplia) return undefined;
+    const tecla = (e) => {
+      if (e.key === "Escape" && !document.querySelector("[role=dialog]")) setParams({ vehiculo: seleccion });
+    };
+    window.addEventListener("keydown", tecla);
+    return () => window.removeEventListener("keydown", tecla);
+  }, [amplia, seleccion, setParams]);
 
   return (
     <DashboardLayout
@@ -110,7 +130,7 @@ export default function HistorialServicios() {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 items-start">
         {/* ─── Unidades con servicio ─── */}
-        <section data-tour="unidades" className="tarjeta">
+        <section data-tour="unidades" className={`tarjeta ${amplia ? "hidden" : ""}`}>
           <div className="p-4 border-b border-slate-100 space-y-2.5">
             <div className="relative">
               <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 pointer-events-none" />
@@ -217,7 +237,7 @@ export default function HistorialServicios() {
         </section>
 
         {/* ─── Expediente de la unidad ─── */}
-        <div data-tour="expediente" ref={panelRef} className="lg:col-span-2 space-y-5 scroll-mt-20">
+        <div data-tour="expediente" ref={panelRef} className={`${amplia ? "lg:col-span-3" : "lg:col-span-2"} space-y-5 scroll-mt-20`}>
           {cargandoExp && !expediente ? (
             <div className="flex items-center justify-center py-20 text-slate-500"><Loader2 size={26} className="animate-spin" /></div>
           ) : !expediente ? (
@@ -228,8 +248,17 @@ export default function HistorialServicios() {
             )
           ) : (
             <>
+              {amplia && (
+                <button
+                  type="button"
+                  onClick={() => ampliar(false)}
+                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-institucional"
+                >
+                  <ArrowLeft size={16} /> Volver a la lista de unidades
+                </button>
+              )}
               <section className="tarjeta p-5">
-                <div className="flex items-start gap-4">
+                <div className="flex flex-wrap items-start gap-4">
                   <span className="w-12 h-12 rounded-2xl bg-institucional/10 text-institucional flex items-center justify-center shrink-0">
                     <CarFront size={24} />
                   </span>
@@ -247,18 +276,48 @@ export default function HistorialServicios() {
                       ))}
                     </dl>
                   </div>
+                  {!amplia && (
+                    <Boton
+                      data-tour="ampliar"
+                      variante="contorno"
+                      tamano="sm"
+                      onClick={() => ampliar(true)}
+                      icono={<Maximize2 size={14} />}
+                      title="Ver el expediente a pantalla completa, con filtros y tabla"
+                    >
+                      Ampliar
+                    </Boton>
+                  )}
                 </div>
               </section>
 
               <ResumenExpediente resumen={expediente.resumen} />
 
-              <section className="tarjeta p-5">
-                <h2 className="text-base font-semibold text-slate-900 mb-4">Servicios, del más reciente al más antiguo</h2>
-                <ExpedienteServicios
+              {amplia ? (
+                <ExpedienteAmpliado
                   servicios={expediente.servicios}
                   onAbrir={(s) => navigate(`${SOLICITUDES_BASE[role]}/${s.id}`)}
                 />
-              </section>
+              ) : (
+                <section className="tarjeta p-5">
+                  <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+                    <h2 className="text-base font-semibold text-slate-900">Servicios, del más reciente al más antiguo</h2>
+                    {expediente.servicios.length > 2 && (
+                      <button
+                        type="button"
+                        onClick={() => ampliar(true)}
+                        className="text-xs font-semibold text-institucional hover:underline"
+                      >
+                        Ver en tabla y filtrar por año
+                      </button>
+                    )}
+                  </div>
+                  <ExpedienteServicios
+                    servicios={expediente.servicios}
+                    onAbrir={(s) => navigate(`${SOLICITUDES_BASE[role]}/${s.id}`)}
+                  />
+                </section>
+              )}
             </>
           )}
         </div>
