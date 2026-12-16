@@ -489,7 +489,7 @@ function Notificaciones({ role }) {
 }
 
 
-// Tema de la interfaz: Claro, Oscuro o Automático (el del sistema operativo)
+// Tema de la interfaz: Claro, Oscuro o Automático (por hora: oscuro de 6:00 p. m. a 7:00 a. m.)
 function SelectorTema() {
   const { preferencia, cambiar } = useTema();
   return (
@@ -505,7 +505,7 @@ function SelectorTema() {
               role="radio"
               aria-checked={activo}
               onClick={() => cambiar(t.valor)}
-              title={t.valor === "sistema" ? "Igual que el tema de tu equipo" : `Tema ${t.label.toLowerCase()}`}
+              title={t.valor === "sistema" ? "Oscuro de 6:00 p. m. a 7:00 a. m.; claro el resto del día" : `Tema ${t.label.toLowerCase()}`}
               className={`flex flex-col items-center gap-0.5 rounded-md py-1.5 text-xs font-semibold transition
                 ${activo ? "bg-white text-institucional shadow-sm" : "text-slate-600 hover:text-slate-800"}`}
             >

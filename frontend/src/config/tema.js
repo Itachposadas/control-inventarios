@@ -1,5 +1,6 @@
 // src/config/tema.js
-// Tema de la interfaz: claro, oscuro o automático (sigue al sistema operativo).
+// Tema de la interfaz: claro, oscuro o automático (según la hora: oscuro de
+// HORA_OSCURO a HORA_CLARO, es decir, de 6:00 p. m. a 7:00 a. m.).
 // La preferencia se guarda en este navegador. El tema se aplica con la clase
 // "dark" en <html>; los colores salen de las variables que genera
 // tailwind.config.js (paletas de fondos y de tintas, ver src/config/colors.js).
@@ -18,10 +19,12 @@ const CLAVE = "tema";
 // Páginas que siempre van en modo claro
 const SIEMPRE_CLARAS = ["/", "/login", "/aviso-privacidad"];
 const esPublica = () => SIEMPRE_CLARAS.includes(window.location.pathname.replace(/\/+$/, "") || "/");
-const media = typeof window !== "undefined" && window.matchMedia
-  ? window.matchMedia("(prefers-color-scheme: dark)")
-  : null;
 const oyentes = new Set();
+
+// Automático: oscuro desde las 18:00 y hasta las 7:00 (hora del equipo)
+export const HORA_OSCURO = 18;
+export const HORA_CLARO = 7;
+const esDeNoche = (d = new Date()) => d.getHours() >= HORA_OSCURO || d.getHours() < HORA_CLARO;
 
 function leer() {
   try {
@@ -36,7 +39,7 @@ let preferencia = leer();
 
 /** "claro" u "oscuro": lo que se ve ahora (resuelve "sistema"). */
 export function temaActivo() {
-  if (preferencia === "sistema") return media?.matches ? "oscuro" : "claro";
+  if (preferencia === "sistema") return esDeNoche() ? "oscuro" : "claro";
   return preferencia;
 }
 
@@ -56,9 +59,22 @@ export function cambiarTema(valor) {
   aplicar();
 }
 
-// Si se cambia el tema del sistema operativo con "Automático", se sigue al momento
-media?.addEventListener?.("change", () => {
-  if (preferencia === "sistema") aplicar();
+// Automático: cambia justo a las 18:00 y a las 7:00 aunque la página siga abierta
+function programarCambio() {
+  const ahora = new Date();
+  const siguiente = new Date(ahora);
+  const hora = esDeNoche(ahora) ? HORA_CLARO : HORA_OSCURO;
+  siguiente.setHours(hora, 0, 0, 0);
+  if (siguiente <= ahora) siguiente.setDate(siguiente.getDate() + 1);
+  setTimeout(() => {
+    if (preferencia === "sistema") aplicar();
+    programarCambio();
+  }, siguiente - ahora + 1000);
+}
+programarCambio();
+// Si el equipo estuvo suspendido, al volver a la pestaña se revisa la hora
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && preferencia === "sistema") aplicar();
 });
 // Otra pestaña cambió la preferencia
 window.addEventListener("storage", (e) => {
