@@ -58,9 +58,3 @@ def cambiar():
     db.session.commit()
     return jsonify(_estado(con_historial=True)), 200
 
-
-@configuracion_bp.route("/publico", methods=["GET"])
-def publico():
-    """Sin sesión: la página de inicio avisa si el sistema está en operación interna."""
-    conf = db.session.get(ConfiguracionSistema, 1)
-    return jsonify({"modo_interno": bool(conf and conf.modo_interno)}), 200

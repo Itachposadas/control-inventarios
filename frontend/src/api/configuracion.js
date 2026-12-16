@@ -7,6 +7,4 @@ export const configuracionApi = {
   obtener: () => request("/configuracion"),
   // Solo admin
   cambiar: (modoInterno) => request("/configuracion", { method: "PUT", body: { modo_interno: modoInterno } }),
-  // Sin sesión (página de inicio): { modo_interno }
-  publico: () => request("/configuracion/publico", { auth: false }),
 };
