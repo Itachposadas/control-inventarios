@@ -772,7 +772,6 @@ class PeticionServicio(db.Model):
             "motivo_descarte": self.motivo_descarte,
             "atendida_at": _iso(self.atendida_at),
             "archivada_at": _iso(self.archivada_at),
-            "codigo_consulta": self.codigo_consulta,
         }
 
 

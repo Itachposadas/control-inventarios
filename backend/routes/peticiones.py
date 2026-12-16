@@ -3,7 +3,6 @@
 #  - /api/area/...       cuenta del área: vehículos de SU área y enviar
 #                        solicitudes para ellos (nunca ve las de otras áreas).
 #  - /api/peticiones/... bandeja del taller (parque vehicular la atiende, admin consulta).
-import hmac
 from datetime import timedelta
 from flask import Blueprint, request, jsonify
 from extensions import db
@@ -131,8 +130,6 @@ def _para_area(p):
         "plazo": d["plazo"],
         "atendida_at": d["atendida_at"],
         "recibida_at": d["recibida_at"],  # parque vehicular ya la atendió
-        # Acompaña al folio en la consulta pública desde la página de inicio
-        "codigo_consulta": d["codigo_consulta"],
         # Avance del servicio en el taller (solo etapa y fechas, sin datos internos)
         "servicio": {
             "folio": p.solicitud.folio,
@@ -469,11 +466,11 @@ def descartar(peticion_id):
 
 
 # ════════════════════ CONSULTA PÚBLICA POR FOLIO ════════════════════
-# Desde la página de inicio, sin iniciar sesión.
-#  - Solo con el folio: la etapa y las fechas (sin área ni vehículo).
-#  - Con el folio y el código de consulta (viene en la carta y en el seguimiento
-#    del área): además el área y el vehículo (nombre, marca y modelo).
-# Nunca se envían placas, inventario, la falla, quién solicitó ni el motivo de descarte.
+# Desde la página de inicio, sin iniciar sesión, solo con el folio: la etapa y
+# las fechas. Como los folios son consecutivos, nunca se envían el área ni el
+# vehículo (quien pruebe folios no sabe de quién es cada solicitud), ni placas,
+# inventario, la falla, quién solicitó o el motivo de descarte.
+# (El código de consulta ya no se usa; la columna se conserva en la base.)
 # Límite: 20 consultas por minuto por dirección, compartido entre procesos (limites.py).
 
 publico_bp = Blueprint("publico", __name__, url_prefix="/api/publico")
@@ -487,17 +484,13 @@ def seguimiento_publico(folio):
     if limites.excedido(f"folio-ip:{limites.ip_cliente()}", CONSULTAS_POR_MINUTO, 60):
         return jsonify({"msg": "Demasiadas consultas. Espera un minuto e inténtalo de nuevo."}), 429
     folio = (folio or "").strip().upper()[:20]
-    codigo = (request.args.get("codigo") or "").strip().upper()[:12]
     p = PeticionServicio.query.filter_by(folio=folio).first()
     if not p and folio.startswith("SOL-"):
         s = Solicitud.query.filter_by(folio=folio).first()
         if s:
             p = PeticionServicio.query.filter_by(solicitud_id=s.id).first()
-    # Un código equivocado responde igual que un folio inexistente
-    codigo_ok = bool(p and codigo and p.codigo_consulta
-                     and hmac.compare_digest(codigo, p.codigo_consulta.upper()))
-    if not p or (codigo and not codigo_ok):
-        return jsonify({"msg": "No encontramos ninguna solicitud con esos datos."}), 404
+    if not p:
+        return jsonify({"msg": "No encontramos ninguna solicitud con ese folio."}), 404
     if vencer_si_toca(p):
         db.session.commit()
 
@@ -510,10 +503,5 @@ def seguimiento_publico(folio):
         "recibida_at": d["recibida_at"],
         "atendida_at": d["atendida_at"],
         "servicio": d["servicio"],
-        "completo": codigo_ok,
     }
-    if codigo_ok:
-        v = d["vehiculo"]
-        respuesta["area"] = d["area"]
-        respuesta["vehiculo"] = {k: v.get(k) for k in ("nombre", "marca", "modelo")}
     return jsonify(respuesta), 200

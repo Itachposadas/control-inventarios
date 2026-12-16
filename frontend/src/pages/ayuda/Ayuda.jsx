@@ -136,7 +136,7 @@ const GUIA_AREA = [
       "Describe la falla que presenta la unidad (ej. “hace ruido al frenar”).",
       "Escribe el nombre completo de quien solicita y pulsa “Enviar solicitud”. No lleva firma.",
     ],
-    nota: "La fecha, la hora y el área se registran solas. Al enviar recibes un folio (ej. PET-2026-0001) y un código de consulta. En “Seguimiento” puedes descargar o imprimir la carta; con el folio y el código también se consulta el avance desde la página de inicio.",
+    nota: "La fecha, la hora y el área se registran solas. Al enviar recibes un folio (ej. PET-2026-0001). En “Seguimiento” puedes descargar o imprimir la carta; con el folio también se consulta el avance desde la página de inicio.",
   },
   {
     icon: <History size={20} />,
