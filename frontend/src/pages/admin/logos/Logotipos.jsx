@@ -1,5 +1,5 @@
 // src/pages/admin/logos/Logotipos.jsx
-// Logotipos del sistema y de los documentos (solo admin). Si cambia la imagen
+// Logotipos del sistema y de los documentos (solo el superusuario). Si cambia la imagen
 // institucional, se sube la nueva aquí y se ve de inmediato en las pantallas y
 // en los PDF que se generen a partir de ese momento. "Restaurar original"
 // vuelve a la imagen con la que se instaló el sistema.
@@ -8,7 +8,7 @@ import { AlertCircle, CheckCircle2, ImageUp, Loader2, RotateCcw } from "lucide-r
 import DashboardLayout from "../../../layouts/DashboardLayout";
 import ConfirmModal from "../../../components/ConfirmModal";
 import { Alerta, Boton, Section } from "../../../components/ui";
-import { ADMIN_MENU, ADMIN_SECONDARY_MENU } from "../../../config/menus";
+import { SISTEMA_MENU, SISTEMA_SECONDARY_MENU } from "../../../config/menus";
 import { LOGOS } from "../../../config/logos";
 import { logosApi } from "../../../api/logos";
 import { actualizarLogo, useLogo } from "../../../utils/logos";
@@ -53,8 +53,8 @@ export default function Logotipos() {
 
   return (
     <DashboardLayout
-      menu={ADMIN_MENU}
-      secondaryMenu={ADMIN_SECONDARY_MENU}
+      menu={SISTEMA_MENU}
+      secondaryMenu={SISTEMA_SECONDARY_MENU}
       title="Logotipos"
       subtitle="Imágenes institucionales del sistema y de los documentos"
     >

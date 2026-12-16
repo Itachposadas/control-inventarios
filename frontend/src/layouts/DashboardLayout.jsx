@@ -85,7 +85,7 @@ export default function DashboardLayout({
     if (!item.to) return false;
     const current = location.pathname;
     if (current === item.to) return true;
-    const rootPaths = ["/admin", "/mecanico", "/area"];
+    const rootPaths = ["/admin", "/mecanico", "/area", "/sistema"];
     if (rootPaths.includes(item.to)) return false;
     return current.startsWith(item.to + "/");
   };

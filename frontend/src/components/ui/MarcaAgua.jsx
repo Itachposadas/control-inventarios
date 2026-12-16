@@ -2,7 +2,7 @@
 // Ícono del logotipo municipal de Atlacomulco (solo los trazos) como marca de
 // agua decorativa. El color lo da la clase de fondo, porque la imagen se usa
 // como máscara: public/atlacomulco-trazo.png (trazos sobre transparente), o la
-// que haya subido el administrador en Logotipos.
+// que haya subido el superusuario en Logotipos.
 //   <MarcaAgua className="bg-institucional opacity-[0.06] h-[90%] -right-24 -bottom-16" />
 import { useLogo } from "../../utils/logos";
 

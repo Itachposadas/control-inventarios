@@ -1,5 +1,5 @@
 // src/api/logos.js
-// Logotipos del sistema (Administración › Logotipos).
+// Logotipos del sistema (Configuración del sistema › Logotipos, solo el superusuario).
 import { request } from "./client";
 
 export const logosApi = {

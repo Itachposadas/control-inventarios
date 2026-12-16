@@ -31,7 +31,7 @@ def _np(valor):
 
 # ─── Rutas específicas PRIMERO (importante el orden) ───
 @vehiculos_bp.route("/areas", methods=["GET"])
-@role_required("admin")
+@role_required("admin", "superusuario")  # el superusuario las usa al crear cuentas de área
 def list_areas():
     """Devuelve todas las áreas únicas para llenar el <select>."""
     rows = db.session.query(Vehiculo.area).distinct().order_by(Vehiculo.area).all()

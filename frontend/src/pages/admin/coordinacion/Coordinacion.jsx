@@ -8,7 +8,7 @@ import { AlertCircle, CheckCircle2, Loader2, Pencil, RotateCcw, UserCheck, UserP
 import DashboardLayout from "../../../layouts/DashboardLayout";
 import ConfirmModal from "../../../components/ConfirmModal";
 import { Alerta, Boton, Field, Section, inputClass } from "../../../components/ui";
-import { ADMIN_MENU, ADMIN_SECONDARY_MENU } from "../../../config/menus";
+import { SISTEMA_MENU, SISTEMA_SECONDARY_MENU } from "../../../config/menus";
 import { coordinacionApi } from "../../../api/coordinacion";
 import { cargarTitulares, titularEn } from "../../../utils/titular";
 
@@ -66,8 +66,8 @@ export default function Coordinacion() {
 
   return (
     <DashboardLayout
-      menu={ADMIN_MENU}
-      secondaryMenu={ADMIN_SECONDARY_MENU}
+      menu={SISTEMA_MENU}
+      secondaryMenu={SISTEMA_SECONDARY_MENU}
       title="Coordinación"
       subtitle="Titular de la Coordinación de Parque Vehicular"
     >

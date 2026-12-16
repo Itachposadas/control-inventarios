@@ -3,7 +3,7 @@ from flask import Blueprint, request, jsonify
 from flask_jwt_extended import get_jwt_identity
 from seguridad import error_password
 from validacion import texto, es_email, es_usuario
-from auth_utils import role_required
+from auth_utils import role_required, get_current_user
 from extensions import db
 from models import Usuario, Rol, Solicitud, SolicitudEvento, Prestamo, PeticionServicio, Vehiculo, ROLES
 import limites
@@ -29,7 +29,19 @@ def _resolver_rol(data, role_actual="mecanico"):
     role = data.get("role", role_actual)
     if role not in ROLES:
         raise ValueError("Rol inválido")
+    # Solo un superusuario puede dar el rol de superusuario
+    if role == "superusuario" and role != role_actual and not _es_super():
+        raise ValueError("Rol inválido")
     return role, None
+
+
+def _es_super():
+    return get_current_user().role == "superusuario"
+
+
+def _visible(user):
+    """Las cuentas de superusuario solo las ve y las modifica otro superusuario."""
+    return user is not None and (user.role != "superusuario" or _es_super())
 
 
 def _resolver_area(role, data, area_actual=None):
@@ -53,13 +65,15 @@ ERROR_USUARIO = (
 # ─── Listar usuarios ───
 @usuarios_bp.route("", methods=["GET"])
 @usuarios_bp.route("/", methods=["GET"])
-@role_required("admin")
+@role_required("admin", "superusuario")
 def listar_usuarios():
     q = (request.args.get("q") or "").strip()
     role = (request.args.get("role") or "").strip()
     activo = request.args.get("activo")
 
     query = Usuario.query
+    if not _es_super():
+        query = query.filter(Usuario.role != "superusuario")
 
     if role:
         query = query.filter(Usuario.role == role)
@@ -81,10 +95,10 @@ def listar_usuarios():
 
 # ─── Obtener un usuario ───
 @usuarios_bp.route("/<int:user_id>", methods=["GET"])
-@role_required("admin")
+@role_required("admin", "superusuario")
 def obtener_usuario(user_id):
     user = db.session.get(Usuario, user_id)
-    if not user:
+    if not _visible(user):
         return jsonify({"msg": "Usuario no encontrado"}), 404
     return jsonify(user.to_dict()), 200
 
@@ -92,7 +106,7 @@ def obtener_usuario(user_id):
 # ─── Crear usuario ───
 @usuarios_bp.route("", methods=["POST"])
 @usuarios_bp.route("/", methods=["POST"])
-@role_required("admin")
+@role_required("admin", "superusuario")
 def crear_usuario():
     data = request.get_json() or {}
 
@@ -148,10 +162,10 @@ def crear_usuario():
 
 # ─── Editar usuario ───
 @usuarios_bp.route("/<int:user_id>", methods=["PUT"])
-@role_required("admin")
+@role_required("admin", "superusuario")
 def editar_usuario(user_id):
     user = db.session.get(Usuario, user_id)
-    if not user:
+    if not _visible(user):
         return jsonify({"msg": "Usuario no encontrado"}), 404
 
     data = request.get_json() or {}
@@ -186,9 +200,9 @@ def editar_usuario(user_id):
             area = _resolver_area(role, data, user.area)
         except ValueError as e:
             return jsonify({"msg": str(e)}), 400
-        # Evita que el admin se quite su propio rol y pierda el acceso
-        if es_uno_mismo and role != "admin":
-            return jsonify({"msg": "No puedes quitarte el rol de administrador"}), 400
+        # Nadie se cambia su propio rol (perdería el acceso a esta pantalla)
+        if es_uno_mismo and role != user.role:
+            return jsonify({"msg": "No puedes cambiar tu propio rol"}), 400
         # Cambio de permisos: las sesiones abiertas se cierran para que tomen los nuevos
         if (role, area) != (user.role, user.area) and not es_uno_mismo:
             user.cerrar_sesiones()
@@ -249,7 +263,7 @@ def _desbloquear(user):
 
 # ─── Eliminar usuario ───
 @usuarios_bp.route("/<int:user_id>", methods=["DELETE"])
-@role_required("admin")
+@role_required("admin", "superusuario")
 def eliminar_usuario(user_id):
     current_id = int(get_jwt_identity())
 
@@ -258,7 +272,7 @@ def eliminar_usuario(user_id):
         return jsonify({"msg": "No puedes eliminar tu propio usuario"}), 400
 
     user = db.session.get(Usuario, user_id)
-    if not user:
+    if not _visible(user):
         return jsonify({"msg": "Usuario no encontrado"}), 404
 
     # Si ya participó en solicitudes, borrarlo rompería el historial

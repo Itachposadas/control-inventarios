@@ -74,7 +74,10 @@ export default function Topbar({ onToggleSidebar, menuAbierto = false, onRecorri
 
   const roleLabel = user?.rol_nombre || ROLE_LABEL[role] || "Usuario";
   const roleColor = ROLE_COLOR[role] || "bg-slate-500";
-  const base = role === ROLES.ADMIN ? "/admin" : role === ROLES.AREA ? "/area" : "/mecanico";
+  const base =
+    role === ROLES.ADMIN ? "/admin"
+      : role === ROLES.AREA ? "/area"
+        : role === ROLES.SUPERUSUARIO ? "/sistema" : "/mecanico";
   const esTaller = role === ROLES.ADMIN || role === ROLES.MECANICO;
 
   return (
@@ -136,7 +139,8 @@ export default function Topbar({ onToggleSidebar, menuAbierto = false, onRecorri
             <Compass size={20} />
           </button>
         )}
-        {role && <Notificaciones role={role} />}
+        {/* El superusuario no opera: no tiene avisos */}
+        {role && role !== ROLES.SUPERUSUARIO && <Notificaciones role={role} />}
 
         {/* Usuario */}
         <div className="relative" ref={userRef} data-tour="usuario">

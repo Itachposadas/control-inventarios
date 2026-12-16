@@ -50,10 +50,11 @@ const PrestamoHerramientas = lazy(PANTALLAS.PrestamoHerramientas);
 // Almacén: solo parque vehicular (el admin no lo maneja)
 const Almacen = lazy(PANTALLAS.Almacen);
 
-// Titular de la Coordinación de Parque Vehicular (solo admin)
+// Configuración del sistema (solo el superusuario): panel, titular de la
+// coordinación, logotipos y modo de funcionamiento
+const SistemaPanel = lazy(PANTALLAS.SistemaPanel);
 const Coordinacion = lazy(PANTALLAS.Coordinacion);
 const Logotipos = lazy(PANTALLAS.Logotipos);
-// Modo de funcionamiento del sistema (solo admin)
 const Configuracion = lazy(PANTALLAS.Configuracion);
 // Registro directo de parque vehicular en operación interna
 const RegistroDirecto = lazy(PANTALLAS.RegistroDirecto);
@@ -73,7 +74,7 @@ const Ayuda = lazy(PANTALLAS.Ayuda);
 // Placeholder para subrutas no implementadas aún
 const EnConstruccion = lazy(PANTALLAS.EnConstruccion);
 
-const { ADMIN, MECANICO, AREA } = ROLES;
+const { ADMIN, MECANICO, AREA, SUPERUSUARIO } = ROLES;
 
 // Si una pantalla falla, muestra un aviso en lugar de dejar la página en blanco.
 // Al cambiar de ruta se vuelve a intentar.
@@ -107,6 +108,16 @@ export default function App() {
           {/* Contraseña temporal o débil: se cambia antes de entrar al sistema */}
           <Route path="/cambiar-password" element={<CambiarPassword />} />
 
+          {/* ══════════ SUPERUSUARIO: configuración del sistema ══════════ */}
+          <Route path="/sistema" element={solo([SUPERUSUARIO], <SistemaPanel />)} />
+          <Route path="/sistema/usuarios" element={solo([SUPERUSUARIO], <UsuariosList />)} />
+          <Route path="/sistema/usuarios/:id" element={solo([SUPERUSUARIO], <UsuarioDetail />)} />
+          <Route path="/sistema/coordinacion" element={solo([SUPERUSUARIO], <Coordinacion />)} />
+          <Route path="/sistema/logos" element={solo([SUPERUSUARIO], <Logotipos />)} />
+          <Route path="/sistema/configuracion" element={solo([SUPERUSUARIO], <Configuracion />)} />
+          <Route path="/sistema/mi-cuenta" element={solo([SUPERUSUARIO], <MiCuenta />)} />
+          <Route path="/sistema/ayuda" element={solo([SUPERUSUARIO], <Ayuda />)} />
+
           {/* ══════════ ADMIN ══════════ */}
           <Route path="/admin" element={solo([ADMIN], <AdminDashboard />)} />
 
@@ -125,9 +136,10 @@ export default function App() {
           <Route path="/admin/ayuda" element={solo([ADMIN], <Ayuda />)} />
 
           <Route path="/admin/reportes" element={solo([ADMIN], <Reportes />)} />
-          <Route path="/admin/coordinacion" element={solo([ADMIN], <Coordinacion />)} />
-          <Route path="/admin/logos" element={solo([ADMIN], <Logotipos />)} />
-          <Route path="/admin/configuracion" element={solo([ADMIN], <Configuracion />)} />
+          {/* Pasaron al superusuario (/sistema/...) */}
+          <Route path="/admin/coordinacion" element={<Navigate to="/admin" replace />} />
+          <Route path="/admin/logos" element={<Navigate to="/admin" replace />} />
+          <Route path="/admin/configuracion" element={<Navigate to="/admin" replace />} />
 
           <Route path="/admin/foraneo" element={solo([ADMIN], <OrdenesForaneas />)} />
           <Route path="/admin/foraneo/:id" element={solo([ADMIN], <OrdenForanea />)} />

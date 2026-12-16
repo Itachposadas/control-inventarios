@@ -174,7 +174,7 @@ def notificaciones():
                 "ruta": "/admin/ordenes-compra",
                 "fecha": o.created_at.isoformat() if o.created_at else None,
             })
-    else:
+    elif user.role == "mecanico":  # el superusuario no opera: sin avisos
         # Coordinación: solicitudes que acaban de llegar (las más recientes primero)
         nuevas = (
             PeticionServicio.query

@@ -3,12 +3,14 @@ import { useEffect, useState } from "react";
 import { useBusquedaDiferida } from "../../../hooks/useDebounce";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import DashboardLayout from "../../../layouts/DashboardLayout";
-import { ADMIN_MENU, ADMIN_SECONDARY_MENU } from "../../../config/menus";
+import { menusForRole } from "../../../config/menus";
+import { useAuth } from "../../../context/AuthContext";
+import { ROLES } from "../../../config/roles";
 import UsuarioModal from "../../../components/usuarios/UsuarioModal";
 import ConfirmModal from "../../../components/ConfirmModal";
 import { usuariosApi } from "../../../api/usuarios";
 import {
-  Users, Plus, Search, X, Eye, Pencil, Trash2, Shield, Package, Wrench, Building2,
+  Users, Plus, Search, X, Eye, Pencil, Trash2, Shield, ShieldCheck, Package, Wrench, Building2,
   
 } from "lucide-react";
 
@@ -22,11 +24,16 @@ const ROLE_CONFIG = {
   admin:    { label: "Administrador", color: "bg-institucional/10 text-institucional", icon: <Shield size={14} /> },
   // Rol retirado; solo para mostrar cuentas antiguas
   almacen:  { label: "Almacén (sin acceso)", color: "bg-slate-100 text-slate-600", icon: <Package size={14} /> },
-  mecanico: { label: "Parque vehicular", color: "bg-emerald-100 text-emerald-700", icon: <Wrench size={14} /> },
+  mecanico: { label: "Coordinación",     color: "bg-emerald-100 text-emerald-700", icon: <Wrench size={14} /> },
   area:     { label: "Área",          color: "bg-sky-100 text-sky-700",         icon: <Building2 size={14} /> },
+  superusuario: { label: "Superusuario", color: "bg-slate-200 text-slate-800", icon: <ShieldCheck size={14} /> },
 };
 
 export default function UsuariosList() {
+  const { role } = useAuth();
+  const { menu, secondaryMenu } = menusForRole(role);
+  // El superusuario entra por /sistema/usuarios; el admin por /admin/usuarios
+  const base = role === ROLES.SUPERUSUARIO ? "/sistema" : "/admin";
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const [filters, setFilters] = useState({ q: "", role: "", activo: "" });
@@ -107,8 +114,8 @@ useEffect(() => {
 
   return (
     <DashboardLayout
-      menu={ADMIN_MENU}
-      secondaryMenu={ADMIN_SECONDARY_MENU}
+      menu={menu}
+      secondaryMenu={secondaryMenu}
       title="Usuarios"
       subtitle="Gestión de cuentas del sistema"
     >
@@ -141,8 +148,9 @@ useEffect(() => {
             >
               <option value="">Todos los roles</option>
               <option value="admin">Administrador</option>
-              <option value="mecanico">Parque vehicular</option>
+              <option value="mecanico">Coordinación</option>
               <option value="area">Área</option>
+              {role === ROLES.SUPERUSUARIO && <option value="superusuario">Superusuario</option>}
             </select>
           </div>
 
@@ -277,7 +285,7 @@ useEffect(() => {
                         <Acciones
                           de={u.username}
                           acciones={[
-                            { texto: "Ver", icono: <Eye size={16} />, onClick: () => navigate(`/admin/usuarios/${u.id}`) },
+                            { texto: "Ver", icono: <Eye size={16} />, onClick: () => navigate(`${base}/usuarios/${u.id}`) },
                             { texto: "Editar", icono: <Pencil size={16} />, onClick: () => handleEditar(u) },
                             {
                               texto: "Eliminar",

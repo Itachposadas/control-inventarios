@@ -1,5 +1,5 @@
 // src/config/logos.js
-// Logotipos que el administrador puede cambiar en Administración › Logotipos.
+// Logotipos que el superusuario puede cambiar en Configuración del sistema › Logotipos.
 // "original" es la imagen de frontend/public que se usa mientras no se suba otra.
 export const LOGOS = [
   {

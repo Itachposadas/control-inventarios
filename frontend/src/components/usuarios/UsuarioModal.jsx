@@ -7,6 +7,8 @@ import { Modal, Boton, Alerta, Field, AvisoCampo, OjoPassword, inputClass } from
 import { useCamposVacios } from "../../hooks/useCamposVacios";
 import ReglasPassword from "../ui/ReglasPassword";
 import { errorPassword, LONGITUD_MAXIMA } from "../../config/password";
+import { useAuth } from "../../context/AuthContext";
+import { ROLES as ROL } from "../../config/roles";
 
 // Las mismas reglas que valida el backend (backend/validacion.py)
 const USUARIO_VALIDO = /^[A-Za-z0-9._-]{3,50}$/;
@@ -15,8 +17,11 @@ const EMAIL_VALIDO = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 // Roles base: definen los permisos. Los roles creados heredan de uno de ellos.
 const ROLES = [
   { value: "admin",    label: "Administrador" },
-  { value: "mecanico", label: "Parque vehicular" },
+  { value: "mecanico", label: "Coordinación" },
 ];
+
+// Solo un superusuario puede dar de alta a otro (configura el sistema; no opera)
+const ROL_SUPERUSUARIO = { value: "superusuario", label: "Superusuario (configura el sistema)" };
 
 // Cuenta de un área: no hereda a roles creados, lleva el área que representa
 const ROL_AREA = { value: "area", label: "Área (hace solicitudes)" };
@@ -27,6 +32,8 @@ const valorRol = (u) => (u?.rol_id ? `rol:${u.rol_id}` : u?.role || "mecanico");
 export default function UsuarioModal({ open, onClose, onSave, usuario = null }) {
   const { errores, validar, limpiar, reiniciar } = useCamposVacios();
   const editando = Boolean(usuario);
+  const { role: miRol } = useAuth();
+  const puedeDarSuperusuario = miRol === ROL.SUPERUSUARIO;
 
   const [form, setForm] = useState({
     username: "",
@@ -308,6 +315,9 @@ export default function UsuarioModal({ open, onClose, onSave, usuario = null }) 
                 </option>
               ))}
               <option value={ROL_AREA.value}>{ROL_AREA.label}</option>
+              {puedeDarSuperusuario && (
+                <option value={ROL_SUPERUSUARIO.value}>{ROL_SUPERUSUARIO.label}</option>
+              )}
               {roles.map((r) => (
                 <option key={r.id} value={`rol:${r.id}`}>
                   {r.nombre} (permisos de {ROLES.find((b) => b.value === r.base)?.label})

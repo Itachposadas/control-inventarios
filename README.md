@@ -85,6 +85,18 @@ python app.py
 
 Al arrancar, el backend crea las tablas y columnas nuevas que falten (nunca borra datos).
 
+Crea la primera cuenta de **superusuario** (configura el sistema; ver "Roles"):
+
+```bash
+python superusuario.py crear    # pide usuario, nombre, correo y contraseña
+python superusuario.py lista    # ver quién lo es
+```
+
+Después, el superusuario puede dar de alta a otros desde Usuarios.
+Sin consola en el servidor (ej. Render): define `SUPERUSUARIO_INICIAL=<usuario>` y
+`SUPERUSUARIO_PASSWORD=<contraseña temporal>` en el entorno. Al arrancar, si todavía no hay
+ningún superusuario, se crea esa cuenta y pide cambiar la contraseña al entrar.
+
 ### 3. Frontend
 
 ```bash
@@ -112,8 +124,9 @@ VITE_API_URL=http://servidor:5000/api
 
 | Rol | Qué hace |
 |---|---|
-| **Administrador** | Usuarios, vehículos, órdenes de compra (proveedor y precios), costos, reportes |
-| **Parque vehicular** | Atiende solicitudes y lleva cada servicio: diagnóstico, ingreso, orden de compra, fotos y entrega |
+| **Superusuario** | Configura el sistema desde `/sistema`: usuarios (incluidos otros superusuarios), titular de la coordinación, logotipos y modo de operación. No participa en la operación diaria. Los administradores no lo ven ni lo pueden modificar |
+| **Administración** | Usuarios (excepto superusuarios), vehículos, órdenes de compra (proveedor y precios), costos, reportes |
+| **Coordinación** | Atiende solicitudes y lleva cada servicio: diagnóstico, ingreso, orden de compra, fotos y entrega |
 | **Área** | Cuenta compartida de un área: pide servicio para sus vehículos y consulta el seguimiento |
 
 ## Seguridad

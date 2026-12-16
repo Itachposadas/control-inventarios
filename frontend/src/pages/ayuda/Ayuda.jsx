@@ -8,6 +8,7 @@ import { ROLES } from "../../config/roles";
 import {
   ClipboardPlus, Stethoscope, CheckCircle2, History, Car, Camera, ClipboardCheck, ClipboardList,
   DollarSign, Undo2, UserCog, Users, ChevronDown, LifeBuoy, Truck, Hammer, ShoppingCart, Package, UserCheck,
+  Image, Settings,
 } from "lucide-react";
 
 const GUIA_MECANICO = [
@@ -243,15 +244,48 @@ const GUIA_ADMIN = [
     ],
     nota: "Las contraseñas deben tener al menos 8 caracteres, con letras y números, y no contener el nombre de usuario.",
   },
+];
+
+// Superusuario: solo configuración del sistema
+const GUIA_SISTEMA = [
+  {
+    icon: <Users size={20} />,
+    titulo: "Usuarios",
+    pasos: [
+      "Crea las cuentas de los mecánicos en Usuarios.",
+      "Si alguien deja de trabajar, desactiva su cuenta. Las cuentas con servicios registrados no se pueden eliminar para no perder el historial.",
+      "Si alguien olvidó su contraseña, asígnale una nueva desde Usuarios → Editar. Es temporal: al entrar tendrá que cambiarla.",
+      "Si una cuenta quedó bloqueada por intentos fallidos, ábrela en Usuarios y pulsa “Desbloquear”.",
+    ],
+    nota: "Las contraseñas deben tener al menos 8 caracteres, con letras y números, y no contener el nombre de usuario.",
+  },
   {
     icon: <UserCheck size={20} />,
-    titulo: "Coordinación",
+    titulo: "Titular de la coordinación",
     pasos: [
-      "En Coordinación ves quién es el titular de la Coordinación de Parque Vehicular: a esa persona van dirigidas las solicitudes y aparece como quien autoriza en los formatos.",
+      "En Titular de la coordinación ves quién es el titular de la Coordinación de Parque Vehicular: a esa persona van dirigidas las solicitudes y aparece como quien autoriza en los formatos.",
       "Si cambia el jefe, pulsa “Registrar nuevo titular”, escribe su nombre y desde qué fecha está a cargo.",
       "Si el nombre tiene un error de escritura, usa “Corregir nombre o cargo”. Si registraste a alguien por error, pulsa “Deshacer” en el historial.",
     ],
     nota: "Los documentos anteriores conservan al titular que estaba a cargo en su fecha.",
+  },
+  {
+    icon: <Image size={20} />,
+    titulo: "Logotipos",
+    pasos: [
+      "En Logotipos ves cada imagen que aparece en las pantallas y en los formatos PDF.",
+      "Para cambiar una, pulsa “Cambiar imagen” y elige la imagen nueva.",
+      "Si quieres regresar a la imagen original, pulsa “Restaurar original”.",
+    ],
+  },
+  {
+    icon: <Settings size={20} />,
+    titulo: "Modo de operación",
+    pasos: [
+      "En operación normal las áreas envían sus solicitudes y el taller sigue los pasos de siempre.",
+      "En operación interna las cuentas de área no pueden entrar y coordinación registra directo cada servicio.",
+      "Al cambiar de modo se pide confirmación. Volver a la operación normal no borra ni cambia ningún registro.",
+    ],
   },
 ];
 
@@ -301,7 +335,10 @@ const PREGUNTAS = [
 export default function Ayuda() {
   const { role } = useAuth();
   const { menu, secondaryMenu } = menusForRole(role);
-  const guia = role === ROLES.ADMIN ? GUIA_ADMIN : role === ROLES.AREA ? GUIA_AREA : GUIA_MECANICO;
+  const guia =
+    role === ROLES.ADMIN ? GUIA_ADMIN
+      : role === ROLES.AREA ? GUIA_AREA
+        : role === ROLES.SUPERUSUARIO ? GUIA_SISTEMA : GUIA_MECANICO;
 
   return (
     <DashboardLayout menu={menu} secondaryMenu={secondaryMenu} title="Ayuda" subtitle="Guía rápida del sistema">

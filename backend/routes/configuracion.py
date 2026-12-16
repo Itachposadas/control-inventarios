@@ -1,5 +1,5 @@
 # backend/routes/configuracion.py
-# Configuración del sistema (solo admin): modo de funcionamiento.
+# Configuración del sistema (solo el superusuario la cambia): modo de funcionamiento.
 #   Operación normal: todo como siempre (las áreas envían sus solicitudes).
 #   Operación interna: solo administración y parque vehicular usan el sistema;
 #   las cuentas de área no pueden entrar y parque vehicular captura registros
@@ -30,14 +30,14 @@ def _estado(con_historial=False):
 
 
 @configuracion_bp.route("", methods=["GET"])
-@role_required("admin", "mecanico")
+@role_required("admin", "mecanico", "superusuario")
 def obtener():
-    """Modo actual. El admin recibe además el historial de cambios."""
-    return jsonify(_estado(con_historial=get_current_user().role == "admin")), 200
+    """Modo actual. El superusuario recibe además el historial de cambios."""
+    return jsonify(_estado(con_historial=get_current_user().role == "superusuario")), 200
 
 
 @configuracion_bp.route("", methods=["PUT"])
-@role_required("admin")
+@role_required("superusuario")
 def cambiar():
     """{modo_interno: true | false}"""
     data = request.get_json() or {}

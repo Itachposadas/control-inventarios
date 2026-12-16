@@ -1,7 +1,7 @@
 # backend/routes/coordinacion.py
 # Titular de la Coordinación de Parque Vehicular: a quien van dirigidas las
 # solicitudes y quien "autoriza" en los formatos PDF. Todos lo consultan;
-# solo administración registra un cambio de titular o corrige el nombre.
+# solo el superusuario registra un cambio de titular o corrige el nombre.
 from datetime import date
 from flask import Blueprint, request, jsonify
 from auth_utils import role_required, get_current_user
@@ -57,7 +57,7 @@ def listar():
 
 # ─── Registrar cambio de titular ───
 @coordinacion_bp.route("/titulares", methods=["POST"])
-@role_required("admin")
+@role_required("superusuario")
 def registrar():
     data = request.get_json() or {}
     nombre, cargo, error = _leer_datos(data)
@@ -88,7 +88,7 @@ def registrar():
 
 # ─── Corregir nombre o cargo (ej. un error de escritura) ───
 @coordinacion_bp.route("/titulares/<int:tid>", methods=["PUT"])
-@role_required("admin")
+@role_required("superusuario")
 def corregir(tid):
     t = db.session.get(TitularCoordinacion, tid)
     if not t:
@@ -103,7 +103,7 @@ def corregir(tid):
 
 # ─── Deshacer el último cambio (si se registró por error) ───
 @coordinacion_bp.route("/titulares/<int:tid>", methods=["DELETE"])
-@role_required("admin")
+@role_required("superusuario")
 def deshacer(tid):
     titulares = _ordenados()
     if len(titulares) < 2 or titulares[-1].id != tid:

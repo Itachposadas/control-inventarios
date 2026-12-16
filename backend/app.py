@@ -75,11 +75,11 @@ def _codigos_consulta(app):
         app.logger.info("Código de consulta asignado a %d solicitudes", len(faltan))
 
 # Valores que debe aceptar la columna usuarios.role (ENUM de MySQL)
-ROLES_COLUMNA = ("admin", "almacen", "mecanico", "area")
+ROLES_COLUMNA = ("admin", "almacen", "mecanico", "area", "superusuario")
 
 
 def _ampliar_roles(app):
-    """Agrega 'area' al ENUM de usuarios.role si falta (solo amplía, no borra valores)."""
+    """Agrega a usuarios.role los roles que falten ('area', 'superusuario'). Solo amplía, no borra valores."""
     if db.engine.dialect.name != "mysql":
         return
     with db.engine.begin() as conn:
@@ -87,13 +87,13 @@ def _ampliar_roles(app):
             "SELECT COLUMN_TYPE FROM information_schema.COLUMNS "
             "WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'usuarios' AND COLUMN_NAME = 'role'"
         )).scalar() or ""
-        if "'area'" in tipo:
+        if all(f"'{r}'" in tipo for r in ROLES_COLUMNA):
             return
         valores = ",".join(f"'{r}'" for r in ROLES_COLUMNA)
         conn.execute(db.text(
             f"ALTER TABLE usuarios MODIFY COLUMN role ENUM({valores}) NOT NULL DEFAULT 'mecanico'"
         ))
-    app.logger.info("Rol 'area' agregado a usuarios.role")
+    app.logger.info("Roles de usuarios.role actualizados: %s", ", ".join(ROLES_COLUMNA))
 
 
 def _ampliar_estados_peticion(app):
@@ -198,6 +198,34 @@ def _cargar_catalogo_herramientas(app):
     app.logger.info("Catálogo de herramientas cargado (%d)", len(HERRAMIENTAS_INICIALES))
 
 
+def _superusuario_inicial(app):
+    """Primer superusuario en un servidor sin consola (ej. Render): si no hay
+    ninguno y el entorno trae SUPERUSUARIO_INICIAL=<usuario> y
+    SUPERUSUARIO_PASSWORD=<contraseña>, se crea esa cuenta. La contraseña es
+    temporal: se pide cambiarla al entrar. Con uno ya registrado no hace nada."""
+    import os
+    from models import Usuario
+    from seguridad import error_password
+
+    username = (os.getenv("SUPERUSUARIO_INICIAL") or "").strip()
+    password = os.getenv("SUPERUSUARIO_PASSWORD") or ""
+    if not username or Usuario.query.filter(Usuario.role == "superusuario").first():
+        return
+    if Usuario.query.filter(Usuario.username == username).first():
+        app.logger.warning("SUPERUSUARIO_INICIAL: ya existe una cuenta '%s'; elige otro nombre", username)
+        return
+    error = error_password(password, username)
+    if error:
+        app.logger.warning("SUPERUSUARIO_PASSWORD no es válida: %s", error)
+        return
+    user = Usuario(username=username, nombre_completo="Superusuario", role="superusuario",
+                   activo=True, debe_cambiar_password=True)
+    user.set_password(password)
+    db.session.add(user)
+    db.session.commit()
+    app.logger.info("Superusuario '%s' creado", username)
+
+
 def migrar(app):
     """Crea las tablas y columnas que falten y completa los datos nuevos.
     Solo agrega: no borra tablas, columnas ni registros."""
@@ -213,6 +241,7 @@ def migrar(app):
         _codigos_consulta(app)
         _cargar_catalogo_herramientas(app)
         cargar_titular_inicial(app)
+        _superusuario_inicial(app)
 
 
 # Cabeceras de seguridad de todas las respuestas de la API. La API solo devuelve

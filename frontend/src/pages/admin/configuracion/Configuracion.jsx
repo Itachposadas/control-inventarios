@@ -1,5 +1,5 @@
 // src/pages/admin/configuracion/Configuracion.jsx
-// CONFIGURACIÓN DEL SISTEMA (solo admin): modo de funcionamiento.
+// MODO DE OPERACIÓN (solo el superusuario): modo de funcionamiento del sistema.
 //   Operación normal: las áreas envían sus solicitudes y se sigue el flujo por pasos.
 //   Operación interna: solo administración y parque vehicular usan el sistema; las
 //   cuentas de área no pueden entrar y parque vehicular captura registros directos
@@ -9,7 +9,7 @@ import { AlertCircle, CheckCircle2, Loader2, ShieldAlert, ShieldCheck } from "lu
 import DashboardLayout from "../../../layouts/DashboardLayout";
 import ConfirmModal from "../../../components/ConfirmModal";
 import { Alerta, Boton, Section } from "../../../components/ui";
-import { ADMIN_MENU, ADMIN_SECONDARY_MENU } from "../../../config/menus";
+import { SISTEMA_MENU, SISTEMA_SECONDARY_MENU } from "../../../config/menus";
 import { configuracionApi } from "../../../api/configuracion";
 import { fijarModoInterno } from "../../../hooks/useModoInterno";
 import { fechaHora } from "../../../utils/formato";
@@ -53,9 +53,9 @@ export default function Configuracion() {
 
   return (
     <DashboardLayout
-      menu={ADMIN_MENU}
-      secondaryMenu={ADMIN_SECONDARY_MENU}
-      title="Configuración del sistema"
+      menu={SISTEMA_MENU}
+      secondaryMenu={SISTEMA_SECONDARY_MENU}
+      title="Modo de operación"
       subtitle="Modo de funcionamiento del sistema"
     >
       <div className="max-w-3xl space-y-5">

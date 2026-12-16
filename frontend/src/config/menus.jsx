@@ -23,12 +23,6 @@ export const ADMIN_MENU = [
   { label: "Taller foráneo", to: "/admin/foraneo", icon: <Truck size={18} /> },
   { label: "Usuarios", to: "/admin/usuarios", icon: <Users size={18} /> },
   { label: "Reportes", to: "/admin/reportes", icon: <BarChart3 size={18} /> },
-  // Titular de la coordinación: a quien van las solicitudes y quien autoriza en los formatos
-  { label: "Coordinación", to: "/admin/coordinacion", icon: <UserCheck size={18} /> },
-  // Logos de las pantallas y de los PDF (por si cambia la imagen institucional)
-  { label: "Logotipos", to: "/admin/logos", icon: <Image size={18} /> },
-  // Modo de funcionamiento: operación normal u operación interna
-  { label: "Configuración del sistema", to: "/admin/configuracion", icon: <Settings size={18} /> },
 ];
 
 export const ADMIN_SECONDARY_MENU = [
@@ -68,9 +62,27 @@ export const AREA_SECONDARY_MENU = [
   { label: "Ayuda", to: "/area/ayuda", icon: <HelpCircle size={18} /> },
 ];
 
+// ─── Superusuario: solo configuración del sistema ───
+export const SISTEMA_MENU = [
+  { label: "Panel del sistema", to: "/sistema", icon: <LayoutDashboard size={18} /> },
+  { label: "Usuarios", to: "/sistema/usuarios", icon: <Users size={18} /> },
+  // Titular de la coordinación: a quien van las solicitudes y quien autoriza en los formatos
+  { label: "Titular de la coordinación", to: "/sistema/coordinacion", icon: <UserCheck size={18} /> },
+  // Logos de las pantallas y de los PDF (por si cambia la imagen institucional)
+  { label: "Logotipos", to: "/sistema/logos", icon: <Image size={18} /> },
+  // Modo de funcionamiento: operación normal u operación interna
+  { label: "Modo de operación", to: "/sistema/configuracion", icon: <Settings size={18} /> },
+];
+
+export const SISTEMA_SECONDARY_MENU = [
+  { label: "Mi cuenta", to: "/sistema/mi-cuenta", icon: <UserCog size={18} /> },
+  { label: "Ayuda", to: "/sistema/ayuda", icon: <HelpCircle size={18} /> },
+];
+
 // Menús según el rol (para páginas que comparten roles: Mi cuenta, Ayuda...)
 export function menusForRole(role) {
   if (role === ROLES.MECANICO) return { menu: MECANICO_MENU, secondaryMenu: MECANICO_SECONDARY_MENU };
   if (role === ROLES.AREA) return { menu: AREA_MENU, secondaryMenu: AREA_SECONDARY_MENU };
+  if (role === ROLES.SUPERUSUARIO) return { menu: SISTEMA_MENU, secondaryMenu: SISTEMA_SECONDARY_MENU };
   return { menu: ADMIN_MENU, secondaryMenu: ADMIN_SECONDARY_MENU };
 }

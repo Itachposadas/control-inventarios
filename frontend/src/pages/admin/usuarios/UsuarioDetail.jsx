@@ -2,11 +2,13 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import DashboardLayout from "../../../layouts/DashboardLayout";
-import { ADMIN_MENU, ADMIN_SECONDARY_MENU } from "../../../config/menus";
+import { menusForRole } from "../../../config/menus";
+import { useAuth } from "../../../context/AuthContext";
+import { ROLES } from "../../../config/roles";
 import UsuarioModal from "../../../components/usuarios/UsuarioModal";
 import { usuariosApi } from "../../../api/usuarios";
 import {
-  Users, ArrowLeft, Mail, User as UserIcon, Shield, Package, Wrench, Building2,
+  Users, ArrowLeft, Mail, User as UserIcon, Shield, ShieldCheck, Package, Wrench, Building2,
   Calendar, CheckCircle2, XCircle, Loader2, Pencil, Lock, KeyRound, Unlock,
 } from "lucide-react";
 
@@ -15,11 +17,16 @@ const ROLE_CONFIG = {
   admin:    { label: "Administrador", color: "bg-institucional/10 text-institucional", icon: <Shield size={16} /> },
   // Rol retirado; solo para mostrar cuentas antiguas
   almacen:  { label: "Almacén (sin acceso)", color: "bg-slate-100 text-slate-600", icon: <Package size={16} /> },
-  mecanico: { label: "Parque vehicular", color: "bg-emerald-100 text-emerald-700", icon: <Wrench size={16} /> },
+  mecanico: { label: "Coordinación",     color: "bg-emerald-100 text-emerald-700", icon: <Wrench size={16} /> },
   area:     { label: "Área",          color: "bg-sky-100 text-sky-700",         icon: <Building2 size={16} /> },
+  superusuario: { label: "Superusuario", color: "bg-slate-200 text-slate-800", icon: <ShieldCheck size={16} /> },
 };
 
 export default function UsuarioDetail() {
+  const { role } = useAuth();
+  const { menu, secondaryMenu } = menusForRole(role);
+  // El superusuario entra por /sistema/usuarios; el admin por /admin/usuarios
+  const base = role === ROLES.SUPERUSUARIO ? "/sistema" : "/admin";
   const { id } = useParams();
   const navigate = useNavigate();
   const [usuario, setUsuario] = useState(null);
@@ -55,7 +62,7 @@ export default function UsuarioDetail() {
 
   if (loading) {
     return (
-      <DashboardLayout menu={ADMIN_MENU} secondaryMenu={ADMIN_SECONDARY_MENU} title="Usuario">
+      <DashboardLayout menu={menu} secondaryMenu={secondaryMenu} title="Usuario">
         <div className="flex items-center justify-center py-20 text-slate-500">
           <Loader2 size={28} className="animate-spin" />
           <span className="ml-3 text-sm">Cargando usuario...</span>
@@ -66,14 +73,14 @@ export default function UsuarioDetail() {
 
   if (error || !usuario) {
     return (
-      <DashboardLayout menu={ADMIN_MENU} secondaryMenu={ADMIN_SECONDARY_MENU} title="Usuario">
+      <DashboardLayout menu={menu} secondaryMenu={secondaryMenu} title="Usuario">
         <div className="tarjeta p-12 text-center">
           <Users size={48} className="mx-auto text-slate-300" />
           <p className="mt-4 text-sm font-medium text-slate-700">
             {error || "Usuario no encontrado"}
           </p>
           <button
-            onClick={() => navigate("/admin/usuarios")}
+            onClick={() => navigate(`${base}/usuarios`)}
             className="mt-4 inline-flex items-center gap-1 text-sm font-medium
                        text-institucional hover:underline"
           >
@@ -97,13 +104,13 @@ export default function UsuarioDetail() {
 
   return (
     <DashboardLayout
-      menu={ADMIN_MENU}
-      secondaryMenu={ADMIN_SECONDARY_MENU}
+      menu={menu}
+      secondaryMenu={secondaryMenu}
       title="Detalle del usuario"
       subtitle={usuario.username}
     >
       <button
-        onClick={() => navigate("/admin/usuarios")}
+        onClick={() => navigate(`${base}/usuarios`)}
         className="mb-4 inline-flex items-center gap-1.5 text-sm font-medium
                    text-slate-600 hover:text-institucional transition"
       >

@@ -14,7 +14,7 @@ def utcnow():
 # pero sigue en el ENUM de la columna para no romper registros antiguos.
 # "area": cuenta compartida de un área (ej. Seguridad Pública); solo hace y
 # consulta las solicitudes de los vehículos de su área.
-ROLES = ("admin", "mecanico", "area")
+ROLES = ("admin", "mecanico", "area", "superusuario")
 
 # Personal del taller (todo el sistema menos lo exclusivo de las áreas)
 ROLES_TALLER = ("admin", "mecanico")
@@ -45,7 +45,7 @@ class Usuario(db.Model):
     email = db.Column(db.String(120), unique=True, nullable=True, index=True)
     password_hash = db.Column(db.String(255), nullable=False)
     nombre_completo = db.Column(db.String(150))
-    role = db.Column(db.Enum("admin", "almacen", "mecanico", "area"), default="mecanico", nullable=False)
+    role = db.Column(db.Enum("admin", "almacen", "mecanico", "area", "superusuario"), default="mecanico", nullable=False)
     rol_id = db.Column(db.Integer, db.ForeignKey("roles.id"), nullable=True)
     # Solo cuentas de área: nombre del área tal como está en vehiculos.area
     area = db.Column(db.String(100))

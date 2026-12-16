@@ -1,10 +1,10 @@
 # backend/routes/logos.py
-# Logotipos del sistema y de los documentos PDF. El administrador puede subir
+# Logotipos del sistema y de los documentos PDF. El superusuario puede subir
 # una imagen nueva para cada uno o volver a la original.
 #   GET    /api/logos            → qué logotipos están cambiados (público: lo usan el inicio y el login)
 #   GET    /api/logos/<clave>    → la imagen cambiada (público); 404 si se usa la original
-#   PUT    /api/logos/<clave>    → admin: sube la imagen nueva (campo "logo")
-#   DELETE /api/logos/<clave>    → admin: vuelve a la imagen original
+#   PUT    /api/logos/<clave>    → superusuario: sube la imagen nueva (campo "logo")
+#   DELETE /api/logos/<clave>    → superusuario: vuelve a la imagen original
 import io
 from flask import Blueprint, request, jsonify, send_file
 from extensions import db
@@ -38,7 +38,7 @@ def imagen(clave):
 
 
 @logos_bp.route("/<clave>", methods=["PUT"])
-@role_required("admin")
+@role_required("superusuario")
 def cambiar(clave):
     if clave not in LOGOS:
         return jsonify({"msg": "Logotipo no válido"}), 404
@@ -68,7 +68,7 @@ def cambiar(clave):
 
 
 @logos_bp.route("/<clave>", methods=["DELETE"])
-@role_required("admin")
+@role_required("superusuario")
 def restaurar(clave):
     logo = db.session.get(LogoSistema, clave) if clave in LOGOS else None
     if logo:

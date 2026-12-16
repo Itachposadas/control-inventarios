@@ -23,13 +23,19 @@ const MENU = {
   "/admin/foraneo": "Órdenes de reparación que se mandaron a un taller externo.",
   "/admin/usuarios": "Cuentas del sistema: crear, desactivar, desbloquear o asignar una contraseña nueva.",
   "/admin/reportes": "Reportes del periodo que elijas, listos para descargar en PDF.",
-  "/admin/coordinacion":
-    "Titular de la Coordinación de Parque Vehicular: a quien van dirigidas las cartas y quien autoriza en los formatos.",
-  "/admin/logos": "Logotipos que aparecen en las pantallas y en los PDF.",
-  "/admin/configuracion":
-    "Modo de funcionamiento: operación normal u operación interna, en la que solo administración y parque vehicular usan el sistema.",
   "/admin/mi-cuenta": "Tus datos y el cambio de tu contraseña.",
   "/admin/ayuda": "Guía paso por paso de cada pantalla y preguntas frecuentes.",
+
+  // Superusuario
+  "/sistema": "Cómo está configurado el sistema y acceso a cada apartado.",
+  "/sistema/usuarios": "Cuentas del sistema: crear, desactivar, desbloquear o asignar una contraseña nueva.",
+  "/sistema/coordinacion":
+    "Titular de la Coordinación de Parque Vehicular: a quien van dirigidas las cartas y quien autoriza en los formatos.",
+  "/sistema/logos": "Logotipos que aparecen en las pantallas y en los PDF.",
+  "/sistema/configuracion":
+    "Modo de funcionamiento: operación normal u operación interna, en la que solo administración y coordinación usan el sistema.",
+  "/sistema/mi-cuenta": "Tus datos y el cambio de tu contraseña.",
+  "/sistema/ayuda": "Guía de cada apartado de la configuración.",
 
   // Parque vehicular
   "/mecanico": "Tu panel: solicitudes que están llegando, unidades por recibir, tus vehículos en el taller y lo que sigue en cada uno.",
@@ -59,6 +65,8 @@ const BIENVENIDA = {
   [ROLES.MECANICO]: "Te mostramos para qué sirve cada apartado del taller. Puedes saltarte el recorrido cuando quieras.",
   [ROLES.AREA]:
     "Desde esta cuenta tu área pide servicio para sus vehículos y consulta cómo va. Te mostramos cada apartado.",
+  [ROLES.SUPERUSUARIO]:
+    "Desde esta cuenta configuras el sistema: usuarios, titular de la coordinación, logotipos y modo de operación. Te mostramos cada apartado.",
 };
 
 // Recorrido general: menú lateral y barra superior
@@ -183,6 +191,19 @@ const SEGUIMIENTO = [
     el: t("carta"),
     titulo: "Carta de solicitud",
     texto: "Con “Ver” abres la carta que envió tu área (desde ahí la imprimes) y con “Descargar PDF” la guardas.",
+  },
+];
+
+const PANEL_SISTEMA = [
+  {
+    el: t("estado"),
+    titulo: "Cómo está el sistema",
+    texto: "El modo de operación actual y el titular vigente de la coordinación.",
+  },
+  {
+    el: t("apartados"),
+    titulo: "Apartados",
+    texto: "Pulsa uno para cambiar esa parte de la configuración.",
   },
 ];
 
@@ -526,15 +547,16 @@ const RECORRIDOS = [
   ["/admin/ordenes-compra", ORDENES_COMPRA],
   ["/admin/vehiculos", VEHICULOS],
   [/^\/admin\/vehiculos\/\d+$/, VEHICULO],
-  ["/admin/usuarios", USUARIOS],
-  [/^\/admin\/usuarios\/\d+$/, USUARIO],
+  [/^\/(admin|sistema)\/usuarios$/, USUARIOS],
+  [/^\/(admin|sistema)\/usuarios\/\d+$/, USUARIO],
   [/^\/(admin|mecanico)\/historial$/, HISTORIAL],
   [/^\/(admin|mecanico)\/foraneo$/, FORANEAS],
   [/^\/(admin|mecanico)\/foraneo\/[^/]+$/, FORANEA],
   ["/admin/reportes", REPORTES],
-  ["/admin/coordinacion", COORDINACION],
-  ["/admin/logos", LOGOTIPOS],
-  ["/admin/configuracion", CONFIGURACION],
+  ["/sistema", PANEL_SISTEMA],
+  ["/sistema/coordinacion", COORDINACION],
+  ["/sistema/logos", LOGOTIPOS],
+  ["/sistema/configuracion", CONFIGURACION],
   [/^\/mecanico\/registro-directo(\/\d+)?$/, REGISTRO_DIRECTO],
   [/^\/admin\/solicitudes\/\d+$/, SERVICIO],
   ["/mecanico/reparaciones", REPARACIONES],
@@ -543,8 +565,8 @@ const RECORRIDOS = [
   ["/mecanico/evidencia", EVIDENCIA],
   ["/mecanico/almacen", ALMACEN],
   ["/mecanico/herramientas", HERRAMIENTAS],
-  [/^\/(admin|mecanico|area)\/mi-cuenta$/, MI_CUENTA],
-  [/^\/(admin|mecanico|area)\/ayuda$/, AYUDA],
+  [/^\/(admin|mecanico|area|sistema)\/mi-cuenta$/, MI_CUENTA],
+  [/^\/(admin|mecanico|area|sistema)\/ayuda$/, AYUDA],
 ];
 
 export function recorridoDePantalla(ruta) {
@@ -558,4 +580,4 @@ export function claveDePantalla(ruta) {
 }
 
 // Pantalla de inicio de cada rol: ahí arranca el recorrido general
-export const INICIO = ["/admin", "/mecanico", "/area"];
+export const INICIO = ["/admin", "/mecanico", "/area", "/sistema"];

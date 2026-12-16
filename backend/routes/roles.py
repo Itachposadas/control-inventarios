@@ -8,13 +8,14 @@ from validacion import una_linea
 roles_bp = Blueprint("roles", __name__, url_prefix="/api/roles")
 
 # Nombres de los roles base; no se permite crear otro rol con el mismo nombre
-NOMBRES_RESERVADOS = {"administrador", "admin", "mecánico", "mecanico", "parque vehicular"}
+NOMBRES_RESERVADOS = {"administrador", "administración", "admin", "mecánico", "mecanico", "parque vehicular",
+                      "coordinación", "coordinacion", "superusuario", "área", "area"}
 
 
 # ─── Listar roles personalizados ───
 @roles_bp.route("", methods=["GET"])
 @roles_bp.route("/", methods=["GET"])
-@role_required("admin")
+@role_required("admin", "superusuario")
 def listar_roles():
     items = Rol.query.order_by(Rol.nombre).all()
     return jsonify([r.to_dict() for r in items]), 200
@@ -23,7 +24,7 @@ def listar_roles():
 # ─── Crear rol ───
 @roles_bp.route("", methods=["POST"])
 @roles_bp.route("/", methods=["POST"])
-@role_required("admin")
+@role_required("admin", "superusuario")
 def crear_rol():
     data = request.get_json() or {}
     nombre = una_linea(data.get("nombre"))
