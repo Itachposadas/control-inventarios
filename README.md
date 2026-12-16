@@ -97,6 +97,16 @@ Sin consola en el servidor (ej. Render): define `SUPERUSUARIO_INICIAL=<usuario>`
 `SUPERUSUARIO_PASSWORD=<contraseña temporal>` en el entorno. Al arrancar, si todavía no hay
 ningún superusuario, se crea esa cuenta y pide cambiar la contraseña al entrar.
 
+Carga el catálogo de vehículos con sus áreas (archivo `vehiculos.csv` que se entrega
+aparte; no está en el repositorio):
+
+```bash
+python vehiculos_iniciales.py cargar vehiculos.csv
+```
+
+Se puede repetir sin duplicar: los números de inventario que ya existen se saltan.
+Para sacar el catálogo de otra instalación: `python vehiculos_iniciales.py exportar vehiculos.csv`.
+
 ### 3. Frontend
 
 ```bash
