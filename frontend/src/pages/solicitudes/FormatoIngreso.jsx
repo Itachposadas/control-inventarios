@@ -19,8 +19,10 @@ import { CHECKLIST_ITEMS, conceptosSinMarcar } from "../../config/solicitudes";
 import { ArrowLeft, CarFront, Loader2, Inbox, CalendarCheck, FileDown } from "lucide-react";
 import { useCamposVacios } from "../../hooks/useCamposVacios";
 import Logo from "../../components/ui/Logo";
+import { useTextos } from "../../utils/textos";
 
 export default function FormatoIngreso() {
+  const tx = useTextos();
   const { id } = useParams();
   const navigate = useNavigate();
   const { user } = useAuth();
@@ -148,13 +150,13 @@ export default function FormatoIngreso() {
           <div className="h-1.5 bg-institucional" />
           <div className="p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center gap-5">
             <div className="flex items-center gap-4 flex-1 min-w-0">
-              <Logo clave="ayuntamiento" alt="Municipio de Atlacomulco" className="h-14 w-auto object-contain shrink-0" />
+              <Logo clave="ayuntamiento" alt={tx.municipio} className="h-14 w-auto object-contain shrink-0" />
               <div className="min-w-0">
                 <h2 className="text-lg sm:text-xl font-semibold text-slate-800 tracking-tight leading-tight">
                   FORMATO DE INGRESO A TALLER
                 </h2>
                 <p className="text-sm font-medium text-institucional">
-                  Municipio de Atlacomulco · <span className="font-mono">{servicio.folio}</span>
+                  {tx.municipio} · <span className="font-mono">{servicio.folio}</span>
                 </p>
               </div>
             </div>

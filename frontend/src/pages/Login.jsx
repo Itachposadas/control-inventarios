@@ -12,8 +12,10 @@ import {
   User, Lock, ArrowRight, ArrowLeft, Loader2, AlertCircle, ArrowBigUp,
 } from "lucide-react";
 import Logo from "../components/ui/Logo";
+import { useTextos } from "../utils/textos";
 
 export default function Login() {
+  const tx = useTextos();
   const { login, logout } = useAuth();
   const navigate = useNavigate();
 
@@ -92,16 +94,16 @@ export default function Login() {
                         text-right px-14 xl:px-16 py-10">
           <div className="max-w-xl">
             <h1 className="text-3xl xl:text-4xl 2xl:text-5xl font-bold leading-tight drop-shadow-sm">
-              Coordinación de Parque Vehicular
+              {tx.coordinacion}
             </h1>
             <p className="mt-3 xl:mt-4 text-lg xl:text-xl font-medium text-white/95">
-              Atlacomulco
+              {tx.municipio_corto}
             </p>
             <div className="ml-auto mt-10 h-1 w-20 bg-white rounded-full" />
           </div>
 
           <div className="absolute bottom-6 right-14 xl:right-16 text-xs text-white/60">
-            © {new Date().getFullYear()} H. Ayuntamiento de Atlacomulco ·{" "}
+            © {new Date().getFullYear()} {tx.ayuntamiento} ·{" "}
             <Link to="/aviso-privacidad" className="hover:text-white hover:underline">Aviso de privacidad</Link>
           </div>
         </div>
@@ -132,7 +134,7 @@ export default function Login() {
             />
             <Logo
               clave="ayuntamiento"
-              alt="Logo Atlacomulco"
+              alt={tx.ayuntamiento}
               className="h-11 sm:h-14 lg:h-16 w-auto max-w-[47%] object-contain"
             />
           </div>
@@ -140,9 +142,9 @@ export default function Login() {
           {/* Título compacto (solo celular; en escritorio está en el panel guinda) */}
           <div className="lg:hidden mb-6">
             <p className="text-lg font-bold text-slate-800 leading-tight">
-              Coordinación de Parque Vehicular
+              {tx.coordinacion}
             </p>
-            <p className="text-sm font-medium text-institucional">Atlacomulco</p>
+            <p className="text-sm font-medium text-institucional">{tx.municipio_corto}</p>
           </div>
 
           <div className="flex-1 flex flex-col lg:justify-center">
@@ -290,7 +292,7 @@ export default function Login() {
 
           {/* Pie (solo celular; en escritorio está en el panel guinda) */}
           <p className="lg:hidden mt-8 text-center text-xs text-slate-600">
-            © {new Date().getFullYear()} H. Ayuntamiento de Atlacomulco ·{" "}
+            © {new Date().getFullYear()} {tx.ayuntamiento} ·{" "}
             <Link to="/aviso-privacidad" className="text-institucional hover:underline">Aviso de privacidad</Link>
           </p>
         </div>

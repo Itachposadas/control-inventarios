@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { nombreVehiculo } from "../../utils/vehiculo";
 import { normalizar } from "../../utils/formato";
+import { useTextos } from "../../utils/textos";
 
 const PASOS = ["Vehículo", "Carta de solicitud"];
 
@@ -226,6 +227,7 @@ function ElegirVehiculo({ area, onElegir }) {
 const MIN_FALLA = 10;
 
 function DatosSolicitud({ area, vehiculo, onAtras, onEnviada }) {
+  const tx = useTextos();
   // Titular de la coordinación (lo cambia administración en "Coordinación")
   const titular = useTitularActual();
   const ahora = useReloj();
@@ -278,7 +280,7 @@ function DatosSolicitud({ area, vehiculo, onAtras, onEnviada }) {
       {/* La carta, como se imprime */}
       <article className="mt-5 rounded-xl border border-slate-200 bg-white px-5 py-6 sm:px-8 sm:py-8 text-sm text-slate-700 leading-relaxed">
         <p className="text-right">
-          Atlacomulco, Méx., a {fecha} · {hora}
+          {tx.lugar}, a {fecha} · {hora}
         </p>
 
         <div className="mt-6">
@@ -316,7 +318,7 @@ function DatosSolicitud({ area, vehiculo, onAtras, onEnviada }) {
         </div>
 
         <p className="mt-5">
-          Nos comprometemos a presentar la unidad en el taller de la Coordinación de Parque Vehicular a más tardar el{" "}
+          Nos comprometemos a presentar la unidad en el taller de la {tx.coordinacion} a más tardar el{" "}
           <span className="font-semibold">{fechaCorta(fechaLimite(new Date().toISOString()))}</span>, para su revisión y diagnóstico.
         </p>
 

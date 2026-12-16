@@ -9,6 +9,7 @@ import { autoTable } from "jspdf-autotable";
 import { MARGEN, aFecha, cantidad, logos, pie } from "./pdfComun";
 import { autorizaEn } from "./titular";
 import { fechaLimite } from "../config/espera";
+import { textos } from "./textos";
 
 const NEGRO = [0, 0, 0];
 const SOMBRA = [215, 215, 215]; // encabezados grises como en el papel
@@ -54,7 +55,7 @@ export async function descargarSolicitudPdf(p, ventana) {
 
   // ─── Encabezado ───
   await logos(doc); // incluye la línea amarilla bajo los logotipos
-  texto("MUNICIPIO DE ATLACOMULCO", ancho / 2, 37, { negrita: true, tam: 12, alinear: "center" });
+  texto(textos().municipio.toUpperCase(), ancho / 2, 37, { negrita: true, tam: 12, alinear: "center" });
   texto("SOLICITUD DE SERVICIO", ancho / 2, 42.5, { negrita: true, tam: 12, alinear: "center" });
 
   // ─── Lugar, fecha, hora y folio ───
@@ -62,7 +63,7 @@ export async function descargarSolicitudPdf(p, ventana) {
   const fechaTxt = fecha.toLocaleDateString("es-MX", { day: "numeric", month: "long", year: "numeric" });
   const horaTxt = fecha.toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" });
   y = 54;
-  texto(`Atlacomulco de Fabela, Méx., a ${fechaTxt}`, der, y, { alinear: "right" });
+  texto(`${textos().lugar}, a ${fechaTxt}`, der, y, { alinear: "right" });
   texto(`Hora: ${horaTxt}`, der, y + INTERLINEA, { alinear: "right" });
   if (p.folio) {
     texto(`Folio: ${p.folio}`, der, y + INTERLINEA * 2, { negrita: true, alinear: "right" });
@@ -123,7 +124,7 @@ export async function descargarSolicitudPdf(p, ventana) {
   if (p.fecha) {
     const limite = fechaLimite(p.fecha).toLocaleDateString("es-MX", { day: "numeric", month: "long", year: "numeric" });
     parrafo(
-      `Nos comprometemos a presentar la unidad en el taller de la Coordinación de Parque Vehicular a más tardar ` +
+      `Nos comprometemos a presentar la unidad en el taller de la ${textos().coordinacion} a más tardar ` +
       `el ${limite}, para su revisión y diagnóstico.`
     );
     y += 2;

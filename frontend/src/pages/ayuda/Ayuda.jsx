@@ -5,10 +5,11 @@ import DashboardLayout from "../../layouts/DashboardLayout";
 import { useAuth } from "../../context/AuthContext";
 import { menusForRole } from "../../config/menus";
 import { ROLES } from "../../config/roles";
+import { conTextos, useTextos } from "../../utils/textos";
 import {
   ClipboardPlus, Stethoscope, CheckCircle2, History, Car, Camera, ClipboardCheck, ClipboardList,
   DollarSign, Undo2, UserCog, Users, ChevronDown, LifeBuoy, Truck, Hammer, ShoppingCart, Package, UserCheck,
-  Image, Settings,
+  Image, Settings, Type,
 } from "lucide-react";
 
 const GUIA_MECANICO = [
@@ -133,7 +134,7 @@ const GUIA_AREA = [
     pasos: [
       "Al entrar ya estás en “Nueva solicitud”. Solo aparecen los vehículos de tu área.",
       "Elige el vehículo. Si dice “Solicitud pendiente” o “En servicio”, ya tiene una solicitud en curso y podrás hacer otra cuando concluya.",
-      "Se arma una carta dirigida al Coordinador de Parque Vehicular con los datos de la unidad.",
+      "Se arma una carta dirigida al titular de la {coordinacion} con los datos de la unidad.",
       "Describe la falla que presenta la unidad (ej. “hace ruido al frenar”).",
       "Escribe el nombre completo de quien solicita y pulsa “Enviar solicitud”. No lleva firma.",
     ],
@@ -263,7 +264,7 @@ const GUIA_SISTEMA = [
     icon: <UserCheck size={20} />,
     titulo: "Titular de la coordinación",
     pasos: [
-      "En Titular de la coordinación ves quién es el titular de la Coordinación de Parque Vehicular: a esa persona van dirigidas las solicitudes y aparece como quien autoriza en los formatos.",
+      "En Titular de la coordinación ves quién es el titular de la {coordinacion}: a esa persona van dirigidas las solicitudes y aparece como quien autoriza en los formatos.",
       "Si cambia el jefe, pulsa “Registrar nuevo titular”, escribe su nombre y desde qué fecha está a cargo.",
       "Si el nombre tiene un error de escritura, usa “Corregir nombre o cargo”. Si registraste a alguien por error, pulsa “Deshacer” en el historial.",
     ],
@@ -277,6 +278,16 @@ const GUIA_SISTEMA = [
       "Para cambiar una, pulsa “Cambiar imagen” y elige la imagen nueva.",
       "Si quieres regresar a la imagen original, pulsa “Restaurar original”.",
     ],
+  },
+  {
+    icon: <Type size={20} />,
+    titulo: "Textos institucionales",
+    pasos: [
+      "En Textos institucionales cambias el nombre del sistema, de la coordinación y del ayuntamiento, el periodo de la administración, los datos de contacto y el pie de página del inicio.",
+      "Escribe el texto nuevo y pulsa “Guardar cambios”. Se aplica en el inicio, el login, el menú, el aviso de privacidad y los formatos PDF.",
+      "Si te equivocas, pulsa “Usar el original” debajo del campo y guarda.",
+    ],
+    nota: "Los PDF que ya se descargaron no cambian; los que se generen desde ese momento usan los textos nuevos.",
   },
   {
     icon: <Settings size={20} />,
@@ -334,6 +345,7 @@ const PREGUNTAS = [
 
 export default function Ayuda() {
   const { role } = useAuth();
+  useTextos(); // vuelve a dibujar si cambian los textos institucionales ({coordinacion}...)
   const { menu, secondaryMenu } = menusForRole(role);
   const guia =
     role === ROLES.ADMIN ? GUIA_ADMIN
@@ -356,10 +368,10 @@ export default function Ayuda() {
                 <h2 className="text-base font-semibold text-slate-900">{g.titulo}</h2>
               </div>
               <ol className="mt-3 space-y-1.5 text-sm text-slate-600 list-disc pl-5 marker:text-slate-300">
-                {g.pasos.map((p) => <li key={p}>{p}</li>)}
+                {g.pasos.map((p) => <li key={p}>{conTextos(p)}</li>)}
               </ol>
               {g.nota && (
-                <p className="mt-3 text-xs text-slate-500 bg-slate-50 rounded-lg px-3 py-2">{g.nota}</p>
+                <p className="mt-3 text-xs text-slate-500 bg-slate-50 rounded-lg px-3 py-2">{conTextos(g.nota)}</p>
               )}
             </div>
           ))}
@@ -394,10 +406,10 @@ function Pregunta({ p, r }) {
         className="w-full flex items-center justify-between gap-3 px-5 py-3.5 text-left text-sm font-medium
                    text-slate-700 hover:bg-slate-50 transition"
       >
-        {p}
+        {conTextos(p)}
         <ChevronDown size={16} className={`text-slate-500 shrink-0 transition ${abierta ? "rotate-180" : ""}`} />
       </button>
-      {abierta && <p className="px-5 pb-4 -mt-1 text-sm text-slate-500">{r}</p>}
+      {abierta && <p className="px-5 pb-4 -mt-1 text-sm text-slate-500">{conTextos(r)}</p>}
     </li>
   );
 }

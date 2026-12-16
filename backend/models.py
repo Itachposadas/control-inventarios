@@ -995,6 +995,19 @@ class LogoSistema(db.Model):
         }
 
 
+class TextoSistema(db.Model):
+    """Texto institucional cambiado por el superusuario (ver textos.py). Si una
+    clave no tiene registro se usa su valor original."""
+    __tablename__ = "textos_sistema"
+
+    clave = db.Column(db.String(40), primary_key=True)
+    valor = db.Column(db.String(300), nullable=False, default="")
+    actualizado_por_id = db.Column(db.Integer, db.ForeignKey("usuarios.id"), nullable=True)
+    updated_at = db.Column(db.DateTime, default=utcnow, onupdate=utcnow)
+
+    actualizado_por = db.relationship("Usuario", foreign_keys=[actualizado_por_id])
+
+
 # ─── Configuración del sistema ───
 class ConfiguracionSistema(db.Model):
     """Una sola fila (id = 1) con el modo de funcionamiento. Operación interna:

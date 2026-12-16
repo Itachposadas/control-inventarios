@@ -8,6 +8,7 @@ import { jsPDF } from "jspdf";
 import { autoTable } from "jspdf-autotable";
 import { MARGEN, aFecha, cantidad, logos, pie } from "./pdfComun";
 import { autorizaEn } from "./titular";
+import { textos } from "./textos";
 
 const NEGRO = [0, 0, 0];
 const GRIS = [120, 120, 120];
@@ -58,8 +59,9 @@ export async function descargarDiagnosticoPdf(s, ventana) {
 
   // ─── Encabezado ───
   await logos(doc); // incluye la línea amarilla bajo los logotipos
-  texto("MUNICIPIO DE ATLACOMULCO", ancho / 2, 37, { tam: 12, alinear: "center" });
-  texto("PARQUE VEHICULAR", ancho / 2, 42.5, { tam: 12, alinear: "center" });
+  const tx = textos();
+  texto(tx.municipio.toUpperCase(), ancho / 2, 37, { tam: 12, alinear: "center" });
+  texto(tx.coordinacion.toUpperCase(), ancho / 2, 42.5, { tam: 12, alinear: "center" });
   texto("“DICTAMEN”", ancho / 2, 48, { tam: 12, alinear: "center" });
   doc.setFont(FUENTE, "normal");
   doc.setFontSize(8.5);
@@ -81,13 +83,13 @@ export async function descargarDiagnosticoPdf(s, ventana) {
   doc.setFont(FUENTE, "bold");
   doc.setFontSize(10.5);
   const anchos = {
-    a: doc.getTextWidth("Atlacomulco, México a "),
+    a: doc.getTextWidth(`${tx.municipio_corto}, México a `),
     de: doc.getTextWidth(" de "),
     punto: doc.getTextWidth("."),
   };
   const hueco = { dia: 12, mes: 22, anio: 14 };
   let x = der - (anchos.a + hueco.dia + anchos.de + hueco.mes + anchos.de + hueco.anio + anchos.punto);
-  x = tramo("Atlacomulco, México a ", x);
+  x = tramo(`${tx.municipio_corto}, México a `, x);
   [["dia", dia], ["mes", mes], ["anio", anio]].forEach(([k, val], i) => {
     linea(x, y + 0.8, x + hueco[k], y + 0.8, 0.25);
     texto(val, x + hueco[k] / 2, y - 0.3, { negrita: false, alinear: "center" });

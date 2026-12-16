@@ -7,6 +7,7 @@ import { jsPDF } from "jspdf";
 import { autoTable } from "jspdf-autotable";
 import { TINTA, GRIS, MARGEN, fechaLarga, logos, pie } from "./pdfComun";
 import { autorizaEn } from "./titular";
+import { textos } from "./textos";
 
 const NEGRO = [15, 23, 42];
 
@@ -27,7 +28,7 @@ export async function descargarEntregaPdf(s, ventana) {
   doc.setFont("helvetica", "bold");
   doc.setTextColor(...NEGRO);
   doc.setFontSize(11);
-  doc.text("COORDINACIÓN DEL PARQUE VEHICULAR", ancho / 2, 36, { align: "center" });
+  doc.text(textos().coordinacion.toUpperCase(), ancho / 2, 36, { align: "center" });
   doc.text("ENTREGA DE VEHÍCULO Y/O MAQUINARIA REPARADA", ancho / 2, 41.5, { align: "center" });
   doc.setFont("helvetica", "normal");
   doc.setFontSize(8.5);

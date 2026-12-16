@@ -11,12 +11,13 @@ import { MarcaAgua } from "../components/ui";
 import EncabezadoPublico from "../components/publico/EncabezadoPublico";
 import PiePublico from "../components/publico/PiePublico";
 import ConsultaFolio from "../components/publico/ConsultaFolio";
+import { conTextos, useTextos } from "../utils/textos";
 
 const PASOS = [
   {
     icono: <KeyRound size={22} />,
     titulo: "Ingreso con la cuenta del área",
-    texto: "Cada área cuenta con un usuario propio, asignado por la Coordinación de Parque Vehicular.",
+    texto: "Cada área cuenta con un usuario propio, asignado por la {coordinacion}.",
   },
   {
     icono: <ClipboardList size={22} />,
@@ -36,6 +37,7 @@ const PASOS = [
 ];
 
 export default function Inicio() {
+  const tx = useTextos();
   const navigate = useNavigate();
   const [consultando, setConsultando] = useState(false);
   const { hash } = useLocation();
@@ -74,11 +76,11 @@ export default function Inicio() {
             <p className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10
                           px-3 sm:px-3.5 py-1.5 text-xs font-semibold tracking-wide">
               <Building2 size={14} className="text-white/80" />
-              Gobierno Municipal de Atlacomulco
+              {tx.gobierno}
             </p>
 
             <h1 className="mt-5 sm:mt-6 text-[2.1rem] sm:text-5xl font-bold leading-[1.08] tracking-tight text-balance">
-              Sistema de Control de Parque Vehicular
+              {tx.nombre_sistema}
             </h1>
             <div className="mx-auto mt-5 sm:mt-6 h-1 w-14 sm:w-16 rounded-full bg-white/70" />
 
@@ -86,7 +88,7 @@ export default function Inicio() {
               Solicitudes de servicio, seguimiento por folio y formatos del taller municipal en un solo lugar.
             </p>
             <p className="mt-3 text-[13px] sm:text-sm text-white/70 text-pretty">
-              Acceso exclusivo para el personal autorizado del H. Ayuntamiento de Atlacomulco.
+              Acceso exclusivo para el personal autorizado del {tx.ayuntamiento}.
             </p>
 
             {/* Ingresar (principal) y, para quien no tiene cuenta, consultar un folio */}
@@ -137,7 +139,7 @@ export default function Inicio() {
                   <span className="text-sm font-semibold text-slate-500 tabular-nums">Paso {i + 1}</span>
                 </div>
                 <h3 className="mt-5 text-base font-semibold text-slate-900">{p.titulo}</h3>
-                <p className="mt-2 text-sm text-slate-500 leading-relaxed">{p.texto}</p>
+                <p className="mt-2 text-sm text-slate-500 leading-relaxed">{conTextos(p.texto)}</p>
               </li>
             ))}
           </ol>
@@ -145,7 +147,7 @@ export default function Inicio() {
           <p className="mt-8 sm:mt-10 mx-auto max-w-2xl flex items-start sm:items-center sm:justify-center gap-2.5
                         rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm text-slate-600 text-pretty">
             <Info size={18} className="shrink-0 text-institucional" />
-            ¿Su área aún no cuenta con usuario? Solicítelo en la Coordinación de Parque Vehicular.
+            ¿Su área aún no cuenta con usuario? Solicítelo en la {tx.coordinacion}.
           </p>
         </div>
       </section>

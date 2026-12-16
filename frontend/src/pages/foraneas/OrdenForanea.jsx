@@ -20,6 +20,7 @@ import {
 } from "../../config/solicitudes";
 import { ArrowLeft, Loader2, Trash2, ExternalLink } from "lucide-react";
 import Logo from "../../components/ui/Logo";
+import { useTextos } from "../../utils/textos";
 
 
 function hoyISO() {
@@ -42,6 +43,7 @@ function formDesdeOrden(o) {
 }
 
 export default function OrdenForanea() {
+  const tx = useTextos();
   const { id } = useParams(); // "nueva" o el id de la orden
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
@@ -202,12 +204,12 @@ export default function OrdenForanea() {
           <div className="h-1.5 bg-institucional" />
           <div className="p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center gap-5">
             <div className="flex items-center gap-4 flex-1 min-w-0">
-              <Logo clave="ayuntamiento" alt="Municipio de Atlacomulco" className="h-14 w-auto object-contain shrink-0" />
+              <Logo clave="ayuntamiento" alt={tx.municipio} className="h-14 w-auto object-contain shrink-0" />
               <div className="min-w-0">
                 <h2 className="text-lg sm:text-xl font-semibold text-slate-800 tracking-tight leading-tight">
                   ORDEN DE REPARACIÓN EN TALLER FORÁNEO
                 </h2>
-                <p className="text-sm font-medium text-institucional">Municipio de Atlacomulco</p>
+                <p className="text-sm font-medium text-institucional">{tx.municipio}</p>
                 <p className="mt-1 text-xs text-slate-500">
                   {orden?.folio && <span className="font-mono font-semibold text-slate-700 mr-2">{orden.folio}</span>}
                   Ingreso a taller{" "}

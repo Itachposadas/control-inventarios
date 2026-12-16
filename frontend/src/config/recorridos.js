@@ -30,8 +30,10 @@ const MENU = {
   "/sistema": "Cómo está configurado el sistema y acceso a cada apartado.",
   "/sistema/usuarios": "Cuentas del sistema: crear, desactivar, desbloquear o asignar una contraseña nueva.",
   "/sistema/coordinacion":
-    "Titular de la Coordinación de Parque Vehicular: a quien van dirigidas las cartas y quien autoriza en los formatos.",
+    "Titular de la {coordinacion}: a quien van dirigidas las cartas y quien autoriza en los formatos.",
   "/sistema/logos": "Logotipos que aparecen en las pantallas y en los PDF.",
+  "/sistema/textos":
+    "Nombres de la coordinación y del ayuntamiento, datos de contacto y pie de página del inicio.",
   "/sistema/configuracion":
     "Modo de funcionamiento: operación normal u operación interna, en la que solo administración y coordinación usan el sistema.",
   "/sistema/mi-cuenta": "Tus datos y el cambio de tu contraseña.",
@@ -490,6 +492,29 @@ const LOGOTIPOS = [
   },
 ];
 
+const TEXTOS = [
+  {
+    el: t("textos-nombres"),
+    titulo: "Nombres",
+    texto: "Cómo se llaman el sistema, la coordinación y el ayuntamiento. Se cambian en todas las pantallas y en los PDF.",
+  },
+  {
+    el: t("textos-contacto"),
+    titulo: "Datos de contacto",
+    texto: "Dirección y teléfonos del pie de los formatos y de las órdenes de compra.",
+  },
+  {
+    el: t("textos-pie"),
+    titulo: "Pie de página del inicio",
+    texto: "Un texto adicional para el final de la página de inicio. Abajo ves cómo queda antes de guardar.",
+  },
+  {
+    el: t("guardar"),
+    titulo: "Guardar",
+    texto: "Los cambios se aplican al guardar. Con “Usar el original” regresas cualquier texto a como estaba.",
+  },
+];
+
 const CONFIGURACION = [
   {
     el: t("modo"),
@@ -556,6 +581,7 @@ const RECORRIDOS = [
   ["/sistema", PANEL_SISTEMA],
   ["/sistema/coordinacion", COORDINACION],
   ["/sistema/logos", LOGOTIPOS],
+  ["/sistema/textos", TEXTOS],
   ["/sistema/configuracion", CONFIGURACION],
   [/^\/mecanico\/registro-directo(\/\d+)?$/, REGISTRO_DIRECTO],
   [/^\/admin\/solicitudes\/\d+$/, SERVICIO],

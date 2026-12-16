@@ -15,7 +15,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 from extensions import db
 from models import Usuario, utcnow, ROLES, modo_interno_activo
 from auth_utils import (
-    role_required, get_current_user, crear_token, inicio_de_sesion, SESION_MAXIMA_SEG, MSG_MODO_INTERNO,
+    role_required, get_current_user, crear_token, inicio_de_sesion, SESION_MAXIMA_SEG, msg_modo_interno,
 )
 from seguridad import error_password, MAX_INTENTOS, TIEMPO_BLOQUEO
 import limites
@@ -109,7 +109,7 @@ def login():
 
     # Operación interna: solo administración y parque vehicular entran
     if user.role == "area" and modo_interno_activo():
-        return jsonify({"msg": MSG_MODO_INTERNO, "codigo": "modo_interno"}), 403
+        return jsonify({"msg": msg_modo_interno(), "codigo": "modo_interno"}), 403
 
     limites.olvidar(fallos_clave)
     user.intentos_fallidos = 0

@@ -14,7 +14,8 @@ import { ordenesCompraApi, ESTADO_ORDEN } from "../../api/ordenesCompra";
 import { ADMIN_MENU, ADMIN_SECONDARY_MENU } from "../../config/menus";
 import { formatFecha, formatMoneda } from "../../config/solicitudes";
 import { descargarOrdenCompraPdf } from "../../utils/pdfs";
-import { DATOS_CLIENTE } from "../../config/ordenCompra";
+import { datosCliente } from "../../config/ordenCompra";
+import { useTextos } from "../../utils/textos";
 import { Inbox, CarFront, Building2, Wrench, FileDown, ClipboardCheck, Save } from "lucide-react";
 import Esqueleto from "../../components/ui/Esqueleto";
 
@@ -168,6 +169,7 @@ export default function OrdenesCompra() {
 
 // Proveedor, precios unitarios, IVA y adicionales. El importe, subtotal y total se calculan solos.
 function AtenderOrden({ orden, onClose, onGuardada, onAtendida }) {
+  const cliente = datosCliente(useTextos());
   const [proveedor, setProveedor] = useState({
     nombre: orden.proveedor?.nombre || "",
     direccion: orden.proveedor?.direccion || "",
@@ -253,15 +255,15 @@ function AtenderOrden({ orden, onClose, onGuardada, onAtendida }) {
           </div>
         </div>
 
-        {/* Siempre los mismos: los del municipio (no se editan) */}
+        {/* Siempre los mismos: los del municipio (los cambia el superusuario en Textos institucionales) */}
         <div>
           <h4 className="text-sm font-semibold text-slate-800 mb-3">Datos del cliente</h4>
           <dl className="grid grid-cols-1 sm:grid-cols-2 gap-px rounded-xl border border-slate-200 bg-slate-200 overflow-hidden text-sm">
             {[
-              ["Nombre", DATOS_CLIENTE.nombre],
-              ["Dirección", DATOS_CLIENTE.direccion],
-              ["Municipio", DATOS_CLIENTE.municipio],
-              ["Teléfono", DATOS_CLIENTE.telefono],
+              ["Nombre", cliente.nombre],
+              ["Dirección", cliente.direccion],
+              ["Municipio", cliente.municipio],
+              ["Teléfono", cliente.telefono],
             ].map(([etiqueta, valor]) => (
               <div key={etiqueta} className="bg-slate-50 px-3 py-2">
                 <dt className="text-xs font-semibold text-slate-500">{etiqueta}</dt>

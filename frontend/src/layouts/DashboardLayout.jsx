@@ -9,6 +9,7 @@ import { precargar } from "../config/pantallas";
 import { useAuth } from "../context/AuthContext";
 import { ROLES } from "../config/roles";
 import { useModoInterno } from "../hooks/useModoInterno";
+import { useTextos } from "../utils/textos";
 
 // La franja de "Operación interna activa" se ve solo unos minutos desde que
 // aparece por primera vez (en esta pestaña); al volver a activarse el modo, se
@@ -50,6 +51,7 @@ export default function DashboardLayout({
 }) {
   const navigate = useNavigate();
   const location = useLocation();
+  const tx = useTextos();
   const { role } = useAuth();
   // Operación interna: las opciones "soloModoInterno" solo se ven en ese modo y
   // las "soloModoNormal" (solicitudes de las áreas, evidencia fotográfica) se ocultan
@@ -107,10 +109,10 @@ export default function DashboardLayout({
           <span aria-hidden className="h-10 w-1 rounded-full bg-institucional shrink-0" />
           <div className="min-w-0">
             <p className="text-[13px] text-institucional font-semibold leading-tight">
-              Coordinación de Parque Vehicular
+              {tx.coordinacion}
             </p>
             <p className="mt-0.5 text-xs text-slate-500 leading-tight truncate">
-              Atlacomulco
+              {tx.municipio_corto}
             </p>
           </div>
         </div>

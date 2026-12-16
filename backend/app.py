@@ -22,6 +22,7 @@ from routes.almacen import almacen_bp
 from routes.coordinacion import coordinacion_bp, cargar_titular_inicial
 from routes.logos import logos_bp
 from routes.configuracion import configuracion_bp
+from routes.textos import textos_bp
 import validacion
 import vigencia
 
@@ -308,6 +309,7 @@ def create_app():
     app.register_blueprint(coordinacion_bp)
     app.register_blueprint(logos_bp)
     app.register_blueprint(configuracion_bp)
+    app.register_blueprint(textos_bp)
 
     # Crea las tablas y columnas que falten al arrancar (no modifica ni borra
     # lo que ya existe). Con MIGRAR_AL_ARRANCAR=0 no se hace aquí: las

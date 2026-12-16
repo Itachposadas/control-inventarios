@@ -1,12 +1,12 @@
 // src/config/ordenCompra.js
-// Datos fijos del formato del municipio: "Datos del cliente" de toda orden de compra
-// (se muestran al atenderla y en el PDF; no se editan)
-export const DATOS_CLIENTE = {
-  nombre: "Municipio de Atlacomulco",
-  direccion: "Palacio Municipal s/n Col. Centro",
-  municipio: "Atlacomulco de Fabela, Méx. C.P. 50450",
-  telefono: "(712) 1220333, 01220200",
-};
+// "Datos del cliente" de toda orden de compra (se muestran al atenderla y en el
+// PDF). Salen de los textos institucionales que cambia el superusuario.
+export const datosCliente = (t) => ({
+  nombre: t.municipio,
+  direccion: t.direccion,
+  municipio: `${t.localidad} C.P. ${t.codigo_postal}`,
+  telefono: t.telefono,
+});
 
 // Titular original: solo se usa si no se pudo consultar al servidor.
 // El vigente lo registra administración en "Coordinación" (ver utils/titular.js).

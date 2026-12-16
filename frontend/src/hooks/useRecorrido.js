@@ -7,6 +7,7 @@ import { driver } from "driver.js";
 import "driver.js/dist/driver.css";
 import { useAuth } from "../context/AuthContext";
 import { INICIO, claveDePantalla, recorridoDePantalla, recorridoGeneral } from "../config/recorridos";
+import { conTextos } from "../utils/textos";
 
 // Espera a que la pantalla cargue sus datos antes de arrancar solo
 const REVISAR_MS = 400;
@@ -44,7 +45,7 @@ export function useRecorrido(pathname, menu, secundario) {
       const d = driver({
         steps: pasos.map((p) => ({
           element: p.el,
-          popover: { title: p.titulo, description: p.texto },
+          popover: { title: conTextos(p.titulo), description: conTextos(p.texto) },
         })),
         animate: !reducir,
         smoothScroll: !reducir,

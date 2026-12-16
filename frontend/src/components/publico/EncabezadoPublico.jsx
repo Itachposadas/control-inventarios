@@ -9,6 +9,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { LogIn, Menu, X, ChevronRight, Search } from "lucide-react";
 import Logo from "../ui/Logo";
 import ConsultaFolio from "./ConsultaFolio";
+import { useTextos } from "../../utils/textos";
 
 const ENLACES = [
   { to: "/#como-funciona", label: "Cómo funciona" },
@@ -22,6 +23,7 @@ const ENLACE = `subrayado [--subrayado-margen:0.875rem] hidden lg:inline-flex wh
                 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-institucional/30`;
 
 export default function EncabezadoPublico() {
+  const tx = useTextos();
   const navigate = useNavigate();
   const { pathname, hash } = useLocation();
   const [abierto, setAbierto] = useState(false);
@@ -60,16 +62,16 @@ export default function EncabezadoPublico() {
           <Link to="/" className="flex items-center gap-3.5 min-w-0 mr-auto">
             <Logo
               clave="ayuntamiento"
-              alt="H. Ayuntamiento de Atlacomulco"
+              alt={tx.ayuntamiento}
               className="h-8 sm:h-[38px] w-auto object-contain shrink-0"
             />
             <span aria-hidden className="hidden sm:block w-px h-[30px] bg-slate-200 shrink-0" />
             <span className="hidden sm:block min-w-0">
               <span className="block text-sm font-bold tracking-tight text-slate-900 leading-tight truncate">
-                Sistema de Control de Parque Vehicular
+                {tx.nombre_sistema}
               </span>
               <span className="block text-xs font-medium text-institucional truncate">
-                H. Ayuntamiento de Atlacomulco
+                {tx.ayuntamiento}
               </span>
             </span>
           </Link>
@@ -142,8 +144,8 @@ export default function EncabezadoPublico() {
           >
             {/* En celular el nombre del sistema no cabe en la barra: va aquí */}
             <p className="sm:hidden px-4 pt-2.5 pb-3 border-b border-slate-100 mb-1">
-              <span className="block text-sm font-bold text-slate-900">Sistema de Control de Parque Vehicular</span>
-              <span className="block text-xs font-medium text-institucional">H. Ayuntamiento de Atlacomulco</span>
+              <span className="block text-sm font-bold text-slate-900">{tx.nombre_sistema}</span>
+              <span className="block text-xs font-medium text-institucional">{tx.ayuntamiento}</span>
             </p>
             {ENLACES.map((e) => (
               <Link

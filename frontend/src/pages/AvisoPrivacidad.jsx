@@ -6,6 +6,7 @@ import { useEffect } from "react";
 import { TriangleAlert } from "lucide-react";
 import EncabezadoPublico from "../components/publico/EncabezadoPublico";
 import PiePublico from "../components/publico/PiePublico";
+import { useTextos } from "../utils/textos";
 
 const ACTUALIZACION = "22 de octubre de 2026";
 
@@ -15,6 +16,7 @@ const Pendiente = ({ children }) => (
 );
 
 export default function AvisoPrivacidad() {
+  const tx = useTextos();
   useEffect(() => {
     window.scrollTo(0, 0);
   }, []);
@@ -29,20 +31,20 @@ export default function AvisoPrivacidad() {
             <TriangleAlert size={18} className="shrink-0 mt-0.5" />
             <p>
               <b>Borrador.</b> Este aviso está pendiente de revisión y aprobación por la Unidad de
-              Transparencia del H. Ayuntamiento de Atlacomulco. Los datos entre corchetes están por confirmar.
+              Transparencia del {tx.ayuntamiento}. Los datos entre corchetes están por confirmar.
             </p>
           </div>
 
           <div className="mt-8 bg-white rounded-lg border border-slate-200 p-6 sm:p-10">
             <h1 className="text-3xl font-bold tracking-tight text-slate-900">Aviso de privacidad integral</h1>
-            <p className="mt-2 text-sm text-slate-500">Sistema de Control de Parque Vehicular · Última actualización: {ACTUALIZACION}</p>
+            <p className="mt-2 text-sm text-slate-500">{tx.nombre_sistema} · Última actualización: {ACTUALIZACION}</p>
 
             <div className="mt-8 space-y-8 text-[15px] leading-relaxed text-slate-700">
               <Seccion titulo="1. Responsable del tratamiento">
                 <p>
-                  El H. Ayuntamiento de Atlacomulco, Estado de México, por conducto de la Coordinación de Parque
-                  Vehicular, con domicilio en <Pendiente>domicilio de la Coordinación</Pendiente>, es el responsable
-                  del tratamiento de los datos personales que se recaban en el Sistema de Control de Parque Vehicular.
+                  El {tx.ayuntamiento}, Estado de México, por conducto de la {tx.coordinacion}, con domicilio
+                  en <Pendiente>domicilio de la Coordinación</Pendiente>, es el responsable del tratamiento de los
+                  datos personales que se recaban en el {tx.nombre_sistema}.
                 </p>
               </Seccion>
 
@@ -95,7 +97,7 @@ export default function AvisoPrivacidad() {
               <Seccion titulo="7. Derechos ARCO">
                 <p>
                   Usted puede ejercer sus derechos de acceso, rectificación, cancelación y oposición (ARCO), así como
-                  la portabilidad de sus datos, ante la Unidad de Transparencia del H. Ayuntamiento de Atlacomulco,
+                  la portabilidad de sus datos, ante la Unidad de Transparencia del {tx.ayuntamiento},
                   ubicada en <Pendiente>domicilio de la Unidad de Transparencia</Pendiente>, teléfono{" "}
                   <Pendiente>teléfono</Pendiente>, correo <Pendiente>correo electrónico</Pendiente>, o por medio de la
                   Plataforma Nacional de Transparencia.

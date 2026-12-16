@@ -7,7 +7,8 @@
 import { jsPDF } from "jspdf";
 import { autoTable } from "jspdf-autotable";
 import { MARGEN, pesos, aFecha, cantidad, logos, pie } from "./pdfComun";
-import { DATOS_CLIENTE } from "../config/ordenCompra";
+import { datosCliente } from "../config/ordenCompra";
+import { textos } from "./textos";
 import { autorizaEn } from "./titular";
 
 const NEGRO = [0, 0, 0];
@@ -117,12 +118,13 @@ export async function descargarOrdenCompraPdf(o, ventana) {
   campo("Dirección:", p.direccion, MARGEN + 1.5, yy(3), corte - MARGEN - 3);
   campo("Teléfono:", p.telefono, MARGEN + 1.5, yy(4), corte - MARGEN - 3);
 
+  const cliente = datosCliente(textos());
   [
     ["Datos del Cliente:", ""],
-    ["Nombre:", DATOS_CLIENTE.nombre],
-    ["Dirección:", DATOS_CLIENTE.direccion],
-    ["Municipio:", DATOS_CLIENTE.municipio],
-    ["Teléfono:", DATOS_CLIENTE.telefono],
+    ["Nombre:", cliente.nombre],
+    ["Dirección:", cliente.direccion],
+    ["Municipio:", cliente.municipio],
+    ["Teléfono:", cliente.telefono],
   ].forEach(([e, val], i) => {
     texto(e, corte + 1.5, yy(i));
     if (val) texto(val, corte + 1.5 + doc.getTextWidth(e) + 1.5, yy(i));

@@ -8,8 +8,10 @@
 import { createPortal } from "react-dom";
 import { INSTITUCIONAL } from "../../config/colors";
 import { useLogo } from "../../utils/logos";
+import { useTextos } from "../../utils/textos";
 
 export default function PantallaTransicion({ texto, detalle }) {
+  const tx = useTextos();
   const trazo = useLogo("marca_agua");
   const mascara = {
     maskImage: `url("${trazo}")`,
@@ -88,7 +90,7 @@ export default function PantallaTransicion({ texto, detalle }) {
         </p>
       )}
       <p className="absolute bottom-6 text-xs" style={{ color: "rgba(255,255,255,0.6)" }}>
-        Coordinación de Parque Vehicular · Atlacomulco
+        {tx.coordinacion} · {tx.municipio_corto}
       </p>
     </div>,
     document.body

@@ -11,6 +11,7 @@ import { Alerta, Boton, Field, Section, inputClass } from "../../../components/u
 import { SISTEMA_MENU, SISTEMA_SECONDARY_MENU } from "../../../config/menus";
 import { coordinacionApi } from "../../../api/coordinacion";
 import { cargarTitulares, titularEn } from "../../../utils/titular";
+import { useTextos } from "../../../utils/textos";
 
 const CARGO = "Coordinador de Parque Vehicular";
 const hoy = () => new Date().toLocaleDateString("en-CA");
@@ -19,6 +20,7 @@ const fechaTexto = (dia) =>
   new Date(`${dia}T12:00:00`).toLocaleDateString("es-MX", { day: "2-digit", month: "long", year: "numeric" });
 
 export default function Coordinacion() {
+  const tx = useTextos();
   const [titulares, setTitulares] = useState(null);
   const [error, setError] = useState("");
   const [aviso, setAviso] = useState("");
@@ -69,7 +71,7 @@ export default function Coordinacion() {
       menu={SISTEMA_MENU}
       secondaryMenu={SISTEMA_SECONDARY_MENU}
       title="Coordinación"
-      subtitle="Titular de la Coordinación de Parque Vehicular"
+      subtitle={`Titular de la ${tx.coordinacion}`}
     >
       <div className="max-w-3xl space-y-5">
         {error && <Alerta icono={<AlertCircle size={16} />}>{error}</Alerta>}

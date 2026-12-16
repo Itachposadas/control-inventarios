@@ -55,6 +55,7 @@ const Almacen = lazy(PANTALLAS.Almacen);
 const SistemaPanel = lazy(PANTALLAS.SistemaPanel);
 const Coordinacion = lazy(PANTALLAS.Coordinacion);
 const Logotipos = lazy(PANTALLAS.Logotipos);
+const Textos = lazy(PANTALLAS.Textos);
 const Configuracion = lazy(PANTALLAS.Configuracion);
 // Registro directo de parque vehicular en operación interna
 const RegistroDirecto = lazy(PANTALLAS.RegistroDirecto);
@@ -114,6 +115,7 @@ export default function App() {
           <Route path="/sistema/usuarios/:id" element={solo([SUPERUSUARIO], <UsuarioDetail />)} />
           <Route path="/sistema/coordinacion" element={solo([SUPERUSUARIO], <Coordinacion />)} />
           <Route path="/sistema/logos" element={solo([SUPERUSUARIO], <Logotipos />)} />
+          <Route path="/sistema/textos" element={solo([SUPERUSUARIO], <Textos />)} />
           <Route path="/sistema/configuracion" element={solo([SUPERUSUARIO], <Configuracion />)} />
           <Route path="/sistema/mi-cuenta" element={solo([SUPERUSUARIO], <MiCuenta />)} />
           <Route path="/sistema/ayuda" element={solo([SUPERUSUARIO], <Ayuda />)} />

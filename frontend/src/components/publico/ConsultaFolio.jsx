@@ -15,6 +15,7 @@ import { DIAS_LIMITE, fechaCorta, plazoDe, textoVence } from "../../config/esper
 import { fechaHora } from "../../utils/formato";
 import Dato from "../ui/Dato";
 import { Boton } from "../ui";
+import { useTextos } from "../../utils/textos";
 
 export default function ConsultaFolio({ onClose }) {
   const [folio, setFolio] = useState("");
@@ -87,6 +88,7 @@ export default function ConsultaFolio({ onClose }) {
 }
 
 function Resultado({ p }) {
+  const tx = useTextos();
   const etapa = etapaDe(p);
   const { texto, tono } = situacion(p);
 
@@ -103,8 +105,8 @@ function Resultado({ p }) {
 
       {p.servicio?.listo && (
         <Alerta tipo="exito" className="mt-4" icono={<CheckCircle2 size={16} />}>
-          <span className="font-semibold">La unidad está lista.</span> La reparación terminó; puede recogerse en la
-          Coordinación de Parque Vehicular.
+          <span className="font-semibold">La unidad está lista.</span> La reparación terminó; puede recogerse en la{" "}
+          {tx.coordinacion}.
         </Alerta>
       )}
 

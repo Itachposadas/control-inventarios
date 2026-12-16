@@ -5,7 +5,7 @@ import {
   LayoutDashboard, Car, Users, BarChart3,
   UserCog, HelpCircle,
   Wrench, History, Camera, Truck, Hammer, Inbox, Plus, ListChecks, ShoppingCart, Package, UserCheck, Image,
-  Settings, ClipboardPen,
+  Settings, ClipboardPen, Type,
 } from "lucide-react";
 import { ROLES } from "./roles";
 
@@ -70,6 +70,8 @@ export const SISTEMA_MENU = [
   { label: "Titular de la coordinación", to: "/sistema/coordinacion", icon: <UserCheck size={18} /> },
   // Logos de las pantallas y de los PDF (por si cambia la imagen institucional)
   { label: "Logotipos", to: "/sistema/logos", icon: <Image size={18} /> },
+  // Nombres, datos de contacto y pie de página (inicio, login, menú, PDF)
+  { label: "Textos institucionales", to: "/sistema/textos", icon: <Type size={18} /> },
   // Modo de funcionamiento: operación normal u operación interna
   { label: "Modo de operación", to: "/sistema/configuracion", icon: <Settings size={18} /> },
 ];

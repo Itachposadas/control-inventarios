@@ -7,6 +7,7 @@ import { autoTable } from "jspdf-autotable";
 import { TIPO_LABEL } from "../config/solicitudes";
 import { etiquetaMes, moneda, fechaCorta } from "../config/reportes";
 import { MARGEN, logos } from "./pdfComun";
+import { textos } from "./textos";
 
 const NEGRO = [0, 0, 0];
 const TEXTO = [33, 33, 33];
@@ -40,8 +41,8 @@ export async function descargarReportePdf(reporte, ventana) {
 
   // ─── Encabezado ───
   await logos(doc); // incluye la línea amarilla bajo los logotipos
-  texto("MUNICIPIO DE ATLACOMULCO", ancho / 2, 37.5, { negrita: true, tam: 10, alinear: "center" });
-  texto("COORDINACIÓN DE PARQUE VEHICULAR", ancho / 2, 42.5, { tam: 9, color: GRIS, alinear: "center" });
+  texto(textos().municipio.toUpperCase(), ancho / 2, 37.5, { negrita: true, tam: 10, alinear: "center" });
+  texto(textos().coordinacion.toUpperCase(), ancho / 2, 42.5, { tam: 9, color: GRIS, alinear: "center" });
   texto("REPORTE DE MANTENIMIENTO VEHICULAR", ancho / 2, 50, { negrita: true, tam: 14, color: NEGRO, alinear: "center" });
 
   // Datos del reporte en un recuadro de tres columnas
@@ -252,7 +253,7 @@ export async function descargarReportePdf(reporte, ventana) {
   for (let i = 1; i <= paginas; i++) {
     doc.setPage(i);
     linea(MARGEN, alto - 13, der, alto - 13, 0.3);
-    texto("Coordinación de Parque Vehicular · Municipio de Atlacomulco", MARGEN, alto - 8.5, { tam: 7.5, color: GRIS });
+    texto(`${textos().coordinacion} · ${textos().municipio}`, MARGEN, alto - 8.5, { tam: 7.5, color: GRIS });
     texto(`Página ${i} de ${paginas}`, der, alto - 8.5, { tam: 7.5, color: GRIS, alinear: "right" });
   }
 

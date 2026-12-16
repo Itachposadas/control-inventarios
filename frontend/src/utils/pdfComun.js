@@ -8,6 +8,8 @@ export const MARGEN = 15;
 export const AMARILLO = [242, 218, 150]; // amarillo crema: línea bajo los logotipos de todos los PDF
 
 import { urlLogo, esPersonalizado } from "./logos";
+import { textos } from "./textos";
+import { piePdf } from "../config/textos";
 
 export const pesos = (n) => Number(n || 0).toLocaleString("es-MX", { style: "currency", currency: "MXN" });
 import { aFecha } from "./formato";
@@ -78,7 +80,7 @@ export function pie(doc) {
     doc.setFontSize(7.5);
     doc.setTextColor(...GRIS);
     doc.text(
-      "Palacio Municipal S/n, Col. Centro, Atlacomulco de Fabela, Estado de México. C. P. 50450, Tel. /Fax: (712)1220333, 7122020200",
+      piePdf(textos()),
       ancho / 2, alto - 10, { align: "center" }
     );
     doc.setFontSize(6.5);

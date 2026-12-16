@@ -27,6 +27,7 @@ import {
 import { nombreVehiculo } from "../../utils/vehiculo";
 import { fechaHora, normalizar } from "../../utils/formato";
 import Dato from "../../components/ui/Dato";
+import { useTextos } from "../../utils/textos";
 
 
 const FILTROS = [
@@ -144,6 +145,7 @@ export default function Seguimiento() {
 /* ───── Una solicitud ───── */
 
 function Tarjeta({ p, primera }) {
+  const tx = useTextos();
   const v = p.vehiculo || {};
   const etapa = etapaDe(p);
   const { texto, tono } = situacion(p);
@@ -177,7 +179,7 @@ function Tarjeta({ p, primera }) {
         {p.servicio?.listo && (
           <Alerta tipo="exito" className="mt-4" icono={<CheckCircle2 size={16} />}>
             <span className="font-semibold">Tu vehículo está listo.</span> La reparación terminó; pasa a recogerlo
-            a la Coordinación de Parque Vehicular.
+            a la {tx.coordinacion}.
           </Alerta>
         )}
 

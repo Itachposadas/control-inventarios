@@ -35,8 +35,10 @@ def inicio_de_sesion():
 
 
 # Aviso para las cuentas de área mientras el sistema está en operación interna
-MSG_MODO_INTERNO = ("El acceso de las áreas está suspendido temporalmente. "
-                    "Para reportar una falla acude a la Coordinación de Parque Vehicular.")
+def msg_modo_interno():
+    from textos import texto
+    return ("El acceso de las áreas está suspendido temporalmente. "
+            f"Para reportar una falla acude a la {texto('coordinacion')}.")
 
 # Lo único que puede hacer una cuenta con contraseña temporal: cambiarla
 PERMITIDO_SIN_CAMBIAR_PASSWORD = {"auth.me", "auth.renovar", "auth.cambiar_password"}
@@ -69,7 +71,7 @@ def role_required(*roles):
             # Operación interna: las cuentas de área no pueden usar el sistema
             # (401 → el frontend cierra la sesión y muestra el aviso)
             if user.role == "area" and modo_interno_activo():
-                return jsonify({"msg": MSG_MODO_INTERNO, "codigo": "modo_interno"}), 401
+                return jsonify({"msg": msg_modo_interno(), "codigo": "modo_interno"}), 401
             if user.role not in roles:
                 return jsonify({"msg": "No tienes permiso para esta acción"}), 403
             if user.debe_cambiar_password and request.endpoint not in PERMITIDO_SIN_CAMBIAR_PASSWORD:
