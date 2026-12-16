@@ -1,10 +1,12 @@
 // src/components/solicitudes/Badges.jsx
 import { ESTADO_STYLES, PRIORIDAD_STYLES } from "../../config/colors";
-import { ESTADO_LABEL, PRIORIDAD_LABEL } from "../../config/solicitudes";
+import { ESTADO_LABEL, ESTADO_DIRECTO_LABEL, PRIORIDAD_LABEL } from "../../config/solicitudes";
 import { Insignia } from "../ui";
 
-export function EstadoBadge({ estado }) {
-  return <Insignia tono={ESTADO_STYLES[estado] || "gris"}>{ESTADO_LABEL[estado] || estado}</Insignia>;
+// modalidad "directa": el registro directo nombra el estado de la unidad
+export function EstadoBadge({ estado, modalidad }) {
+  const label = (modalidad === "directa" && ESTADO_DIRECTO_LABEL[estado]) || ESTADO_LABEL[estado] || estado;
+  return <Insignia tono={ESTADO_STYLES[estado] || "gris"}>{label}</Insignia>;
 }
 
 export function PrioridadBadge({ prioridad }) {

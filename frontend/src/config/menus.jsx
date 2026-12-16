@@ -5,6 +5,7 @@ import {
   LayoutDashboard, Car, Users, BarChart3,
   UserCog, HelpCircle,
   Wrench, History, Camera, Truck, Hammer, Inbox, Plus, ListChecks, ShoppingCart, Package, UserCheck, Image,
+  Settings, ClipboardPen,
 } from "lucide-react";
 import { ROLES } from "./roles";
 
@@ -13,7 +14,8 @@ import { ROLES } from "./roles";
 // y el historial desde Vehículos
 export const ADMIN_MENU = [
   { label: "Panel de control", to: "/admin", icon: <LayoutDashboard size={18} /> },
-  { label: "Solicitudes", to: "/admin/solicitudes-areas", icon: <Inbox size={18} /> },
+  // En operación interna las áreas no envían solicitudes: se oculta (soloModoNormal)
+  { label: "Solicitudes", to: "/admin/solicitudes-areas", icon: <Inbox size={18} />, soloModoNormal: true },
   // Órdenes de compra que manda parque vehicular después del diagnóstico
   { label: "Órdenes de compra", to: "/admin/ordenes-compra", icon: <ShoppingCart size={18} /> },
   { label: "Vehículos", to: "/admin/vehiculos", icon: <Car size={18} /> },
@@ -25,6 +27,8 @@ export const ADMIN_MENU = [
   { label: "Coordinación", to: "/admin/coordinacion", icon: <UserCheck size={18} /> },
   // Logos de las pantallas y de los PDF (por si cambia la imagen institucional)
   { label: "Logotipos", to: "/admin/logos", icon: <Image size={18} /> },
+  // Modo de funcionamiento: operación normal u operación interna
+  { label: "Configuración del sistema", to: "/admin/configuracion", icon: <Settings size={18} /> },
 ];
 
 export const ADMIN_SECONDARY_MENU = [
@@ -36,9 +40,12 @@ export const ADMIN_SECONDARY_MENU = [
 export const MECANICO_MENU = [
   { label: "Inicio", to: "/mecanico", icon: <LayoutDashboard size={18} /> },
   // El mecánico ya no consulta el catálogo: atiende las solicitudes de las áreas
-  { label: "Solicitudes", to: "/mecanico/solicitudes-areas", icon: <Inbox size={18} /> },
+  { label: "Solicitudes", to: "/mecanico/solicitudes-areas", icon: <Inbox size={18} />, soloModoNormal: true },
+  // Solo aparece en operación interna (DashboardLayout la oculta en la normal)
+  { label: "Registro directo", to: "/mecanico/registro-directo", icon: <ClipboardPen size={18} />, soloModoInterno: true },
   { label: "Mis reparaciones", to: "/mecanico/reparaciones", icon: <Wrench size={18} /> },
-  { label: "Evidencia fotográfica", to: "/mecanico/evidencia", icon: <Camera size={18} /> },
+  // El registro directo no lleva fotos: en operación interna se oculta
+  { label: "Evidencia fotográfica", to: "/mecanico/evidencia", icon: <Camera size={18} />, soloModoNormal: true },
   { label: "Taller foráneo", to: "/mecanico/foraneo", icon: <Truck size={18} /> },
   { label: "Almacén", to: "/mecanico/almacen", icon: <Package size={18} /> },
   { label: "Préstamo de herramientas", to: "/mecanico/herramientas", icon: <Hammer size={18} /> },

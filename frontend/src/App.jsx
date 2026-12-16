@@ -53,6 +53,10 @@ const Almacen = lazy(PANTALLAS.Almacen);
 // Titular de la Coordinación de Parque Vehicular (solo admin)
 const Coordinacion = lazy(PANTALLAS.Coordinacion);
 const Logotipos = lazy(PANTALLAS.Logotipos);
+// Modo de funcionamiento del sistema (solo admin)
+const Configuracion = lazy(PANTALLAS.Configuracion);
+// Registro directo de parque vehicular en operación interna
+const RegistroDirecto = lazy(PANTALLAS.RegistroDirecto);
 
 // Reportes (solo admin)
 const Reportes = lazy(PANTALLAS.Reportes);
@@ -123,6 +127,7 @@ export default function App() {
           <Route path="/admin/reportes" element={solo([ADMIN], <Reportes />)} />
           <Route path="/admin/coordinacion" element={solo([ADMIN], <Coordinacion />)} />
           <Route path="/admin/logos" element={solo([ADMIN], <Logotipos />)} />
+          <Route path="/admin/configuracion" element={solo([ADMIN], <Configuracion />)} />
 
           <Route path="/admin/foraneo" element={solo([ADMIN], <OrdenesForaneas />)} />
           <Route path="/admin/foraneo/:id" element={solo([ADMIN], <OrdenForanea />)} />
@@ -150,6 +155,9 @@ export default function App() {
           <Route path="/mecanico/reparaciones/nueva" element={<Navigate to="/mecanico/solicitudes-areas" replace />} />
           <Route path="/mecanico/reparaciones/:id/ingreso" element={solo([MECANICO], <FormatoIngreso />)} />
           <Route path="/mecanico/reparaciones/:id" element={solo([MECANICO], <SolicitudDetail />)} />
+          {/* Operación interna: registro escrito sin solicitud del área (nuevo o para completarlo) */}
+          <Route path="/mecanico/registro-directo" element={solo([MECANICO], <RegistroDirecto />)} />
+          <Route path="/mecanico/registro-directo/:id" element={solo([MECANICO], <RegistroDirecto />)} />
           <Route path="/mecanico/evidencia" element={solo([MECANICO], <EvidenciaFotografica />)} />
           <Route path="/mecanico/foraneo" element={solo([MECANICO], <OrdenesForaneas />)} />
           <Route path="/mecanico/foraneo/:id" element={solo([MECANICO], <OrdenForanea />)} />

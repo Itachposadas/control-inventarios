@@ -27,6 +27,13 @@ export const solicitudesApi = {
 
   eliminar: (id) => request(`/solicitudes/${id}`, { method: "DELETE" }),
 
+  // ─── Registro directo (operación interna, solo parque vehicular) ───
+  // Todas las unidades: { areas: [...], vehiculos: [{ id, unidad, placas, noInventario, area, en_taller }] }
+  directoVehiculos: ({ q = "", area = "" } = {}) => request(`/solicitudes/directo/vehiculos${toQuery({ q, area })}`),
+  // { vehiculo_id, tipo, motivo_ingreso, descripcion_falla, fallas, acciones, observaciones, estado }
+  directoCrear: (payload) => request("/solicitudes/directo", { method: "POST", body: payload }),
+  directoEditar: (id, payload) => request(`/solicitudes/${id}/directo`, { method: "PUT", body: payload }),
+
   // ─── Evidencia fotográfica (tipo: "llegada" | "reparacion" | "final") ───
   subirFoto: (id, tipo, archivo) => {
     const form = new FormData();

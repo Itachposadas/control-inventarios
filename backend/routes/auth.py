@@ -13,8 +13,10 @@ import time
 from flask import Blueprint, request, jsonify
 from werkzeug.security import check_password_hash, generate_password_hash
 from extensions import db
-from models import Usuario, utcnow, ROLES
-from auth_utils import role_required, get_current_user, crear_token, inicio_de_sesion, SESION_MAXIMA_SEG
+from models import Usuario, utcnow, ROLES, modo_interno_activo
+from auth_utils import (
+    role_required, get_current_user, crear_token, inicio_de_sesion, SESION_MAXIMA_SEG, MSG_MODO_INTERNO,
+)
 from seguridad import error_password, MAX_INTENTOS, TIEMPO_BLOQUEO
 import limites
 
@@ -104,6 +106,10 @@ def login():
 
     if user.role == "area" and not user.area:
         return jsonify({"msg": "Tu cuenta no tiene un área asignada. Avisa al administrador."}), 403
+
+    # Operación interna: solo administración y parque vehicular entran
+    if user.role == "area" and modo_interno_activo():
+        return jsonify({"msg": MSG_MODO_INTERNO, "codigo": "modo_interno"}), 403
 
     limites.olvidar(fallos_clave)
     user.intentos_fallidos = 0

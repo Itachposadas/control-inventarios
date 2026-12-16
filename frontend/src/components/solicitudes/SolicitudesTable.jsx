@@ -38,7 +38,7 @@ export default function SolicitudesTable({
             <span className="min-w-0 flex-1">
               <span className="flex items-center gap-2 flex-wrap">
                 <span className="text-base font-semibold text-slate-800 truncate">{nombre(s)}</span>
-                <EstadoBadge estado={s.estado} />
+                <EstadoBadge estado={s.estado} modalidad={s.modalidad} />
               </span>
               <span className="block text-xs text-slate-500 mt-1">
                 {[s.vehiculo?.placas, s.vehiculo?.area].filter(Boolean).join(" · ")}
@@ -91,7 +91,7 @@ export default function SolicitudesTable({
                   <PrioridadBadge prioridad={s.prioridad} />
                 </td>
                 <td className="px-5 py-3.5 whitespace-nowrap">
-                  <EstadoBadge estado={s.estado} />
+                  <EstadoBadge estado={s.estado} modalidad={s.modalidad} />
                 </td>
                 {mostrarMecanico && (
                   <td className="px-5 py-3.5 text-slate-600">

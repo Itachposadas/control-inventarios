@@ -197,7 +197,7 @@ export default function MecanicoDashboard() {
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center gap-2 flex-wrap">
                       <span className="text-base font-semibold text-slate-800 truncate">{nombreVehiculo(s.vehiculo)}</span>
-                      <EstadoBadge estado={s.estado} />
+                      <EstadoBadge estado={s.estado} modalidad={s.modalidad} />
                     </span>
                     {/* Gris oscuro con flecha: el guinda se reserva para acciones y lo activo */}
                     <span className="flex items-start gap-1.5 text-sm text-slate-700 font-medium mt-1">
@@ -207,7 +207,7 @@ export default function MecanicoDashboard() {
                     <span className="block text-xs text-slate-500 mt-0.5">
                       {[s.vehiculo?.placas, s.vehiculo?.area].filter(Boolean).join(" · ")}
                       {" · "}
-                      <Camera size={11} className="inline -mt-px" /> {n} de 3 fotos
+                      {s.modalidad === "directa" ? "Registro directo" : <><Camera size={11} className="inline -mt-px" /> {n} de 3 fotos</>}
                     </span>
                   </span>
                   <ChevronRight size={20} className="text-slate-300 shrink-0" />

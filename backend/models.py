@@ -174,6 +174,12 @@ class Solicitud(db.Model):
     creado_por_id = db.Column(db.Integer, db.ForeignKey("usuarios.id"), nullable=False)
 
     tipo = db.Column(db.Enum(*TIPOS_SOLICITUD), default="correctivo", nullable=False)
+    # "completa": el flujo por pasos que se abre desde la solicitud del área.
+    # "directa": registro escrito que captura parque vehicular en operación interna
+    # (sin solicitud, formato de ingreso, orden de compra ni fotos).
+    modalidad = db.Column(db.String(10), default="completa", nullable=False)
+    motivo_ingreso = db.Column(db.String(200))   # solo registro directo
+    descripcion_falla = db.Column(db.Text)       # solo registro directo
     prioridad = db.Column(db.Enum(*PRIORIDADES), default="media", nullable=False)
     estado = db.Column(db.Enum(*ESTADOS_SOLICITUD), default="diagnostico", nullable=False, index=True)
 
@@ -250,6 +256,7 @@ class Solicitud(db.Model):
             "folio": self.folio,
             "estado": self.estado,
             "tipo": self.tipo,
+            "modalidad": self.modalidad or "completa",
             "prioridad": self.prioridad,
             "vehiculo": {
                 "id": v.id,
@@ -285,6 +292,8 @@ class Solicitud(db.Model):
                 "hoja_no": self.hoja_no,
                 "hoja_total": self.hoja_total,
                 "fallas": self.fallas,
+                "motivo_ingreso": self.motivo_ingreso,
+                "descripcion_falla": self.descripcion_falla,
                 "acciones": self.acciones,
                 "observaciones": self.observaciones,
                 "operador": self.operador,
@@ -984,6 +993,47 @@ class LogoSistema(db.Model):
             "actualizado_por": _nombre_usuario(self.actualizado_por),
             "actualizado_at": _iso(self.updated_at),
         }
+
+
+# ─── Configuración del sistema ───
+class ConfiguracionSistema(db.Model):
+    """Una sola fila (id = 1) con el modo de funcionamiento. Operación interna:
+    solo administración y parque vehicular usan el sistema; las cuentas de área
+    no pueden entrar y parque vehicular captura registros directos."""
+    __tablename__ = "configuracion_sistema"
+
+    id = db.Column(db.Integer, primary_key=True)
+    modo_interno = db.Column(db.Boolean, default=False, nullable=False)
+    actualizado_por_id = db.Column(db.Integer, db.ForeignKey("usuarios.id"), nullable=True)
+    updated_at = db.Column(db.DateTime, default=utcnow, onupdate=utcnow)
+
+    actualizado_por = db.relationship("Usuario", foreign_keys=[actualizado_por_id])
+
+
+class CambioConfiguracion(db.Model):
+    """Historial de activaciones y desactivaciones de la operación interna."""
+    __tablename__ = "configuracion_cambios"
+
+    id = db.Column(db.Integer, primary_key=True)
+    modo_interno = db.Column(db.Boolean, nullable=False)
+    usuario_id = db.Column(db.Integer, db.ForeignKey("usuarios.id"), nullable=True)
+    created_at = db.Column(db.DateTime, default=utcnow, nullable=False)
+
+    usuario = db.relationship("Usuario", foreign_keys=[usuario_id])
+
+    def to_dict(self):
+        return {
+            "id": self.id,
+            "modo_interno": self.modo_interno,
+            "usuario": _nombre_usuario(self.usuario),
+            "fecha": _iso(self.created_at),
+        }
+
+
+def modo_interno_activo():
+    """True si el sistema está en operación interna."""
+    conf = db.session.get(ConfiguracionSistema, 1)
+    return bool(conf and conf.modo_interno)
 
 
 # Código de la consulta pública: letras y números sin los que se confunden (0/O, 1/I/L)

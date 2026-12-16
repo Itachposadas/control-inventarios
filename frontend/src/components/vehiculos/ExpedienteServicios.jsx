@@ -89,6 +89,7 @@ function Servicio({ s, onAbrir }) {
 export function TarjetaServicio({ s, onAbrir, sinEncabezado = false }) {
   const [descargando, setDescargando] = useState(null);
   const entregado = s.estado === "entregada";
+  const directo = s.modalidad === "directa";
 
   // Cada formato se pide al momento con sus datos completos.
   // "Ver" lo abre en otra pestaña (sin descargar); el otro botón lo descarga.
@@ -150,7 +151,8 @@ export function TarjetaServicio({ s, onAbrir, sinEncabezado = false }) {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
             <span className="font-mono text-sm font-semibold text-institucional">{s.folio}</span>
-            <EstadoBadge estado={s.estado} />
+            <EstadoBadge estado={s.estado} modalidad={s.modalidad} />
+            {s.modalidad === "directa" && <span className="text-xs font-semibold text-slate-600">Registro directo</span>}
           </div>
           {s.costo != null && <span className="text-sm font-semibold text-slate-800">{formatMoneda(s.costo)}</span>}
         </div>
@@ -167,8 +169,15 @@ export function TarjetaServicio({ s, onAbrir, sinEncabezado = false }) {
       </p>
 
       <dl className="mt-3 grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
+        {directo && (
+          <>
+            <Dato etiqueta="Motivo de ingreso" valor={s.motivo_ingreso} largo />
+            <Dato etiqueta="Descripción de la falla" valor={s.descripcion_falla} largo />
+          </>
+        )}
         <Dato etiqueta="Diagnóstico" valor={s.fallas} largo />
         <Dato largo etiqueta="Trabajo realizado" valor={s.trabajo_realizado} vacio={entregado ? "—" : "Aún no se entrega"} />
+        {directo && s.observaciones && <Dato etiqueta="Observaciones" valor={s.observaciones} largo />}
       </dl>
 
       {s.refacciones.length > 0 && (
@@ -186,10 +195,11 @@ export function TarjetaServicio({ s, onAbrir, sinEncabezado = false }) {
 
       <div className="mt-4 flex flex-wrap items-center gap-2">
         {s.solicitud && boton("solicitud", "Solicitud")}
-        {s.fallas && boton("diagnostico", "Diagnóstico")}
+        {/* El registro directo no tiene formatos: solo lo escrito */}
+        {s.fallas && !directo && boton("diagnostico", "Diagnóstico")}
         {s.ingreso_at && boton("ingreso", "Ingreso a taller")}
         {s.orden_compra && boton("orden", "Orden de compra")}
-        {entregado && boton("entrega", "Formato de entrega")}
+        {entregado && !directo && boton("entrega", "Formato de entrega")}
         <Boton variante="fantasma" tamano="sm" onClick={() => onAbrir(s)} icono={<ExternalLink size={14} />} className="ml-auto">
           Ver servicio
         </Boton>

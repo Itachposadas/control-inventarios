@@ -101,7 +101,9 @@ def _obtener(solicitud_id, tipo):
 
 def _puede_subir(user, s):
     # Solo el mecánico asignado, en el paso de Reparación (después de la orden de compra)
-    return user.role == "mecanico" and s.mecanico_id == user.id and s.estado == "reparacion"
+    # El registro directo no lleva fotos
+    return (user.role == "mecanico" and s.mecanico_id == user.id and s.estado == "reparacion"
+            and s.modalidad != "directa")
 
 
 # ─── Subir o reemplazar ───

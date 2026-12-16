@@ -5,8 +5,9 @@
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
-  KeyRound, ClipboardList, CarFront, Search, ArrowRight, Building2, Info,
+  KeyRound, ClipboardList, CarFront, Search, ArrowRight, Building2, Info, ShieldAlert,
 } from "lucide-react";
+import { configuracionApi } from "../api/configuracion";
 import { MarcaAgua } from "../components/ui";
 import EncabezadoPublico from "../components/publico/EncabezadoPublico";
 import PiePublico from "../components/publico/PiePublico";
@@ -39,6 +40,11 @@ export default function Inicio() {
   const navigate = useNavigate();
   const [consultando, setConsultando] = useState(false);
   const { hash } = useLocation();
+  // Operación interna: las áreas no pueden entrar; se avisa desde la portada
+  const [modoInterno, setModoInterno] = useState(false);
+  useEffect(() => {
+    configuracionApi.publico().then((d) => setModoInterno(!!d.modo_interno)).catch(() => {});
+  }, []);
 
   // El enlace «Cómo funciona» puede venir de otra página (/#como-funciona)
   useEffect(() => {
@@ -52,6 +58,17 @@ export default function Inicio() {
       {/* ══════════ PORTADA ══════════ */}
       {/* Contenido principal (región que usan los lectores de pantalla para saltar al contenido) */}
       <main>
+      {modoInterno && (
+        <div role="status" className="bg-amber-50 border-b border-amber-200 text-amber-900">
+          <p className="max-w-6xl mx-auto px-5 sm:px-8 py-3 flex items-start gap-2 text-sm">
+            <ShieldAlert size={18} className="shrink-0 mt-px" aria-hidden />
+            <span>
+              <span className="font-semibold">Acceso de las áreas suspendido temporalmente.</span> Para reportar una
+              falla, acude directamente a la Coordinación de Parque Vehicular.
+            </span>
+          </p>
+        </div>
+      )}
       <section id="inicio" className="relative overflow-hidden text-white isolate">
         {/* Fondo: guinda sólido con sombreado suave y el logotipo municipal como
             marca de agua (mismo estilo que el panel guinda del login) */}

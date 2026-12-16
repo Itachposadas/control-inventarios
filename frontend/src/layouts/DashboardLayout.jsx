@@ -1,21 +1,64 @@
 // src/layouts/DashboardLayout.jsx
 import { useEffect, useRef, useState } from "react";
-import { X } from "lucide-react";
+import { X, ShieldAlert } from "lucide-react";
 import { useNavigate, useLocation } from "react-router-dom";
 import Topbar from "../components/Topbar";
 import SystemStatus from "../components/layout/SystemStatus";
 import { useRecorrido } from "../hooks/useRecorrido";
 import { precargar } from "../config/pantallas";
+import { useAuth } from "../context/AuthContext";
+import { ROLES } from "../config/roles";
+import { useModoInterno } from "../hooks/useModoInterno";
+
+// La franja de "Operación interna activa" se ve solo unos minutos desde que
+// aparece por primera vez (en esta pestaña); al volver a activarse el modo, se
+// muestra otra vez.
+const AVISO_INTERNO_KEY = "aviso_interno_desde";
+const AVISO_INTERNO_MS = 3 * 60 * 1000;
+
+function useAvisoTemporal(activo) {
+  const [, refrescar] = useState(0);
+  let desde = null;
+  try {
+    if (!activo) sessionStorage.removeItem(AVISO_INTERNO_KEY);
+    else {
+      desde = Number(sessionStorage.getItem(AVISO_INTERNO_KEY)) || null;
+      if (!desde) {
+        desde = Date.now();
+        sessionStorage.setItem(AVISO_INTERNO_KEY, String(desde));
+      }
+    }
+  } catch {
+    desde = activo ? Date.now() : null; // sin sessionStorage: se ve en cada pantalla
+  }
+  const resta = desde ? desde + AVISO_INTERNO_MS - Date.now() : 0;
+  // Se oculta sola al cumplirse el tiempo, aunque no se cambie de pantalla
+  useEffect(() => {
+    if (resta <= 0) return undefined;
+    const t = setTimeout(() => refrescar((n) => n + 1), resta);
+    return () => clearTimeout(t);
+  }, [resta > 0]); // eslint-disable-line react-hooks/exhaustive-deps
+  return activo && resta > 0;
+}
 
 export default function DashboardLayout({
   children,
-  menu = [],
+  menu: menuCompleto = [],
   secondaryMenu = [],
   title = "Panel",
   subtitle = "",
 }) {
   const navigate = useNavigate();
   const location = useLocation();
+  const { role } = useAuth();
+  // Operación interna: las opciones "soloModoInterno" solo se ven en ese modo y
+  // las "soloModoNormal" (solicitudes de las áreas, evidencia fotográfica) se ocultan
+  const esTaller = role === ROLES.ADMIN || role === ROLES.MECANICO;
+  const modoInterno = useModoInterno(esTaller);
+  const menu = menuCompleto.filter((item) =>
+    item.soloModoInterno ? modoInterno : item.soloModoNormal ? !modoInterno : true
+  );
+  const verAvisoInterno = useAvisoTemporal(esTaller && modoInterno);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   // Recorrido guiado: arranca solo la primera vez y se repite con el botón de la barra
   const iniciarRecorrido = useRecorrido(location.pathname, menu, secondaryMenu);
@@ -197,6 +240,20 @@ export default function DashboardLayout({
         />
 
         <main className="flex-1 p-4 sm:p-6 overflow-y-auto">
+          {/* Aviso permanente mientras el sistema está en operación interna */}
+          {verAvisoInterno && (
+            <div
+              role="status"
+              className="mb-4 flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5
+                         text-sm text-amber-900"
+            >
+              <ShieldAlert size={17} className="shrink-0 mt-0.5" aria-hidden />
+              <span>
+                <span className="font-semibold">Operación interna activa.</span> Las áreas no pueden entrar al
+                sistema; parque vehicular registra directamente lo que pasa con cada unidad.
+              </span>
+            </div>
+          )}
           {/* key = ruta: al cambiar de pantalla el contenido entra con una animación suave */}
           <div key={location.pathname} className="animate-page-in">
             {children}

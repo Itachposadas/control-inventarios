@@ -26,6 +26,8 @@ const MENU = {
   "/admin/coordinacion":
     "Titular de la Coordinación de Parque Vehicular: a quien van dirigidas las cartas y quien autoriza en los formatos.",
   "/admin/logos": "Logotipos que aparecen en las pantallas y en los PDF.",
+  "/admin/configuracion":
+    "Modo de funcionamiento: operación normal u operación interna, en la que solo administración y parque vehicular usan el sistema.",
   "/admin/mi-cuenta": "Tus datos y el cambio de tu contraseña.",
   "/admin/ayuda": "Guía paso por paso de cada pantalla y preguntas frecuentes.",
 
@@ -33,6 +35,8 @@ const MENU = {
   "/mecanico": "Tu panel: solicitudes que están llegando, unidades por recibir, tus vehículos en el taller y lo que sigue en cada uno.",
   "/mecanico/solicitudes-areas":
     "Lo que piden las áreas. Cuando llega la unidad, aquí la atiendes y se abre su servicio.",
+  "/mecanico/registro-directo":
+    "Solo en operación interna: registras la falla, el diagnóstico y la reparación de una unidad sin solicitud del área.",
   "/mecanico/reparaciones":
     "Los servicios que tienes a tu cargo: diagnóstico, ingreso a taller, orden de compra y entrega.",
   "/mecanico/evidencia": "Las tres fotos de cada reparación: llegada, durante la reparación y final.",
@@ -465,6 +469,34 @@ const LOGOTIPOS = [
   },
 ];
 
+const CONFIGURACION = [
+  {
+    el: t("modo"),
+    titulo: "Modo de funcionamiento",
+    texto: "Aquí activas o desactivas la operación interna. Al activarla, las cuentas de área no pueden entrar.",
+  },
+  {
+    el: t("cambiar"),
+    titulo: "Cambiar de modo",
+    texto: "Se pide confirmación. Al volver a la operación normal no se pierde ningún registro.",
+  },
+  { el: t("historial"), titulo: "Historial", texto: "Quién activó o desactivó la operación interna y cuándo." },
+];
+
+const REGISTRO_DIRECTO = [
+  { el: t("unidad"), titulo: "Elige la unidad", texto: "Busca el vehículo por placas, inventario, nombre o área." },
+  {
+    el: t("registro"),
+    titulo: "Registro de la unidad",
+    texto: "Motivo de ingreso, falla, diagnóstico, reparación y observaciones. La fecha y hora se guardan solas.",
+  },
+  {
+    el: t("estado-unidad"),
+    titulo: "Estado de la unidad",
+    texto: "Mientras siga en el taller puedes volver a completarlo. Al marcarla como entregada, el registro se cierra.",
+  },
+];
+
 const MI_CUENTA = [
   { el: t("informacion"), titulo: "Tus datos", texto: "Usuario, rol y correo de la cuenta." },
   {
@@ -498,6 +530,8 @@ const RECORRIDOS = [
   ["/admin/reportes", REPORTES],
   ["/admin/coordinacion", COORDINACION],
   ["/admin/logos", LOGOTIPOS],
+  ["/admin/configuracion", CONFIGURACION],
+  [/^\/mecanico\/registro-directo(\/\d+)?$/, REGISTRO_DIRECTO],
   [/^\/admin\/solicitudes\/\d+$/, SERVICIO],
   ["/mecanico/reparaciones", REPARACIONES],
   [/^\/mecanico\/reparaciones\/\d+$/, SERVICIO],

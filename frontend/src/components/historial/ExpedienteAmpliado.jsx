@@ -236,7 +236,7 @@ export default function ExpedienteAmpliado({ servicios, onAbrir }) {
                               {s.costo != null ? formatMoneda(s.costo) : "—"}
                             </td>
                           )}
-                          <td className="px-3 py-2.5"><EstadoBadge estado={s.estado} /></td>
+                          <td className="px-3 py-2.5"><EstadoBadge estado={s.estado} modalidad={s.modalidad} /></td>
                         </tr>
                         {abierto && (
                           <tr className="border-b border-slate-100 bg-institucional/[0.02]">

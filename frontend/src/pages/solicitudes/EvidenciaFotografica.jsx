@@ -48,6 +48,8 @@ export default function EvidenciaFotografica() {
   useEffect(() => {
     solicitudesApi
       .listar({ estado: "reparacion" })
+      // El registro directo (operación interna) no lleva fotos
+      .then((todos) => todos.filter((x) => x.modalidad !== "directa"))
       .then((data) => {
         setLista(data);
         // En escritorio se abre el primero si no hay uno elegido

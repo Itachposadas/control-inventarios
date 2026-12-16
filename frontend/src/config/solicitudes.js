@@ -15,6 +15,14 @@ export const ESTADOS = [
 export const EN_TALLER = ["diagnostico", "ingreso", "compra", "reparacion"];
 export const ESTADO_LABEL = Object.fromEntries(ESTADOS.map((e) => [e.value, e.label]));
 
+// Registro directo (operación interna): estado de la unidad, sin pasos ni formatos
+export const ESTADOS_DIRECTO = [
+  { value: "diagnostico", label: "En revisión" },
+  { value: "reparacion",  label: "En reparación" },
+  { value: "entregada",   label: "Reparada y entregada" },
+];
+export const ESTADO_DIRECTO_LABEL = Object.fromEntries(ESTADOS_DIRECTO.map((e) => [e.value, e.label]));
+
 export const TIPOS = [
   { value: "correctivo", label: "Correctivo" },
   { value: "preventivo", label: "Preventivo" },
@@ -130,6 +138,12 @@ export function conceptosSinMarcar(checklist = {}) {
  */
 export function pasoSiguiente(s) {
   const fotos = new Set(s.fotos_tipos || Object.keys(s.fotos || {}));
+
+  if (s.modalidad === "directa") {
+    return s.estado === "entregada"
+      ? { texto: "Registro directo cerrado: unidad entregada.", accion: null }
+      : { texto: "Registro directo: actualízalo cuando avance la reparación.", accion: "registro" };
+  }
 
   if (s.estado === "diagnostico") {
     return { texto: "Haz el diagnóstico: fallas presentadas, acciones a realizar y refacciones a utilizar.", accion: "diagnostico" };

@@ -4,7 +4,7 @@ from functools import wraps
 from flask import jsonify, request
 from flask_jwt_extended import create_access_token, verify_jwt_in_request, get_jwt, get_jwt_identity
 from extensions import db
-from models import Usuario, ROLES, ROLES_TALLER
+from models import Usuario, ROLES, ROLES_TALLER, modo_interno_activo
 
 # Vida máxima de una sesión: aunque se siga renovando el token, a las 12 horas
 # de haber iniciado sesión hay que volver a entrar.
@@ -34,6 +34,10 @@ def inicio_de_sesion():
     return int(claims.get("inicio") or claims.get("iat") or 0)
 
 
+# Aviso para las cuentas de área mientras el sistema está en operación interna
+MSG_MODO_INTERNO = ("El acceso de las áreas está suspendido temporalmente. "
+                    "Para reportar una falla acude a la Coordinación de Parque Vehicular.")
+
 # Lo único que puede hacer una cuenta con contraseña temporal: cambiarla
 PERMITIDO_SIN_CAMBIAR_PASSWORD = {"auth.me", "auth.renovar", "auth.cambiar_password"}
 
@@ -62,6 +66,10 @@ def role_required(*roles):
             # Tokens anteriores a un cambio de contraseña, desactivación o cambio de rol
             if get_jwt().get("tv", 0) != (user.token_version or 0):
                 return jsonify({"msg": "Tu sesión se cerró. Inicia sesión de nuevo."}), 401
+            # Operación interna: las cuentas de área no pueden usar el sistema
+            # (401 → el frontend cierra la sesión y muestra el aviso)
+            if user.role == "area" and modo_interno_activo():
+                return jsonify({"msg": MSG_MODO_INTERNO, "codigo": "modo_interno"}), 401
             if user.role not in roles:
                 return jsonify({"msg": "No tienes permiso para esta acción"}), 403
             if user.debe_cambiar_password and request.endpoint not in PERMITIDO_SIN_CAMBIAR_PASSWORD:

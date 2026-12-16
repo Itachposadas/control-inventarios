@@ -6,6 +6,7 @@ import { HOME_BY_ROLE } from "../config/roles";
 import { useSystemHealth } from "../hooks/useSystemHealth";
 import { MarcaAgua, AvisoCampo, OjoPassword, PantallaTransicion } from "../components/ui";
 import { DURACION_TRANSICION, esperar } from "../utils/transicion";
+import { AVISO_LOGIN_KEY } from "../api/client";
 import { useCamposVacios } from "../hooks/useCamposVacios";
 import {
   User, Lock, ArrowRight, ArrowLeft, Loader2, AlertCircle, ArrowBigUp,
@@ -32,6 +33,16 @@ export default function Login() {
   const [capsLock, setCapsLock] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  // Aviso de por qué se cerró la sesión anterior (se muestra una sola vez)
+  const [avisoSesion] = useState(() => {
+    try {
+      const msg = sessionStorage.getItem(AVISO_LOGIN_KEY);
+      sessionStorage.removeItem(AVISO_LOGIN_KEY);
+      return msg || "";
+    } catch {
+      return "";
+    }
+  });
 
   const { errores, validar, limpiar } = useCamposVacios();
   const handleChange = (e) => {
@@ -160,6 +171,16 @@ export default function Login() {
               {/* ─── Formulario ─── */}
               {/* Sin autocompletar: el navegador no debe rellenar usuario ni contraseña */}
               <form onSubmit={handleSubmit} autoComplete="off" noValidate className="mt-6 space-y-4">
+                {avisoSesion && !error && (
+                  <div
+                    role="status"
+                    className="flex items-start gap-2 bg-amber-50 border border-amber-200 text-amber-900
+                               text-sm p-3 rounded-xl"
+                  >
+                    <AlertCircle size={18} className="shrink-0 mt-px" />
+                    <span>{avisoSesion}</span>
+                  </div>
+                )}
                 {error && (
                   <div
                     role="alert"

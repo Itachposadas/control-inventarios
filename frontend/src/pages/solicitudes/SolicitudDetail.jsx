@@ -20,6 +20,7 @@ import PasoEntrega from "../../components/servicio/PasoEntrega";
 import PasoIngreso from "../../components/servicio/PasoIngreso";
 import { nombreVehiculo as nombreUnidad } from "../../utils/vehiculo";
 import MaterialAlmacen from "../../components/servicio/MaterialAlmacen";
+import RegistroDirectoVista from "../../components/servicio/RegistroDirectoVista";
 import { TallerForaneo, Avance, Administracion, Bitacora } from "../../components/servicio/ColumnaServicio";
 import { descargarSolicitudPdf } from "../../utils/pdfs";
 import { peticionesApi } from "../../api/peticiones";
@@ -70,6 +71,7 @@ function formDesdeSolicitud(s) {
 
 // Mismo criterio que el backend para "regresar un paso"
 function pasoAnterior(s) {
+  if (s.modalidad === "directa") return { entregada: "reparacion", reparacion: "diagnostico" }[s.estado] || null;
   if (s.estado === "reparacion") return s.orden_compra ? "compra" : "ingreso";
   if (s.estado === "compra") return "ingreso";
   if (s.estado === "ingreso") return "diagnostico";
@@ -231,6 +233,19 @@ export default function SolicitudDetail() {
     }
   };
 
+  // Registro directo: administración lo reabre si se cerró por error
+  const reabrir = async (motivo) => {
+    setError("");
+    setSaving(true);
+    try {
+      cargar(await solicitudesApi.cambiarEstado(s.id, "reparacion", motivo));
+    } catch (e) {
+      setError(e.message || "No se pudo reabrir el registro");
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const regresar = async () => {
     setError("");
     setAviso("");
@@ -288,8 +303,12 @@ export default function SolicitudDetail() {
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2 flex-wrap">
               <h2 className="text-lg font-semibold text-slate-800">{nombreVehiculo}</h2>
-              <EstadoBadge estado={s.estado} />
-              <PrioridadBadge prioridad={s.prioridad} />
+              <EstadoBadge estado={s.estado} modalidad={s.modalidad} />
+              {s.modalidad === "directa" ? (
+                <span className="text-xs font-semibold text-slate-600">Registro directo</span>
+              ) : (
+                <PrioridadBadge prioridad={s.prioridad} />
+              )}
             </div>
             <p className="mt-1 text-sm text-slate-500">
               <span className="font-mono">{s.folio}</span>
@@ -322,6 +341,19 @@ export default function SolicitudDetail() {
         </div>
       </div>
 
+      {s.modalidad === "directa" ? (
+        <>
+          {error && <Alerta className="mb-4">{error}</Alerta>}
+          <RegistroDirectoVista
+            s={s}
+            puedeCompletar={puedeLlenar}
+            esAdmin={esAdmin}
+            onReabrir={reabrir}
+            saving={saving}
+          />
+        </>
+      ) : (
+      <>
       {/* ¿Qué sigue? (mecánico) */}
       {esMecanico && esSuya && (
         <div
@@ -479,6 +511,8 @@ export default function SolicitudDetail() {
         </div>
       )}
       {!puedeEditar && error && <Alerta className="fixed bottom-4 right-4 z-20">{error}</Alerta>}
+      </>
+      )}
 
       <ConfirmModal
         open={deleteModal.open}

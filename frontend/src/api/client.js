@@ -10,6 +10,9 @@ export const TOKEN_KEY = "token";
 // Evento que avisa a AuthContext que la sesión expiró o ya no es válida
 export const AUTH_EXPIRED_EVENT = "auth:expired";
 
+// Aviso que se muestra una vez en el login (p. ej. sesión cerrada por operación interna)
+export const AVISO_LOGIN_KEY = "aviso_login";
+
 // Evento que avisa que el backend exige cambiar la contraseña antes de seguir
 export const CAMBIAR_PASSWORD_EVENT = "auth:cambiar-password";
 
@@ -72,6 +75,14 @@ export async function request(path, { method = "GET", body, auth = true, blob = 
 
   if (!r.ok) {
     if (r.status === 401 && auth) {
+      // Operación interna: el login muestra por qué se cerró la sesión del área
+      if (data?.codigo === "modo_interno") {
+        try {
+          sessionStorage.setItem(AVISO_LOGIN_KEY, data.msg);
+        } catch {
+          /* sin sessionStorage: solo se cierra la sesión */
+        }
+      }
       window.dispatchEvent(new Event(AUTH_EXPIRED_EVENT));
     }
     if (r.status === 403 && data?.codigo === "cambiar_password") {

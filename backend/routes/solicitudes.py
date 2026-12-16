@@ -8,7 +8,7 @@ from flask import Blueprint, request, jsonify
 from extensions import db
 from models import (
     Solicitud, SolicitudEvento, Vehiculo, Usuario, RefaccionServicio, OrdenCompra, PeticionServicio,
-    ESTADOS_SOLICITUD, TIPOS_SOLICITUD, PRIORIDADES, utcnow,
+    ESTADOS_SOLICITUD, TIPOS_SOLICITUD, PRIORIDADES, utcnow, modo_interno_activo,
 )
 from auth_utils import role_required, get_current_user
 from consultas import servicio_en_lista
@@ -263,6 +263,165 @@ def abrir_servicio(peticion, user):
     return s, None
 
 
+# ─── Registro directo (operación interna) ───
+# Parque vehicular registra lo que pasó con la unidad sin solicitud del área:
+# un solo formulario de texto, sin formato de ingreso, orden de compra ni fotos.
+# Estado de la unidad: diagnostico = En revisión, reparacion = En reparación,
+# entregada = Reparada y entregada. Mientras no se entregue se puede completar.
+ESTADOS_DIRECTO = ("diagnostico", "reparacion", "entregada")
+ESTADO_DIRECTO_LABEL = {
+    "diagnostico": "En revisión",
+    "reparacion": "En reparación",
+    "entregada": "Reparada y entregada",
+}
+LARGO_TEXTO = 5000
+
+
+def _aplicar_directo(s, data):
+    """Copia los campos del registro directo. Devuelve un mensaje de error o None."""
+    tipo = data.get("tipo") or s.tipo or "correctivo"
+    if tipo not in TIPOS_SOLICITUD:
+        return "Tipo de servicio inválido"
+    estado = data.get("estado") or s.estado or "diagnostico"
+    if estado not in ESTADOS_DIRECTO:
+        return "Estado de la unidad inválido"
+
+    motivo = _texto(data.get("motivo_ingreso"))
+    falla = _texto(data.get("descripcion_falla"))
+    if not motivo:
+        return "Escribe el motivo de ingreso de la unidad"
+    if len(motivo) > 200:
+        return "El motivo de ingreso debe tener máximo 200 caracteres"
+    if not falla:
+        return "Describe la falla de la unidad"
+    textos = {c: _texto(data.get(c)) for c in ("fallas", "acciones", "observaciones")}
+    if any(v and len(v) > LARGO_TEXTO for v in [falla, *textos.values()]):
+        return f"Cada texto debe tener máximo {LARGO_TEXTO} caracteres"
+    if estado == "entregada" and not textos["acciones"]:
+        return "Para marcarla como entregada describe el mantenimiento o la reparación realizada"
+
+    s.tipo = tipo
+    s.motivo_ingreso = motivo
+    s.descripcion_falla = falla
+    s.fallas = textos["fallas"]
+    s.acciones = textos["acciones"]
+    s.observaciones = textos["observaciones"]
+    s.estado = estado
+    s.fecha_entrega = utcnow() if estado == "entregada" else None
+    return None
+
+
+@solicitudes_bp.route("/directo/vehiculos", methods=["GET"])
+@role_required("mecanico")
+def directo_vehiculos():
+    """Todas las unidades para el registro directo, con la lista de áreas.
+    ?q= busca por placas, inventario o nombre; ?area= filtra por área."""
+    q = (request.args.get("q") or "").strip()
+    area = (request.args.get("area") or "").strip()
+    query = Vehiculo.query.filter(Vehiculo.estado != "baja")
+    areas = [a for (a,) in query.with_entities(Vehiculo.area).distinct().order_by(Vehiculo.area).all() if a]
+    if area:
+        query = query.filter(Vehiculo.area == area)
+    if q:
+        like = f"%{q}%"
+        query = query.filter(db.or_(
+            Vehiculo.placas.like(like), Vehiculo.no_inventario.like(like),
+            Vehiculo.numero_economico.like(like), Vehiculo.unidad.like(like),
+            Vehiculo.marca.like(like), Vehiculo.area.like(like),
+        ))
+    vehiculos = query.order_by(Vehiculo.area, Vehiculo.unidad).all()
+    abiertos = {
+        x.vehiculo_id: x for x in Solicitud.query.filter(
+            Solicitud.vehiculo_id.in_([v.id for v in vehiculos]), Solicitud.estado.in_(EN_TALLER),
+        ).all()
+    } if vehiculos else {}
+    return jsonify({"areas": areas, "vehiculos": [{
+        "id": v.id,
+        "unidad": v.unidad,
+        "marca": v.marca,
+        "modelo": v.modelo,
+        "placas": v.placas,
+        "noInventario": v.no_inventario,
+        "numeroEconomico": v.numero_economico,
+        "area": v.area,
+        # Si ya está en el taller, no se abre otro registro
+        "en_taller": {"id": abiertos[v.id].id, "folio": abiertos[v.id].folio,
+                      "modalidad": abiertos[v.id].modalidad} if v.id in abiertos else None,
+    } for v in vehiculos]}), 200
+
+
+@solicitudes_bp.route("/directo", methods=["POST"])
+@role_required("mecanico")
+def directo_crear():
+    """{vehiculo_id, tipo, motivo_ingreso, descripcion_falla, fallas (diagnóstico),
+    acciones (mantenimiento o reparación realizada), observaciones, estado}"""
+    if not modo_interno_activo():
+        return jsonify({"msg": "El registro directo solo está disponible en operación interna"}), 409
+    user = get_current_user()
+    data = request.get_json() or {}
+    vehiculo = db.session.get(Vehiculo, _to_int(data.get("vehiculo_id")))
+    if not vehiculo:
+        return jsonify({"msg": "Elige el vehículo"}), 400
+    if vehiculo.estado == "baja":
+        return jsonify({"msg": "El vehículo está dado de baja"}), 400
+    en_taller = vehiculo.solicitudes.filter(Solicitud.estado.in_(EN_TALLER)).first()
+    if en_taller:
+        return jsonify({"msg": f"Este vehículo ya está en el taller ({en_taller.folio})"}), 409
+
+    s = Solicitud(vehiculo=vehiculo, creado_por_id=user.id, modalidad="directa", fecha_ingreso=utcnow())
+    error = _aplicar_directo(s, data)
+    if error:
+        return jsonify({"msg": error}), 400
+    # Datos del vehículo tal como están hoy en el catálogo (registro histórico)
+    s.ing_marca = vehiculo.marca
+    s.ing_placas = vehiculo.placas
+    s.ing_modelo = vehiculo.modelo
+    s.ing_area = vehiculo.area
+    s.ing_unidad = vehiculo.unidad
+    s.ing_serie = vehiculo.serie
+    s.ing_no_inventario = vehiculo.no_inventario
+    s.ing_color = vehiculo.color
+    s.mecanico_id = user.id
+
+    db.session.add(s)
+    db.session.flush()  # obtiene el id para armar el folio
+    s.folio = f"SOL-{s.fecha_ingreso.year}-{s.id:04d}"
+    _sincronizar_vehiculo(vehiculo)
+    _registrar(s, user, "Registro directo (operación interna)")
+    if s.estado != "diagnostico":
+        _registrar(s, user, f"Estado de la unidad: {ESTADO_DIRECTO_LABEL[s.estado]}")
+    db.session.commit()
+    return jsonify(s.to_dict(detalle=True)), 201
+
+
+@solicitudes_bp.route("/<int:solicitud_id>/directo", methods=["PUT"])
+@role_required("mecanico")
+def directo_editar(solicitud_id):
+    """Completa el registro directo mientras la unidad sigue en el taller.
+    Funciona aunque ya se haya vuelto a la operación normal, para poder cerrarlo."""
+    user = get_current_user()
+    s = db.session.get(Solicitud, solicitud_id)
+    if not s or s.modalidad != "directa":
+        return jsonify({"msg": "Registro no encontrado"}), 404
+    if s.mecanico_id != user.id:
+        return jsonify({"msg": "Este registro no está asignado a ti"}), 403
+    if s.estado == "entregada":
+        return jsonify({"msg": "El registro ya está cerrado: la unidad se entregó"}), 409
+
+    antes = s.estado
+    error = _aplicar_directo(s, request.get_json() or {})
+    if error:
+        db.session.rollback()
+        return jsonify({"msg": error}), 400
+    _sincronizar_vehiculo(s.vehiculo)
+    if s.estado != antes:
+        _registrar(s, user, f"Estado de la unidad: {ESTADO_DIRECTO_LABEL[s.estado]}")
+    else:
+        _registrar(s, user, "Actualizó el registro")
+    db.session.commit()
+    return jsonify(s.to_dict(detalle=True)), 200
+
+
 def _servicio_del_mecanico(solicitud_id, paso):
     """Servicio del mecánico en sesión que está en `paso`. Devuelve (user, s, error)."""
     user = get_current_user()
@@ -271,6 +430,8 @@ def _servicio_del_mecanico(solicitud_id, paso):
         return user, None, (jsonify({"msg": "Servicio no encontrado"}), 404)
     if s.mecanico_id != user.id:
         return user, None, (jsonify({"msg": "Este servicio no está asignado a ti"}), 403)
+    if s.modalidad == "directa":
+        return user, None, (jsonify({"msg": "Es un registro directo: se actualiza desde su propio formulario"}), 409)
     if s.estado != paso:
         return user, None, (jsonify({"msg": f"El servicio está en {ESTADO_LABEL[s.estado]}"}), 409)
     return user, s, None
@@ -435,6 +596,9 @@ def editar(solicitud_id):
 
 # ─── Regresar un paso (solo admin, para corregir) ───
 def _paso_anterior(s):
+    # Registro directo: solo En revisión → En reparación → Entregada
+    if s.modalidad == "directa":
+        return {"entregada": "reparacion", "reparacion": "diagnostico"}.get(s.estado)
     if s.estado == "reparacion":
         return "compra" if s.orden_compra else "ingreso"
     if s.estado == "compra":
@@ -470,7 +634,8 @@ def cambiar_estado(solicitud_id):
         s.ingreso_at = None
     s.estado = anterior
     _sincronizar_vehiculo(s.vehiculo)
-    _registrar(s, user, f"Regresó a {ESTADO_LABEL[anterior]}", data.get("nota"))
+    etiqueta = ESTADO_DIRECTO_LABEL[anterior] if s.modalidad == "directa" else ESTADO_LABEL[anterior]
+    _registrar(s, user, f"Regresó a {etiqueta}", data.get("nota"))
     db.session.commit()
     return jsonify(s.to_dict(detalle=True)), 200
 

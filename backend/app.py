@@ -21,6 +21,7 @@ from routes.historial import historial_bp
 from routes.almacen import almacen_bp
 from routes.coordinacion import coordinacion_bp, cargar_titular_inicial
 from routes.logos import logos_bp
+from routes.configuracion import configuracion_bp
 import validacion
 import vigencia
 
@@ -55,6 +56,10 @@ COLUMNAS_NUEVAS = [
     # Herramientas dadas de baja (perdidas o rotas) sin borrar su historial de préstamos
     ("herramientas", "baja_at", "DATETIME NULL"),
     ("herramientas", "baja_motivo", "VARCHAR(200) NULL"),
+    # Registro directo de parque vehicular (operación interna)
+    ("solicitudes", "modalidad", "VARCHAR(10) NOT NULL DEFAULT 'completa'"),
+    ("solicitudes", "motivo_ingreso", "VARCHAR(200) NULL"),
+    ("solicitudes", "descripcion_falla", "TEXT NULL"),
 ]
 
 def _codigos_consulta(app):
@@ -273,6 +278,7 @@ def create_app():
     app.register_blueprint(almacen_bp)
     app.register_blueprint(coordinacion_bp)
     app.register_blueprint(logos_bp)
+    app.register_blueprint(configuracion_bp)
 
     # Crea las tablas y columnas que falten al arrancar (no modifica ni borra
     # lo que ya existe). Con MIGRAR_AL_ARRANCAR=0 no se hace aquí: las
