@@ -8,10 +8,11 @@ import { useAuth } from "../../../context/AuthContext";
 import { ROLES } from "../../../config/roles";
 import UsuarioModal from "../../../components/usuarios/UsuarioModal";
 import ConfirmModal from "../../../components/ConfirmModal";
+import CambiarPasswordModal from "../../../components/usuarios/CambiarPasswordModal";
 import { usuariosApi } from "../../../api/usuarios";
 import {
   Users, Plus, Search, X, Eye, Pencil, Trash2, Shield, ShieldCheck, Package, Wrench, Building2,
-  
+  KeyRound, CheckCircle2,
 } from "lucide-react";
 
 import { Boton, Alerta, Paginacion, Acciones } from "../../../components/ui";
@@ -30,7 +31,7 @@ const ROLE_CONFIG = {
 };
 
 export default function UsuariosList() {
-  const { role } = useAuth();
+  const { role, user } = useAuth();
   const { menu, secondaryMenu } = menusForRole(role);
   // El superusuario entra por /sistema/usuarios; el admin por /admin/usuarios
   const base = role === ROLES.SUPERUSUARIO ? "/sistema" : "/admin";
@@ -54,6 +55,8 @@ export default function UsuariosList() {
   );
   const usuarios = datos || [];
   const [errorAccion, setError] = useState(""); // p. ej. no se pudo eliminar
+  const [cambiarPassword, setCambiarPassword] = useState(null); // usuario
+  const [avisoOk, setAvisoOk] = useState("");
   const error = errorAccion || errorCarga;
 
   // Al cambiar los filtros se vuelve a la página 1
@@ -194,6 +197,11 @@ useEffect(() => {
       {error && (
         <Alerta className="mb-4">{error}</Alerta>
       )}
+      {avisoOk && (
+        <Alerta tipo="exito" className="mb-4" icono={<CheckCircle2 size={16} />}>
+          {avisoOk}
+        </Alerta>
+      )}
 
       {loading ? (
         <Esqueleto tipo="tabla" etiqueta="Cargando usuarios" />
@@ -287,6 +295,14 @@ useEffect(() => {
                           acciones={[
                             { texto: "Ver", icono: <Eye size={16} />, onClick: () => navigate(`${base}/usuarios/${u.id}`) },
                             { texto: "Editar", icono: <Pencil size={16} />, onClick: () => handleEditar(u) },
+                            // La propia contraseña se cambia en "Mi cuenta"
+                            ...(u.id !== user?.id
+                              ? [{
+                                  texto: "Cambiar contraseña",
+                                  icono: <KeyRound size={16} />,
+                                  onClick: () => { setAvisoOk(""); setCambiarPassword(u); },
+                                }]
+                              : []),
                             {
                               texto: "Eliminar",
                               icono: <Trash2 size={16} />,
@@ -318,6 +334,16 @@ useEffect(() => {
         onClose={() => setModalOpen(false)}
         onSave={handleSave}
         usuario={usuarioEditando}
+      />
+
+      <CambiarPasswordModal
+        usuario={cambiarPassword}
+        onClose={() => setCambiarPassword(null)}
+        onGuardado={() => {
+          const u = cambiarPassword;
+          setAvisoOk(`Contraseña de ${u.nombre_completo || u.username} cambiada. Entrégasela: al entrar tendrá que poner una propia.`);
+          cargarUsuarios();
+        }}
       />
 
       <ConfirmModal

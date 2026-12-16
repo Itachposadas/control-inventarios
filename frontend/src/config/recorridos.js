@@ -72,7 +72,7 @@ const BIENVENIDA = {
   [ROLES.AREA]:
     "Desde esta cuenta tu área pide servicio para sus vehículos y consulta cómo va. Te mostramos cada apartado.",
   [ROLES.SUPERUSUARIO]:
-    "Desde esta cuenta configuras el sistema: usuarios, titular de la coordinación, logotipos y modo de operación. Te mostramos cada apartado.",
+    "Desde esta cuenta configuras el sistema: usuarios y contraseñas, titular de la coordinación, logotipos, textos, módulos, campos, catálogos y modo de operación. Te mostramos cada apartado.",
 };
 
 // Recorrido general: menú lateral y barra superior
@@ -301,7 +301,7 @@ const USUARIOS = [
   {
     el: t("tabla"),
     titulo: "Cuentas",
-    texto: "Con los botones de cada renglón ves el detalle, editas la cuenta o la eliminas.",
+    texto: "Con los botones de cada renglón ves el detalle, editas la cuenta, le cambias la contraseña o la eliminas.",
   },
 ];
 
@@ -310,7 +310,12 @@ const USUARIO = [
   {
     el: t("datos"),
     titulo: "Datos",
-    texto: "Información de la cuenta. Desde Editar puedes asignarle una contraseña nueva o desactivarla.",
+    texto: "Información de la cuenta. Desde Editar cambias sus datos o la desactivas.",
+  },
+  {
+    el: t("cambiar-password"),
+    titulo: "Cambiar contraseña",
+    texto: "Si olvidó su contraseña, ponle una temporal y entrégasela; al entrar tendrá que cambiarla por una propia.",
   },
 ];
 

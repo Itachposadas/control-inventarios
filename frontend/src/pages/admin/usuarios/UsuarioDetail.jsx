@@ -6,6 +6,7 @@ import { menusForRole } from "../../../config/menus";
 import { useAuth } from "../../../context/AuthContext";
 import { ROLES } from "../../../config/roles";
 import UsuarioModal from "../../../components/usuarios/UsuarioModal";
+import CambiarPasswordModal from "../../../components/usuarios/CambiarPasswordModal";
 import { usuariosApi } from "../../../api/usuarios";
 import {
   Users, ArrowLeft, Mail, User as UserIcon, Shield, ShieldCheck, Package, Wrench, Building2,
@@ -23,7 +24,7 @@ const ROLE_CONFIG = {
 };
 
 export default function UsuarioDetail() {
-  const { role } = useAuth();
+  const { role, user } = useAuth();
   const { menu, secondaryMenu } = menusForRole(role);
   // El superusuario entra por /sistema/usuarios; el admin por /admin/usuarios
   const base = role === ROLES.SUPERUSUARIO ? "/sistema" : "/admin";
@@ -33,6 +34,8 @@ export default function UsuarioDetail() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [modalOpen, setModalOpen] = useState(false);
+  const [cambiarPassword, setCambiarPassword] = useState(false);
+  const [aviso, setAviso] = useState("");
   const [desbloqueando, setDesbloqueando] = useState(false);
 
   useEffect(() => {
@@ -118,6 +121,12 @@ export default function UsuarioDetail() {
         Volver a la lista
       </button>
 
+      {aviso && (
+        <Alerta tipo="exito" className="mb-4" icono={<CheckCircle2 size={16} />}>
+          {aviso}
+        </Alerta>
+      )}
+
       {usuario.bloqueado_hasta && (
         <Alerta tipo="aviso" className="mb-4" icono={<Lock size={16} />}>
           <div className="flex flex-col sm:flex-row sm:items-center gap-3 justify-between w-full">
@@ -170,9 +179,23 @@ export default function UsuarioDetail() {
               <h2 className="text-base font-semibold text-slate-900">
                 Información de la cuenta
               </h2>
-              <Boton tamano="sm" onClick={() => setModalOpen(true)} icono={<Pencil size={12} />}>
-                Editar
-              </Boton>
+              <div className="flex gap-2">
+                {/* La propia contraseña se cambia en "Mi cuenta" */}
+                {usuario.id !== user?.id && (
+                  <Boton
+                    tamano="sm"
+                    variante="secundario"
+                    data-tour="cambiar-password"
+                    onClick={() => { setAviso(""); setCambiarPassword(true); }}
+                    icono={<KeyRound size={12} />}
+                  >
+                    Cambiar contraseña
+                  </Boton>
+                )}
+                <Boton tamano="sm" onClick={() => setModalOpen(true)} icono={<Pencil size={12} />}>
+                  Editar
+                </Boton>
+              </div>
             </div>
             <ul className="divide-y divide-slate-100">
               <InfoRow icon={<UserIcon size={16} />} label="Usuario" value={usuario.username} />
@@ -195,6 +218,17 @@ export default function UsuarioDetail() {
           </div>
         </div>
       </div>
+
+      {cambiarPassword && (
+        <CambiarPasswordModal
+          usuario={usuario}
+          onClose={() => setCambiarPassword(false)}
+          onGuardado={async () => {
+            setUsuario(await usuariosApi.obtener(id));
+            setAviso(`Contraseña cambiada. Entrégala a ${usuario.nombre_completo || usuario.username}: al entrar tendrá que poner una propia.`);
+          }}
+        />
+      )}
 
       {/* Modal de edición */}
       <UsuarioModal

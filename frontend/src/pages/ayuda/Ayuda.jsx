@@ -240,7 +240,7 @@ const GUIA_ADMIN = [
     pasos: [
       "Crea las cuentas de los mecánicos en Usuarios.",
       "Si alguien deja de trabajar, desactiva su cuenta. Las cuentas con servicios registrados no se pueden eliminar para no perder el historial.",
-      "Si un mecánico olvidó su contraseña, asígnale una nueva desde Usuarios → Editar. Es temporal: al entrar tendrá que cambiarla.",
+      "Si alguien olvidó su contraseña, abre su cuenta en Usuarios y pulsa “Cambiar contraseña”. Es temporal: entrégasela y al entrar tendrá que cambiarla.",
       "Si una cuenta quedó bloqueada por intentos fallidos, ábrela en Usuarios y pulsa “Desbloquear”.",
     ],
     nota: "Las contraseñas deben tener al menos 8 caracteres, con letras y números, y no contener el nombre de usuario.",
@@ -253,9 +253,9 @@ const GUIA_SISTEMA = [
     icon: <Users size={20} />,
     titulo: "Usuarios",
     pasos: [
-      "Crea las cuentas de los mecánicos en Usuarios.",
+      "Crea las cuentas de administración, coordinación y áreas en Usuarios.",
       "Si alguien deja de trabajar, desactiva su cuenta. Las cuentas con servicios registrados no se pueden eliminar para no perder el historial.",
-      "Si alguien olvidó su contraseña, asígnale una nueva desde Usuarios → Editar. Es temporal: al entrar tendrá que cambiarla.",
+      "Si alguien olvidó su contraseña (administración, coordinación o un área), abre su cuenta en Usuarios y pulsa “Cambiar contraseña”. Es temporal: entrégasela y al entrar tendrá que cambiarla.",
       "Si una cuenta quedó bloqueada por intentos fallidos, ábrela en Usuarios y pulsa “Desbloquear”.",
     ],
     nota: "Las contraseñas deben tener al menos 8 caracteres, con letras y números, y no contener el nombre de usuario.",
@@ -337,7 +337,7 @@ const PREGUNTAS = [
   },
   {
     p: "Olvidé mi contraseña",
-    r: "Pídele al administrador que te asigne una nueva. Al entrar, el sistema te pedirá cambiarla por una tuya.",
+    r: "Pídele al administrador o al superusuario que te asigne una nueva. Al entrar, el sistema te pedirá cambiarla por una tuya.",
   },
   {
     p: "Mi cuenta quedó bloqueada",
