@@ -10,6 +10,7 @@ import { LogIn, Menu, X, ChevronRight, Search } from "lucide-react";
 import Logo from "../ui/Logo";
 import ConsultaFolio from "./ConsultaFolio";
 import { useTextos } from "../../utils/textos";
+import { useModulos } from "../../utils/modulos";
 
 const ENLACES = [
   { to: "/#como-funciona", label: "Cómo funciona" },
@@ -24,6 +25,8 @@ const ENLACE = `subrayado [--subrayado-margen:0.875rem] hidden lg:inline-flex wh
 
 export default function EncabezadoPublico() {
   const tx = useTextos();
+  // Consulta pública de folio: el superusuario puede apagarla (Módulos)
+  const conConsulta = useModulos().consulta_folio !== false;
   const navigate = useNavigate();
   const { pathname, hash } = useLocation();
   const [abierto, setAbierto] = useState(false);
@@ -87,13 +90,16 @@ export default function EncabezadoPublico() {
                 {e.label}
               </Link>
             ))}
-            <button type="button" onClick={() => setConsultando(true)} className={`${ENLACE} items-center gap-1.5`}>
-              <Search size={15} />
-              Consultar folio
-            </button>
+            {conConsulta && (
+              <button type="button" onClick={() => setConsultando(true)} className={`${ENLACE} items-center gap-1.5`}>
+                <Search size={15} />
+                Consultar folio
+              </button>
+            )}
           </nav>
 
           {/* En pantallas angostas: solo el ícono */}
+          {conConsulta && (
           <button
             type="button"
             onClick={() => setConsultando(true)}
@@ -105,6 +111,7 @@ export default function EncabezadoPublico() {
           >
             <Search size={19} />
           </button>
+          )}
 
           <button
             onClick={() => navigate("/login")}

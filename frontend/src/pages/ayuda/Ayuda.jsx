@@ -9,7 +9,7 @@ import { conTextos, useTextos } from "../../utils/textos";
 import {
   ClipboardPlus, Stethoscope, CheckCircle2, History, Car, Camera, ClipboardCheck, ClipboardList,
   DollarSign, Undo2, UserCog, Users, ChevronDown, LifeBuoy, Truck, Hammer, ShoppingCart, Package, UserCheck,
-  Image, Settings, Type,
+  Image, Settings, Type, ToggleRight,
 } from "lucide-react";
 
 const GUIA_MECANICO = [
@@ -288,6 +288,16 @@ const GUIA_SISTEMA = [
       "Si te equivocas, pulsa “Usar el original” debajo del campo y guarda.",
     ],
     nota: "Los PDF que ya se descargaron no cambian; los que se generen desde ese momento usan los textos nuevos.",
+  },
+  {
+    icon: <ToggleRight size={20} />,
+    titulo: "Módulos",
+    pasos: [
+      "En Módulos enciendes o apagas almacén, préstamo de herramientas, taller foráneo, evidencia fotográfica y la consulta pública de folio.",
+      "Al apagar uno desaparece de los menús y ya no se registra nada en él. Se pide confirmación.",
+      "Si apagas la evidencia fotográfica, ya no se piden fotos para entregar un vehículo.",
+    ],
+    nota: "Apagar un módulo no borra nada: lo ya capturado sigue en el expediente de cada unidad y vuelve a aparecer al encenderlo.",
   },
   {
     icon: <Settings size={20} />,

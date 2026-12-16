@@ -4,7 +4,7 @@
 // diaria del taller: eso es de administración y coordinación.
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ChevronRight, Image, Settings, Type, UserCheck, Users } from "lucide-react";
+import { ChevronRight, Image, Settings, ToggleRight, Type, UserCheck, Users } from "lucide-react";
 import DashboardLayout from "../../layouts/DashboardLayout";
 import { SISTEMA_MENU, SISTEMA_SECONDARY_MENU } from "../../config/menus";
 import { configuracionApi } from "../../api/configuracion";
@@ -34,6 +34,12 @@ const APARTADOS = [
     icono: <Type size={20} />,
     titulo: "Textos institucionales",
     texto: "Nombre de la coordinación y del ayuntamiento, datos de contacto y pie de página.",
+  },
+  {
+    to: "/sistema/modulos",
+    icono: <ToggleRight size={20} />,
+    titulo: "Módulos",
+    texto: "Encender o apagar almacén, herramientas, taller foráneo, fotos y consulta de folio.",
   },
   {
     to: "/sistema/configuracion",

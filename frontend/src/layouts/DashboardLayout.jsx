@@ -10,6 +10,7 @@ import { useAuth } from "../context/AuthContext";
 import { ROLES } from "../config/roles";
 import { useModoInterno } from "../hooks/useModoInterno";
 import { useTextos } from "../utils/textos";
+import { useModulos } from "../utils/modulos";
 
 // La franja de "Operación interna activa" se ve solo unos minutos desde que
 // aparece por primera vez (en esta pestaña); al volver a activarse el modo, se
@@ -57,8 +58,12 @@ export default function DashboardLayout({
   // las "soloModoNormal" (solicitudes de las áreas, evidencia fotográfica) se ocultan
   const esTaller = role === ROLES.ADMIN || role === ROLES.MECANICO;
   const modoInterno = useModoInterno(esTaller);
-  const menu = menuCompleto.filter((item) =>
-    item.soloModoInterno ? modoInterno : item.soloModoNormal ? !modoInterno : true
+  // Opciones de un módulo apagado por el superusuario: no se muestran
+  const modulos = useModulos();
+  const menu = menuCompleto.filter(
+    (item) =>
+      (!item.modulo || modulos[item.modulo] !== false) &&
+      (item.soloModoInterno ? modoInterno : item.soloModoNormal ? !modoInterno : true)
   );
   const verAvisoInterno = useAvisoTemporal(esTaller && modoInterno);
   const [sidebarOpen, setSidebarOpen] = useState(false);

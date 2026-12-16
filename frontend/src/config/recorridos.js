@@ -32,6 +32,7 @@ const MENU = {
   "/sistema/coordinacion":
     "Titular de la {coordinacion}: a quien van dirigidas las cartas y quien autoriza en los formatos.",
   "/sistema/logos": "Logotipos que aparecen en las pantallas y en los PDF.",
+  "/sistema/modulos": "Encender o apagar partes del sistema: almacén, herramientas, taller foráneo, fotos y consulta de folio.",
   "/sistema/textos":
     "Nombres de la coordinación y del ayuntamiento, datos de contacto y pie de página del inicio.",
   "/sistema/configuracion":
@@ -515,6 +516,14 @@ const TEXTOS = [
   },
 ];
 
+const MODULOS_SISTEMA = [
+  {
+    el: t("modulos"),
+    titulo: "Módulos",
+    texto: "Cada interruptor enciende o apaga una parte del sistema. Al apagarla desaparece de los menús; lo ya capturado no se borra.",
+  },
+];
+
 const CONFIGURACION = [
   {
     el: t("modo"),
@@ -582,6 +591,7 @@ const RECORRIDOS = [
   ["/sistema/coordinacion", COORDINACION],
   ["/sistema/logos", LOGOTIPOS],
   ["/sistema/textos", TEXTOS],
+  ["/sistema/modulos", MODULOS_SISTEMA],
   ["/sistema/configuracion", CONFIGURACION],
   [/^\/mecanico\/registro-directo(\/\d+)?$/, REGISTRO_DIRECTO],
   [/^\/admin\/solicitudes\/\d+$/, SERVICIO],

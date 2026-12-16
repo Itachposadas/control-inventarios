@@ -29,6 +29,7 @@ import RezagoAreas from "../../components/dashboard/RezagoAreas";
 import Recibir from "../peticiones/VentanasSolicitud";
 import { nombreVehiculo } from "../../utils/vehiculo";
 import Esqueleto from "../../components/ui/Esqueleto";
+import { useModulos } from "../../utils/modulos";
 
 const BANDEJA = "/mecanico/solicitudes-areas";
 
@@ -40,9 +41,9 @@ const ACCESOS = [
     texto: "Registrar una unidad sin solicitud", soloModoInterno: true,
   },
   { to: "/mecanico/reparaciones", icon: <Wrench size={20} />, titulo: "Mis reparaciones", texto: "Seguir cada servicio" },
-  { to: "/mecanico/evidencia", icon: <Camera size={20} />, titulo: "Tomar fotos", texto: "Llegada, reparación y final", soloModoNormal: true },
-  { to: "/mecanico/herramientas", icon: <Hammer size={20} />, titulo: "Préstamo de herramientas", texto: "Anotar o recibir" },
-  { to: "/mecanico/almacen", icon: <Package size={20} />, titulo: "Almacén", texto: "Existencias y movimientos" },
+  { to: "/mecanico/evidencia", icon: <Camera size={20} />, titulo: "Tomar fotos", texto: "Llegada, reparación y final", soloModoNormal: true, modulo: "evidencia" },
+  { to: "/mecanico/herramientas", icon: <Hammer size={20} />, titulo: "Préstamo de herramientas", texto: "Anotar o recibir", modulo: "herramientas" },
+  { to: "/mecanico/almacen", icon: <Package size={20} />, titulo: "Almacén", texto: "Existencias y movimientos", modulo: "almacen" },
 ];
 
 // "martes 15 de diciembre"
@@ -54,7 +55,14 @@ export default function MecanicoDashboard() {
   const [recibiendo, setRecibiendo] = useState(null);
   // Operación interna: no se atienden solicitudes de las áreas, solo registros directos
   const interno = useModoInterno() === true;
-  const accesos = ACCESOS.filter((a) => (a.soloModoInterno ? interno : a.soloModoNormal ? !interno : true));
+  const modulos = useModulos();
+  const accesos = ACCESOS.filter(
+    (a) =>
+      (!a.modulo || modulos[a.modulo] !== false) &&
+      (a.soloModoInterno ? interno : a.soloModoNormal ? !interno : true)
+  );
+  // Sin evidencia fotográfica (módulo apagado) no se esperan fotos para entregar
+  const conFotos = modulos.evidencia !== false;
 
   // Solicitudes pendientes, la más reciente primero (la primera página basta para el panel)
   const bandeja = useDatos("mecanico:llegando", () => peticionesApi.pagina({ estado: "pendiente", pagina: 1, orden: "recientes" }), {
@@ -73,7 +81,9 @@ export default function MecanicoDashboard() {
   const textoNuevas = nuevas.length === pendientes.length && pendientes.length < totalPendientes ? `${nuevas.length}+` : nuevas.length;
 
   const activas = (servicios.datos || []).filter((s) => EN_TALLER.includes(s.estado));
-  const listas = activas.filter((s) => s.estado === "reparacion" && (s.fotos_tipos || []).includes("final"));
+  const listas = activas.filter(
+    (s) => s.estado === "reparacion" && (!conFotos || (s.fotos_tipos || []).includes("final"))
+  );
   const directos = activas.filter((s) => s.modalidad === "directa");
   const nombre = (user?.nombre_completo || user?.username || "").split(" ")[0];
 
@@ -268,7 +278,9 @@ export default function MecanicoDashboard() {
                     <span className="block text-xs text-slate-500 mt-0.5">
                       {[s.vehiculo?.placas, s.vehiculo?.area].filter(Boolean).join(" · ")}
                       {" · "}
-                      {s.modalidad === "directa" ? "Registro directo" : <><Camera size={11} className="inline -mt-px" /> {n} de 3 fotos</>}
+                      {s.modalidad === "directa"
+                        ? "Registro directo"
+                        : conFotos && <><Camera size={11} className="inline -mt-px" /> {n} de 3 fotos</>}
                     </span>
                   </span>
                   <ChevronRight size={20} className="text-slate-300 shrink-0" />

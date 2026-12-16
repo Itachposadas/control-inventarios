@@ -1008,6 +1008,19 @@ class TextoSistema(db.Model):
     actualizado_por = db.relationship("Usuario", foreign_keys=[actualizado_por_id])
 
 
+class ModuloSistema(db.Model):
+    """Módulo encendido o apagado por el superusuario (ver modulos.py).
+    Sin registro, el módulo está encendido."""
+    __tablename__ = "modulos_sistema"
+
+    clave = db.Column(db.String(40), primary_key=True)
+    activo = db.Column(db.Boolean, nullable=False, default=True)
+    actualizado_por_id = db.Column(db.Integer, db.ForeignKey("usuarios.id"), nullable=True)
+    updated_at = db.Column(db.DateTime, default=utcnow, onupdate=utcnow)
+
+    actualizado_por = db.relationship("Usuario", foreign_keys=[actualizado_por_id])
+
+
 # ─── Configuración del sistema ───
 class ConfiguracionSistema(db.Model):
     """Una sola fila (id = 1) con el modo de funcionamiento. Operación interna:

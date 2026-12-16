@@ -4,6 +4,7 @@ import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-route
 import { AuthProvider } from "./context/AuthContext";
 import { ROLES } from "./config/roles";
 import RoleRoute from "./components/RoleRoute";
+import RequiereModulo from "./components/RequiereModulo";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { aplicarTemaDeRuta } from "./config/tema";
 import { PANTALLAS } from "./config/pantallas";
@@ -56,6 +57,7 @@ const SistemaPanel = lazy(PANTALLAS.SistemaPanel);
 const Coordinacion = lazy(PANTALLAS.Coordinacion);
 const Logotipos = lazy(PANTALLAS.Logotipos);
 const Textos = lazy(PANTALLAS.Textos);
+const Modulos = lazy(PANTALLAS.Modulos);
 const Configuracion = lazy(PANTALLAS.Configuracion);
 // Registro directo de parque vehicular en operación interna
 const RegistroDirecto = lazy(PANTALLAS.RegistroDirecto);
@@ -94,6 +96,8 @@ function ProtegerPantallas({ children }) {
 
 // Atajo: <Route path=... element={solo([ADMIN], <Pagina />)} />
 const solo = (roles, element) => <RoleRoute allowed={roles}>{element}</RoleRoute>;
+// Pantalla de un módulo que el superusuario puede apagar (config/modulos.js)
+const deModulo = (clave, roles, element) => solo(roles, <RequiereModulo clave={clave}>{element}</RequiereModulo>);
 
 export default function App() {
   return (
@@ -116,6 +120,7 @@ export default function App() {
           <Route path="/sistema/coordinacion" element={solo([SUPERUSUARIO], <Coordinacion />)} />
           <Route path="/sistema/logos" element={solo([SUPERUSUARIO], <Logotipos />)} />
           <Route path="/sistema/textos" element={solo([SUPERUSUARIO], <Textos />)} />
+          <Route path="/sistema/modulos" element={solo([SUPERUSUARIO], <Modulos />)} />
           <Route path="/sistema/configuracion" element={solo([SUPERUSUARIO], <Configuracion />)} />
           <Route path="/sistema/mi-cuenta" element={solo([SUPERUSUARIO], <MiCuenta />)} />
           <Route path="/sistema/ayuda" element={solo([SUPERUSUARIO], <Ayuda />)} />
@@ -143,7 +148,7 @@ export default function App() {
           <Route path="/admin/logos" element={<Navigate to="/admin" replace />} />
           <Route path="/admin/configuracion" element={<Navigate to="/admin" replace />} />
 
-          <Route path="/admin/foraneo" element={solo([ADMIN], <OrdenesForaneas />)} />
+          <Route path="/admin/foraneo" element={deModulo("foraneo", [ADMIN], <OrdenesForaneas />)} />
           <Route path="/admin/foraneo/:id" element={solo([ADMIN], <OrdenForanea />)} />
 
           <Route path="/admin/solicitudes-areas" element={solo([ADMIN], <PeticionesAreas />)} />
@@ -172,12 +177,12 @@ export default function App() {
           {/* Operación interna: registro escrito sin solicitud del área (nuevo o para completarlo) */}
           <Route path="/mecanico/registro-directo" element={solo([MECANICO], <RegistroDirecto />)} />
           <Route path="/mecanico/registro-directo/:id" element={solo([MECANICO], <RegistroDirecto />)} />
-          <Route path="/mecanico/evidencia" element={solo([MECANICO], <EvidenciaFotografica />)} />
-          <Route path="/mecanico/foraneo" element={solo([MECANICO], <OrdenesForaneas />)} />
+          <Route path="/mecanico/evidencia" element={deModulo("evidencia", [MECANICO], <EvidenciaFotografica />)} />
+          <Route path="/mecanico/foraneo" element={deModulo("foraneo", [MECANICO], <OrdenesForaneas />)} />
           <Route path="/mecanico/foraneo/:id" element={solo([MECANICO], <OrdenForanea />)} />
           <Route path="/mecanico/solicitudes-areas" element={solo([MECANICO], <PeticionesAreas />)} />
-          <Route path="/mecanico/herramientas" element={solo([MECANICO], <PrestamoHerramientas />)} />
-          <Route path="/mecanico/almacen" element={solo([MECANICO], <Almacen />)} />
+          <Route path="/mecanico/herramientas" element={deModulo("herramientas", [MECANICO], <PrestamoHerramientas />)} />
+          <Route path="/mecanico/almacen" element={deModulo("almacen", [MECANICO], <Almacen />)} />
           <Route path="/mecanico/historial" element={solo([MECANICO], <HistorialServicios />)} />
           <Route path="/mecanico/mi-cuenta" element={solo([MECANICO], <MiCuenta />)} />
           <Route path="/mecanico/ayuda" element={solo([MECANICO], <Ayuda />)} />

@@ -1,5 +1,6 @@
 // src/config/solicitudes.js
 import { ROLES } from "./roles";
+import { moduloActivo } from "../utils/modulos";
 
 // Pasos del servicio (se abre cuando parque vehicular atiende la solicitud del área).
 // "compra" (orden de compra) solo aplica si el diagnóstico tiene refacciones.
@@ -158,6 +159,10 @@ export function pasoSiguiente(s) {
     return { texto: "Envía la orden de compra de las refacciones a administración.", accion: "orden" };
   }
   if (s.estado === "reparacion") {
+    // Evidencia fotográfica apagada por el superusuario: se pasa directo a la entrega
+    if (!moduloActivo("evidencia")) {
+      return { texto: "Llena el formato de entrega del vehículo.", accion: "entrega" };
+    }
     for (const [tipo, nombre] of [["llegada", "de llegada"], ["reparacion", "de la reparación"], ["final", "final"]]) {
       if (!fotos.has(tipo)) return { texto: `Toma la foto ${nombre} en la evidencia fotográfica.`, accion: "foto", foto: tipo };
     }

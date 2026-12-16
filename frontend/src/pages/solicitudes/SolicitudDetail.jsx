@@ -37,6 +37,7 @@ import {
   ArrowLeft, ArrowDown, Loader2, CarFront, Trash2, Save, Camera,
   Stethoscope, ClipboardList, ShoppingCart, FileCheck2,
 } from "lucide-react";
+import { useModulos } from "../../utils/modulos";
 
 const FOTOS_REQUERIDAS = ["llegada", "reparacion", "final"];
 // "¿Qué sigue?" cuando el formulario del paso ya está a la vista
@@ -84,6 +85,11 @@ export default function SolicitudDetail() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { user, role } = useAuth();
+  // Módulos apagados por el superusuario: no se registra nada nuevo en ellos
+  const modulos = useModulos();
+  const conAlmacen = modulos.almacen !== false;
+  const conFotos = modulos.evidencia !== false;
+  const conForaneo = modulos.foraneo !== false;
   const { menu, secondaryMenu } = menusForRole(role);
   const basePath = SOLICITUDES_BASE[role];
   const esAdmin = role === ROLES.ADMIN;
@@ -191,7 +197,7 @@ export default function SolicitudDetail() {
   const despuesDe = (estado) => idx > ESTADOS.findIndex((e) => e.value === estado);
   const anterior = esAdmin ? pasoAnterior(s) : null;
   const paso = pasoSiguiente(s);
-  const fotosCompletas = FOTOS_REQUERIDAS.every((t) => s.fotos?.[t]);
+  const fotosCompletas = !conFotos || FOTOS_REQUERIDAS.every((t) => s.fotos?.[t]);
   const sinCompra = s.refacciones.length === 0 && !s.orden_compra;
   const nombreVehiculo = nombreUnidad(s.vehiculo);
 
@@ -434,20 +440,20 @@ export default function SolicitudDetail() {
           )}
 
           {/* Material tomado del almacén del taller (aparte de la orden de compra) */}
-          {despuesDe("diagnostico") && (puedeLlenar || s.material_almacen?.length > 0) && (
+          {despuesDe("diagnostico") && ((puedeLlenar && conAlmacen) || s.material_almacen?.length > 0) && (
             <MaterialAlmacen
               s={s}
-              editable={puedeLlenar}
+              editable={puedeLlenar && conAlmacen}
               onCambio={(lista) => setS((actual) => ({ ...actual, material_almacen: lista }))}
             />
           )}
 
           {/* 4. Evidencia fotográfica */}
-          {(despuesDe("compra") || Object.keys(s.fotos || {}).length > 0) && (
+          {((despuesDe("compra") && conFotos) || Object.keys(s.fotos || {}).length > 0) && (
             <FotosEvidencia
               solicitud={s}
               puedeSubir={false}
-              accion={puedeLlenar && s.estado === "reparacion" && (
+              accion={puedeLlenar && conFotos && s.estado === "reparacion" && (
                 <Boton
                   tamano="sm"
                   onClick={() => navigate(`/mecanico/evidencia?servicio=${s.id}`)}
@@ -473,8 +479,8 @@ export default function SolicitudDetail() {
           )}
 
           {/* Taller foráneo */}
-          {(puedeLlenar || s.ordenes_foraneas.length > 0) && (
-            <TallerForaneo s={s} puedeLlenar={puedeLlenar} />
+          {((puedeLlenar && conForaneo) || s.ordenes_foraneas.length > 0) && (
+            <TallerForaneo s={s} puedeLlenar={puedeLlenar && conForaneo} />
           )}
         </div>
 

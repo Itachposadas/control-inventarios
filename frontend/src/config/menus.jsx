@@ -1,11 +1,12 @@
 // src/config/menus.jsx
 // Menús del sidebar por rol. Se definen una sola vez aquí
 // para que todas las páginas muestren exactamente lo mismo.
+// modulo: la opción se oculta si el superusuario apagó ese módulo (config/modulos.js)
 import {
   LayoutDashboard, Car, Users, BarChart3,
   UserCog, HelpCircle,
   Wrench, History, Camera, Truck, Hammer, Inbox, Plus, ListChecks, ShoppingCart, Package, UserCheck, Image,
-  Settings, ClipboardPen, Type,
+  Settings, ClipboardPen, Type, ToggleRight,
 } from "lucide-react";
 import { ROLES } from "./roles";
 
@@ -20,7 +21,7 @@ export const ADMIN_MENU = [
   { label: "Órdenes de compra", to: "/admin/ordenes-compra", icon: <ShoppingCart size={18} /> },
   { label: "Vehículos", to: "/admin/vehiculos", icon: <Car size={18} /> },
   { label: "Historial de servicios", to: "/admin/historial", icon: <History size={18} /> },
-  { label: "Taller foráneo", to: "/admin/foraneo", icon: <Truck size={18} /> },
+  { label: "Taller foráneo", to: "/admin/foraneo", icon: <Truck size={18} />, modulo: "foraneo" },
   { label: "Usuarios", to: "/admin/usuarios", icon: <Users size={18} /> },
   { label: "Reportes", to: "/admin/reportes", icon: <BarChart3 size={18} /> },
 ];
@@ -39,10 +40,10 @@ export const MECANICO_MENU = [
   { label: "Registro directo", to: "/mecanico/registro-directo", icon: <ClipboardPen size={18} />, soloModoInterno: true },
   { label: "Mis reparaciones", to: "/mecanico/reparaciones", icon: <Wrench size={18} /> },
   // El registro directo no lleva fotos: en operación interna se oculta
-  { label: "Evidencia fotográfica", to: "/mecanico/evidencia", icon: <Camera size={18} />, soloModoNormal: true },
-  { label: "Taller foráneo", to: "/mecanico/foraneo", icon: <Truck size={18} /> },
-  { label: "Almacén", to: "/mecanico/almacen", icon: <Package size={18} /> },
-  { label: "Préstamo de herramientas", to: "/mecanico/herramientas", icon: <Hammer size={18} /> },
+  { label: "Evidencia fotográfica", to: "/mecanico/evidencia", icon: <Camera size={18} />, soloModoNormal: true, modulo: "evidencia" },
+  { label: "Taller foráneo", to: "/mecanico/foraneo", icon: <Truck size={18} />, modulo: "foraneo" },
+  { label: "Almacén", to: "/mecanico/almacen", icon: <Package size={18} />, modulo: "almacen" },
+  { label: "Préstamo de herramientas", to: "/mecanico/herramientas", icon: <Hammer size={18} />, modulo: "herramientas" },
   { label: "Historial de servicios", to: "/mecanico/historial", icon: <History size={18} /> },
 ];
 
@@ -72,6 +73,8 @@ export const SISTEMA_MENU = [
   { label: "Logotipos", to: "/sistema/logos", icon: <Image size={18} /> },
   // Nombres, datos de contacto y pie de página (inicio, login, menú, PDF)
   { label: "Textos institucionales", to: "/sistema/textos", icon: <Type size={18} /> },
+  // Encender o apagar partes del sistema (almacén, herramientas, taller foráneo...)
+  { label: "Módulos", to: "/sistema/modulos", icon: <ToggleRight size={18} /> },
   // Modo de funcionamiento: operación normal u operación interna
   { label: "Modo de operación", to: "/sistema/configuracion", icon: <Settings size={18} /> },
 ];

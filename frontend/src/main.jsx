@@ -6,11 +6,13 @@ import App from "./App";
 import "./index.css";
 import { cargarLogos } from "./utils/logos";
 import { cargarTextos } from "./utils/textos";
+import { cargarModulos } from "./utils/modulos";
 
-// Logotipos y textos institucionales que cambió el superusuario (sin esperar:
-// mientras tanto se usan los de la caché)
+// Logotipos, textos institucionales y módulos que cambió el superusuario (sin
+// esperar: mientras tanto se usan los de la caché)
 cargarLogos();
 cargarTextos();
+cargarModulos();
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>

@@ -544,8 +544,10 @@ def entrega(solicitud_id):
     user, s, error = _servicio_del_mecanico(solicitud_id, "reparacion")
     if error:
         return error
+    # Con la evidencia fotográfica apagada (Módulos) las fotos no se piden
+    from modulos import modulo_activo
     tiene = {f.tipo for f in s.fotos}
-    faltan = [n for t, n in TIPOS_FOTO_REQUERIDOS if t not in tiene]
+    faltan = [n for t, n in TIPOS_FOTO_REQUERIDOS if t not in tiene] if modulo_activo("evidencia") else []
     if faltan:
         return jsonify({"msg": f"Falta la foto de {', '.join(faltan)} en la evidencia fotográfica"}), 400
 

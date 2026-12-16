@@ -12,6 +12,7 @@ import EncabezadoPublico from "../components/publico/EncabezadoPublico";
 import PiePublico from "../components/publico/PiePublico";
 import ConsultaFolio from "../components/publico/ConsultaFolio";
 import { conTextos, useTextos } from "../utils/textos";
+import { useModulos } from "../utils/modulos";
 
 const PASOS = [
   {
@@ -38,6 +39,7 @@ const PASOS = [
 
 export default function Inicio() {
   const tx = useTextos();
+  const modulos = useModulos();
   const navigate = useNavigate();
   const [consultando, setConsultando] = useState(false);
   const { hash } = useLocation();
@@ -102,6 +104,7 @@ export default function Inicio() {
                 Ingresar al sistema
                 <ArrowRight size={19} className="group-hover:translate-x-1 transition" />
               </button>
+              {modulos.consulta_folio !== false && (
               <button
                 type="button"
                 onClick={() => setConsultando(true)}
@@ -112,6 +115,7 @@ export default function Inicio() {
                 <Search size={19} aria-hidden />
                 Consultar folio
               </button>
+              )}
             </div>
           </div>
         </div>
