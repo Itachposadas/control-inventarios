@@ -10,6 +10,7 @@
 // Admin y parque vehicular; el gasto solo lo ve el admin.
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useDebounce } from "../../hooks/useDebounce";
+import { useAutoActualizar } from "../../hooks/useAutoActualizar";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import DashboardLayout from "../../layouts/DashboardLayout";
 import ExpedienteServicios, { ResumenExpediente } from "../../components/vehiculos/ExpedienteServicios";
@@ -99,6 +100,19 @@ export default function HistorialServicios() {
       .catch((e) => setError(e.message || "No se pudo cargar el expediente"))
       .finally(() => setCargandoExp(false));
   }, [seleccion]);
+
+  // Los servicios nuevos (también los registros directos) aparecen solos, sin
+  // recargar la página: la lista y el expediente abierto se vuelven a pedir
+  // cada 20 s mientras la pestaña está a la vista y al regresar a ella.
+  useAutoActualizar(() =>
+    Promise.all([
+      historialApi
+        .vehiculos({ q: buscar, area, orden, preventivo, pagina: porPagina ? pagina : "", por_pagina: porPagina || "" })
+        .then(setDatos)
+        .catch(() => {}),
+      seleccion ? historialApi.vehiculo(seleccion).then(setExpediente).catch(() => {}) : null,
+    ])
+  );
 
   const areas = useMemo(() => datos?.areas || [], [datos]);
   const lista = datos?.vehiculos || [];
