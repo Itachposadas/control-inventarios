@@ -14,7 +14,8 @@ import {
 import DashboardLayout from "../../layouts/DashboardLayout";
 import { Alerta, Boton, Field, Section, TextArea, inputClass } from "../../components/ui";
 import { MECANICO_MENU, MECANICO_SECONDARY_MENU } from "../../config/menus";
-import { ESTADOS_DIRECTO, TIPOS, formatFecha } from "../../config/solicitudes";
+import { ESTADOS_DIRECTO, formatFecha } from "../../config/solicitudes";
+import { tipos } from "../../utils/catalogos";
 import { solicitudesApi } from "../../api/solicitudes";
 import { useAuth } from "../../context/AuthContext";
 import { useCamposVacios } from "../../hooks/useCamposVacios";
@@ -155,7 +156,7 @@ export default function RegistroDirecto() {
               </Field>
               <Field label="Tipo de servicio">
                 <select value={form.tipo} onChange={(e) => set("tipo")(e.target.value)} className={inputClass}>
-                  {TIPOS.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
+                  {tipos().map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
                 </select>
               </Field>
             </div>

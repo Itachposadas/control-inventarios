@@ -56,7 +56,9 @@ def _aplicar(orden, data, solicitud):
                 valor = _texto(talleres[t])
                 setattr(orden, f"taller_{t}", valor[:150] if valor else None)
     if not any(getattr(orden, f"taller_{t}") for t in TALLERES):
-        return "Escribe al menos un taller (muelles, llantas o transmisión)"
+        from catalogos import catalogos_vigentes
+        nombres = [n.lower() for n in catalogos_vigentes()["talleres_foraneos"].values()]
+        return f"Escribe al menos un taller ({', '.join(nombres[:-1])} o {nombres[-1]})"
     return None
 
 

@@ -8,9 +8,10 @@ from openpyxl import Workbook
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
 from models import utcnow
+from catalogos import catalogos_vigentes
 
 MESES = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"]
-TIPOS = {"preventivo": "Preventivo", "correctivo": "Correctivo", "emergencia": "Emergencia"}
+# Nombre de cada tipo de servicio: lo puede cambiar el superusuario (catalogos.py)
 
 MONEDA = '"$"#,##0.00'
 PORCENTAJE = "0.0%"
@@ -148,7 +149,7 @@ def generar_excel(reporte):
     )
     hoja(
         "Gasto por tipo", ["Tipo de servicio", "Servicios", "Gasto", "% del gasto"],
-        con_porcentaje(reporte["por_tipo"], "tipo", lambda t: TIPOS.get(t, t)),
+        con_porcentaje(reporte["por_tipo"], "tipo", lambda t, n=catalogos_vigentes()["tipos_servicio"]: n.get(t, t)),
         [None, "0", MONEDA, PORCENTAJE], [22, 12, 16, 13], ["Total", "suma", "suma", "suma"],
     )
 

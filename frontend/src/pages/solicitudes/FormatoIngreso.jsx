@@ -15,7 +15,7 @@ import { solicitudesApi } from "../../api/solicitudes";
 import { descargarIngresoPdf } from "../../utils/pdfs";
 import { useAuth } from "../../context/AuthContext";
 import { MECANICO_MENU, MECANICO_SECONDARY_MENU } from "../../config/menus";
-import { CHECKLIST_ITEMS, conceptosSinMarcar } from "../../config/solicitudes";
+import { checklistDe, conceptosSinMarcar } from "../../utils/catalogos";
 import { ArrowLeft, CarFront, Loader2, Inbox, CalendarCheck, FileDown } from "lucide-react";
 import { useCamposVacios } from "../../hooks/useCamposVacios";
 import Logo from "../../components/ui/Logo";
@@ -61,7 +61,8 @@ export default function FormatoIngreso() {
 
   const sinMarcar = conceptosSinMarcar(form.checklist);
   const { errores, validar, limpiar } = useCamposVacios();
-  const marcados = CHECKLIST_ITEMS.length - sinMarcar.length;
+  const totalConceptos = checklistDe(form.checklist).length;
+  const marcados = totalConceptos - sinMarcar.length;
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -227,7 +228,7 @@ export default function FormatoIngreso() {
                 className={`text-xs font-semibold px-2.5 py-1 rounded-full shrink-0
                   ${sinMarcar.length ? "bg-amber-100 text-amber-900" : "bg-emerald-100 text-emerald-700"}`}
               >
-                {marcados} de {CHECKLIST_ITEMS.length}
+                {marcados} de {totalConceptos}
               </span>
             }
           >

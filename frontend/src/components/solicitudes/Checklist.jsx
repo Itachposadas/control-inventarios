@@ -1,7 +1,7 @@
 // src/components/solicitudes/Checklist.jsx
 // "Accesorios y herramientas" del formato de ingreso: cada concepto se marca
 // SI o NO (solo una opción), en dos columnas como el formato en papel.
-import { CHECKLIST_IZQUIERDA, CHECKLIST_DERECHA } from "../../config/solicitudes";
+import { checklistDe, columnasChecklist, useCatalogos } from "../../utils/catalogos";
 
 /**
  * value:        { espejo_derecho: true, claxon: false, ... }  (sin marcar = ausente)
@@ -13,6 +13,8 @@ export default function Checklist({
   disabled = false,
   resaltarFaltantes = false,
 }) {
+  useCatalogos(); // los conceptos los edita el superusuario (Catálogos)
+  const [izquierda, derecha] = columnasChecklist(checklistDe(value));
   const marcar = (key, si) => onChange({ ...value, [key]: si });
 
   const marcarColumna = (items, si) => {
@@ -53,8 +55,8 @@ export default function Checklist({
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-6">
-      {columna(CHECKLIST_IZQUIERDA, "Conceptos 1 – 20")}
-      {columna(CHECKLIST_DERECHA, "Conceptos 21 – 40")}
+      {columna(izquierda, `Conceptos 1 – ${izquierda.length}`)}
+      {derecha.length > 0 && columna(derecha, `Conceptos ${izquierda.length + 1} – ${izquierda.length + derecha.length}`)}
     </div>
   );
 }

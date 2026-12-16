@@ -2,7 +2,8 @@
 import { useNavigate } from "react-router-dom";
 import { ClipboardList, ChevronRight } from "lucide-react";
 import { EstadoBadge, PrioridadBadge } from "./Badges";
-import { TIPO_LABEL, formatFecha } from "../../config/solicitudes";
+import { formatFecha } from "../../config/solicitudes";
+import { tipoLabel } from "../../utils/catalogos";
 import { nombreVehiculo } from "../../utils/vehiculo";
 
 export default function SolicitudesTable({
@@ -86,7 +87,7 @@ export default function SolicitudesTable({
                     {[s.vehiculo?.placas, s.vehiculo?.area].filter(Boolean).join(" · ")}
                   </p>
                 </td>
-                <td className="px-5 py-3.5 text-slate-600">{TIPO_LABEL[s.tipo]}</td>
+                <td className="px-5 py-3.5 text-slate-600">{tipoLabel(s.tipo)}</td>
                 <td className="px-5 py-3.5 whitespace-nowrap">
                   <PrioridadBadge prioridad={s.prioridad} />
                 </td>

@@ -34,6 +34,8 @@ const MENU = {
   "/sistema/logos": "Logotipos que aparecen en las pantallas y en los PDF.",
   "/sistema/modulos": "Encender o apagar partes del sistema: almacén, herramientas, taller foráneo, fotos y consulta de folio.",
   "/sistema/campos": "Qué datos se piden en cada formulario y cuáles son obligatorios.",
+  "/sistema/catalogos":
+    "Listas de los formularios: accesorios del formato de ingreso, talleres foráneos, tipos de servicio y prioridades.",
   "/sistema/textos":
     "Nombres de la coordinación y del ayuntamiento, datos de contacto y pie de página del inicio.",
   "/sistema/configuracion":
@@ -538,6 +540,24 @@ const CAMPOS_FORMULARIO = [
   },
 ];
 
+const CATALOGOS = [
+  {
+    el: t("checklist"),
+    titulo: "Accesorios y herramientas",
+    texto: "Renombra, ordena, agrega o desactiva conceptos del formato de ingreso. Los ya guardados no se borran: se desactivan.",
+  },
+  {
+    el: t("listas"),
+    titulo: "Otras listas",
+    texto: "Talleres foráneos, tipos de servicio y prioridades: aquí solo se cambia el nombre que se muestra.",
+  },
+  {
+    el: t("guardar"),
+    titulo: "Guardar",
+    texto: "Los cambios se aplican al guardar, en los formularios y en los PDF que se generen desde ese momento.",
+  },
+];
+
 const CONFIGURACION = [
   {
     el: t("modo"),
@@ -607,6 +627,7 @@ const RECORRIDOS = [
   ["/sistema/textos", TEXTOS],
   ["/sistema/modulos", MODULOS_SISTEMA],
   ["/sistema/campos", CAMPOS_FORMULARIO],
+  ["/sistema/catalogos", CATALOGOS],
   ["/sistema/configuracion", CONFIGURACION],
   [/^\/mecanico\/registro-directo(\/\d+)?$/, REGISTRO_DIRECTO],
   [/^\/admin\/solicitudes\/\d+$/, SERVICIO],

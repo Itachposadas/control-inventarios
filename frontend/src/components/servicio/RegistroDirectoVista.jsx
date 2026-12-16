@@ -8,7 +8,8 @@ import { useNavigate } from "react-router-dom";
 import { ClipboardPen, RotateCcw } from "lucide-react";
 import { Bitacora } from "./ColumnaServicio";
 import { Boton, Section, inputClass } from "../ui";
-import { TIPO_LABEL, ESTADO_DIRECTO_LABEL, formatFecha } from "../../config/solicitudes";
+import { ESTADO_DIRECTO_LABEL, formatFecha } from "../../config/solicitudes";
+import { tipoLabel } from "../../utils/catalogos";
 
 const CAMPOS = [
   ["motivo_ingreso", "Motivo de ingreso"],
@@ -48,7 +49,7 @@ export default function RegistroDirectoVista({ s, puedeCompletar, esAdmin, onRea
         <Section title="Registro de la unidad" subtitle="Registro directo de parque vehicular (operación interna)">
           <dl className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
             <Caja etiqueta="Fecha y hora del registro" valor={formatFecha(s.fecha_ingreso, true)} />
-            <Caja etiqueta="Tipo de servicio" valor={TIPO_LABEL[s.tipo]} />
+            <Caja etiqueta="Tipo de servicio" valor={tipoLabel(s.tipo)} />
             <Caja
               etiqueta="Estado de la unidad"
               valor={`${ESTADO_DIRECTO_LABEL[s.estado] || s.estado}${

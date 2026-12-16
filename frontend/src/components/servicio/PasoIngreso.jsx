@@ -8,13 +8,15 @@ import { Section, Boton } from "../ui";
 import Checklist from "../solicitudes/Checklist";
 import { BotonFormato } from "./PasoDiagnostico";
 import { descargarIngresoPdf } from "../../utils/pdfs";
-import { CHECKLIST_ITEMS, formatFecha } from "../../config/solicitudes";
+import { formatFecha } from "../../config/solicitudes";
+import { checklistDe } from "../../utils/catalogos";
 import { ChevronDown, ClipboardList } from "lucide-react";
 
 function resumenChecklist(checklist = {}) {
-  const total = CHECKLIST_ITEMS.length;
-  const llego = CHECKLIST_ITEMS.filter((i) => checklist[i.key] === true).length;
-  const faltaron = CHECKLIST_ITEMS.filter((i) => checklist[i.key] === false).map((i) => i.label);
+  const conceptos = checklistDe(checklist);
+  const total = conceptos.length;
+  const llego = conceptos.filter((i) => checklist[i.key] === true).length;
+  const faltaron = conceptos.filter((i) => checklist[i.key] === false).map((i) => i.label);
   return { total, llego, faltaron };
 }
 

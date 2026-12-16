@@ -16,11 +16,12 @@ import { useAuth } from "../../context/AuthContext";
 import { menusForRole } from "../../config/menus";
 import { ROLES } from "../../config/roles";
 import {
-  CAMPOS_FORANEA, TALLERES_FORANEOS, FORANEO_BASE, SOLICITUDES_BASE, EN_TALLER,
+  CAMPOS_FORANEA, FORANEO_BASE, SOLICITUDES_BASE, EN_TALLER,
 } from "../../config/solicitudes";
 import { ArrowLeft, Loader2, Trash2, ExternalLink } from "lucide-react";
 import Logo from "../../components/ui/Logo";
 import { useTextos } from "../../utils/textos";
+import { talleresForaneos } from "../../utils/catalogos";
 
 
 function hoyISO() {
@@ -266,7 +267,7 @@ export default function OrdenForanea() {
         {/* ═════ TALLER AL QUE SE REMITE ═════ */}
         <Section data-tour="taller" title="TALLER AL QUE SE REMITE" subtitle="Llena solo la columna que corresponda según el tipo de reparación">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4" data-error={errores.talleres ? "" : undefined}>
-            {TALLERES_FORANEOS.map((t) => {
+            {talleresForaneos().map((t) => {
               const lleno = Boolean(form.talleres[t.key]?.trim());
               return (
                 <div

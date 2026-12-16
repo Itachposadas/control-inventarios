@@ -9,7 +9,7 @@ import { conTextos, useTextos } from "../../utils/textos";
 import {
   ClipboardPlus, Stethoscope, CheckCircle2, History, Car, Camera, ClipboardCheck, ClipboardList,
   DollarSign, Undo2, UserCog, Users, ChevronDown, LifeBuoy, Truck, Hammer, ShoppingCart, Package, UserCheck,
-  Image, Settings, Type, ToggleRight, ListChecks,
+  Image, Settings, Type, ToggleRight, ListChecks, BookOpen,
 } from "lucide-react";
 
 const GUIA_MECANICO = [
@@ -308,6 +308,16 @@ const GUIA_SISTEMA = [
       "Pulsa “Guardar cambios”. Los campos que el sistema necesita, como el No. de inventario o la falla, siempre son obligatorios.",
     ],
     nota: "Ocultar un campo no borra los datos que ya se habían guardado en él.",
+  },
+  {
+    icon: <BookOpen size={20} />,
+    titulo: "Catálogos",
+    pasos: [
+      "En Catálogos editas los accesorios y herramientas del formato de ingreso: cambia su nombre, ordénalos con las flechas, agrega nuevos o desactiva los que ya no se usan.",
+      "También cambias el nombre de los talleres foráneos, los tipos de servicio y las prioridades.",
+      "Pulsa “Guardar cambios”. Con “Usar los originales” regresas una lista a como estaba.",
+    ],
+    nota: "Los conceptos no se borran, solo se desactivan: los servicios anteriores siguen mostrando lo que se marcó.",
   },
   {
     icon: <Settings size={20} />,

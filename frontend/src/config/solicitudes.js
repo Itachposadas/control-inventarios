@@ -75,6 +75,8 @@ export const FORANEO_BASE = {
   [ROLES.MECANICO]: "/mecanico/foraneo",
 };
 
+// Originales de los catálogos que edita el superusuario: para mostrarlos usa
+// utils/catalogos.js (checklistDe, tipos, tipoLabel, prioridades, talleresForaneos).
 // "Accesorios y herramientas" del formato de ingreso: cada concepto es SI o NO.
 // Las claves de conceptos que ya existían se conservan para no perder lo
 // capturado en servicios anteriores (ej. "espejo_interior" = Espejo retrovisor).
@@ -126,10 +128,6 @@ export const CHECKLIST_DERECHA = [
 
 export const CHECKLIST_ITEMS = [...CHECKLIST_IZQUIERDA, ...CHECKLIST_DERECHA];
 
-/** Conceptos que todavía no tienen SI ni NO */
-export function conceptosSinMarcar(checklist = {}) {
-  return CHECKLIST_ITEMS.filter((i) => typeof checklist[i.key] !== "boolean");
-}
 
 /**
  * Qué le toca hacer al mecánico con este servicio, en palabras sencillas.

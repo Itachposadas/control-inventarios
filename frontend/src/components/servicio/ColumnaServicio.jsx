@@ -4,7 +4,8 @@
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { Section, Field, inputClass, Boton } from "../ui";
-import { ESTADOS, FORANEO_BASE, TALLERES_FORANEOS, formatFecha } from "../../config/solicitudes";
+import { ESTADOS, FORANEO_BASE, formatFecha } from "../../config/solicitudes";
+import { talleresForaneos } from "../../utils/catalogos";
 import { fechaCorta } from "../../config/reportes";
 import { Check, Plus, Truck, Undo2 } from "lucide-react";
 
@@ -48,7 +49,7 @@ export function TallerForaneo({ s, puedeLlenar }) {
                     <span className="ml-2 text-xs font-normal text-slate-500">{fechaCorta(o.fecha_remision)}</span>
                   </span>
                   <span className="block text-xs text-slate-500 truncate">
-                    {TALLERES_FORANEOS.filter((t) => o.talleres[t.key])
+                    {talleresForaneos().filter((t) => o.talleres[t.key])
                       .map((t) => `${t.label}: ${o.talleres[t.key]}`)
                       .join(" · ")}
                   </span>

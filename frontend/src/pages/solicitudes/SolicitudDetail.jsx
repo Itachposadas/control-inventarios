@@ -31,13 +31,14 @@ import { useAuth } from "../../context/AuthContext";
 import { menusForRole } from "../../config/menus";
 import { ROLES } from "../../config/roles";
 import {
-  ESTADOS, TIPOS, PRIORIDADES, TIPO_LABEL, SOLICITUDES_BASE, formatFecha, pasoSiguiente,
+  ESTADOS, SOLICITUDES_BASE, formatFecha, pasoSiguiente,
 } from "../../config/solicitudes";
 import {
   ArrowLeft, ArrowDown, Loader2, CarFront, Trash2, Save, Camera,
   Stethoscope, ClipboardList, ShoppingCart, FileCheck2,
 } from "lucide-react";
 import { useModulos } from "../../utils/modulos";
+import { prioridades, tipoLabel, tipos } from "../../utils/catalogos";
 
 const FOTOS_REQUERIDAS = ["llegada", "reparacion", "final"];
 // "¿Qué sigue?" cuando el formulario del paso ya está a la vista
@@ -290,7 +291,7 @@ export default function SolicitudDetail() {
       menu={menu}
       secondaryMenu={secondaryMenu}
       title={`Servicio ${s.folio}`}
-      subtitle={`${nombreVehiculo} · ${TIPO_LABEL[s.tipo]} · Recibido ${formatFecha(s.fecha_ingreso)}`}
+      subtitle={`${nombreVehiculo} · ${tipoLabel(s.tipo)} · Recibido ${formatFecha(s.fecha_ingreso)}`}
     >
       <button
         onClick={volver}
@@ -398,12 +399,12 @@ export default function SolicitudDetail() {
             <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Field label="Tipo de servicio">
                 <select value={form.tipo} onChange={(e) => set("tipo")(e.target.value)} disabled={!puedeLlenar} className={inputClass}>
-                  {TIPOS.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
+                  {tipos().map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
                 </select>
               </Field>
               <Field label="Prioridad">
                 <select value={form.prioridad} onChange={(e) => set("prioridad")(e.target.value)} disabled={!puedeLlenar} className={inputClass}>
-                  {PRIORIDADES.map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}
+                  {prioridades().map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}
                 </select>
               </Field>
             </div>

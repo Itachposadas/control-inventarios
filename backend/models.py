@@ -1035,6 +1035,19 @@ class CampoFormulario(db.Model):
     actualizado_por = db.relationship("Usuario", foreign_keys=[actualizado_por_id])
 
 
+class CatalogoSistema(db.Model):
+    """Catálogo editado por el superusuario (ver catalogos.py), guardado como JSON.
+    Sin registro se usa el predeterminado."""
+    __tablename__ = "catalogos_sistema"
+
+    clave = db.Column(db.String(40), primary_key=True)
+    datos = db.Column(db.Text, nullable=False)
+    actualizado_por_id = db.Column(db.Integer, db.ForeignKey("usuarios.id"), nullable=True)
+    updated_at = db.Column(db.DateTime, default=utcnow, onupdate=utcnow)
+
+    actualizado_por = db.relationship("Usuario", foreign_keys=[actualizado_por_id])
+
+
 # ─── Configuración del sistema ───
 class ConfiguracionSistema(db.Model):
     """Una sola fila (id = 1) con el modo de funcionamiento. Operación interna:

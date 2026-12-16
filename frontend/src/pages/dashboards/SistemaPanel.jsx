@@ -4,7 +4,9 @@
 // diaria del taller: eso es de administración y coordinación.
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ChevronRight, Image, ListChecks, Settings, ToggleRight, Type, UserCheck, Users } from "lucide-react";
+import {
+  BookOpen, ChevronRight, Image, ListChecks, Settings, ToggleRight, Type, UserCheck, Users,
+} from "lucide-react";
 import DashboardLayout from "../../layouts/DashboardLayout";
 import { SISTEMA_MENU, SISTEMA_SECONDARY_MENU } from "../../config/menus";
 import { configuracionApi } from "../../api/configuracion";
@@ -46,6 +48,12 @@ const APARTADOS = [
     icono: <ListChecks size={20} />,
     titulo: "Campos de formularios",
     texto: "Qué datos se piden al registrar vehículos y en las solicitudes, y cuáles son obligatorios.",
+  },
+  {
+    to: "/sistema/catalogos",
+    icono: <BookOpen size={20} />,
+    titulo: "Catálogos",
+    texto: "Accesorios del formato de ingreso, talleres foráneos, tipos de servicio y prioridades.",
   },
   {
     to: "/sistema/configuracion",

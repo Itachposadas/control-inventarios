@@ -14,7 +14,8 @@ import { solicitudesApi } from "../../api/solicitudes";
 import { useAuth } from "../../context/AuthContext";
 import { menusForRole } from "../../config/menus";
 import { ROLES } from "../../config/roles";
-import { TALLERES_FORANEOS, FORANEO_BASE } from "../../config/solicitudes";
+import { FORANEO_BASE } from "../../config/solicitudes";
+import { talleresForaneos } from "../../utils/catalogos";
 import { fechaCorta } from "../../config/reportes";
 import { Plus, Search, Loader2, Truck, CarFront, ChevronRight } from "lucide-react";
 import Esqueleto from "../../components/ui/Esqueleto";
@@ -134,7 +135,7 @@ export default function OrdenesForaneas() {
                     </td>
                     <td className="px-5 py-3.5">
                       <div className="flex flex-wrap gap-1.5">
-                        {TALLERES_FORANEOS.filter((t) => o.talleres[t.key]).map((t) => (
+                        {talleresForaneos().filter((t) => o.talleres[t.key]).map((t) => (
                           <span key={t.key} className="text-xs px-2 py-0.5 rounded-md bg-slate-100 text-slate-700">
                             <span className="font-semibold">{t.label}:</span> {o.talleres[t.key]}
                           </span>

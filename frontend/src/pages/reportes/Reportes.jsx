@@ -10,7 +10,7 @@ import { reportesApi } from "../../api/reportes";
 import { vehiculosApi } from "../../api/vehiculos";
 import { dashboardApi } from "../../api/dashboard";
 import { ADMIN_MENU, ADMIN_SECONDARY_MENU } from "../../config/menus";
-import { TIPO_LABEL } from "../../config/solicitudes";
+import { tipoLabel } from "../../utils/catalogos";
 import { PERIODOS, rangoDePeriodo, etiquetasMeses, moneda, fechaCorta } from "../../config/reportes";
 import {
   FileDown, Loader2, AlertTriangle, BarChart3, FileSpreadsheet,
@@ -262,7 +262,7 @@ export default function Reportes() {
                 </Tarjeta>
                 <Tarjeta titulo="Gasto por tipo de servicio">
                   <TablaProporcion
-                    filas={reporte.por_tipo.map((t) => ({ clave: t.tipo, nombre: TIPO_LABEL[t.tipo] || t.tipo, servicios: t.servicios, gasto: t.gasto }))}
+                    filas={reporte.por_tipo.map((t) => ({ clave: t.tipo, nombre: tipoLabel(t.tipo), servicios: t.servicios, gasto: t.gasto }))}
                     columna="Tipo"
                   />
                 </Tarjeta>

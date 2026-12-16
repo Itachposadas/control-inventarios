@@ -11,7 +11,8 @@ import SolicitudesTable from "../../components/solicitudes/SolicitudesTable";
 import { inputClass, Alerta, Paginacion } from "../../components/ui";
 import { solicitudesApi } from "../../api/solicitudes";
 import { MECANICO_MENU, MECANICO_SECONDARY_MENU } from "../../config/menus";
-import { ESTADOS, PRIORIDADES } from "../../config/solicitudes";
+import { ESTADOS } from "../../config/solicitudes";
+import { prioridades } from "../../utils/catalogos";
 import { Search } from "lucide-react";
 import Esqueleto from "../../components/ui/Esqueleto";
 
@@ -75,7 +76,7 @@ export default function SolicitudesList({
 
           <select value={filters.prioridad} onChange={set("prioridad")} aria-label="Filtrar por prioridad" className={`${inputClass} lg:w-40`}>
             <option value="">Toda prioridad</option>
-            {PRIORIDADES.map((p) => (
+            {prioridades().map((p) => (
               <option key={p.value} value={p.value}>{p.label}</option>
             ))}
           </select>

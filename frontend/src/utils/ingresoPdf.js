@@ -8,7 +8,7 @@ import { jsPDF } from "jspdf";
 import { autoTable } from "jspdf-autotable";
 import { MARGEN, aFecha, logos, pie, cargarImagen } from "./pdfComun";
 import { autorizaEn } from "./titular";
-import { CHECKLIST_IZQUIERDA, CHECKLIST_DERECHA } from "../config/solicitudes";
+import { checklistDe, columnasChecklist } from "./catalogos";
 
 const NEGRO = [0, 0, 0];
 const GRIS = [120, 120, 120];
@@ -113,8 +113,9 @@ export async function descargarIngresoPdf(s, ventana) {
     item.key === "birlos"
       ? `TOTAL DE NUMERO DE BIRLOS${s.total_birlos != null ? `: ${s.total_birlos}` : ""}`
       : item.label.toUpperCase();
-  const cuerpo = CHECKLIST_IZQUIERDA.map((a, i) => {
-    const b = CHECKLIST_DERECHA[i];
+  const [izquierda, derecha] = columnasChecklist(checklistDe(checklist));
+  const cuerpo = izquierda.map((a, i) => {
+    const b = derecha[i];
     return [etiqueta(a), marca(a.key, true), marca(a.key, false), b ? etiqueta(b) : "", b ? marca(b.key, true) : "", b ? marca(b.key, false) : ""];
   });
   const marcaCol = 9;

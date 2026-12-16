@@ -124,7 +124,7 @@ VITE_API_URL=http://servidor:5000/api
 
 | Rol | Qué hace |
 |---|---|
-| **Superusuario** | Configura el sistema desde `/sistema`: usuarios (incluidos otros superusuarios), titular de la coordinación, logotipos y modo de operación. No participa en la operación diaria. Los administradores no lo ven ni lo pueden modificar |
+| **Superusuario** | Configura el sistema desde `/sistema`, sin programador: usuarios (incluidos otros superusuarios), titular de la coordinación, logotipos, textos institucionales (nombres, contacto, pie de página), módulos que se encienden o apagan, campos de formularios (obligatorio, opcional u oculto), catálogos (accesorios del formato de ingreso, talleres foráneos, tipos y prioridades) y modo de operación. No participa en la operación diaria. Los administradores no lo ven ni lo pueden modificar |
 | **Administración** | Usuarios (excepto superusuarios), vehículos, órdenes de compra (proveedor y precios), costos, reportes |
 | **Coordinación** | Atiende solicitudes y lleva cada servicio: diagnóstico, ingreso, orden de compra, fotos y entrega |
 | **Área** | Cuenta compartida de un área: pide servicio para sus vehículos y consulta el seguimiento |

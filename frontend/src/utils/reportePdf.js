@@ -4,7 +4,7 @@
 // tablas con filetes (sin rellenos de color) y sin gráficas.
 import { jsPDF } from "jspdf";
 import { autoTable } from "jspdf-autotable";
-import { TIPO_LABEL } from "../config/solicitudes";
+import { tipoLabel } from "./catalogos";
 import { etiquetaMes, moneda, fechaCorta } from "../config/reportes";
 import { MARGEN, logos } from "./pdfComun";
 import { textos } from "./textos";
@@ -202,7 +202,7 @@ export async function descargarReportePdf(reporte, ventana) {
   tabla(
     "Gasto por tipo de servicio",
     ["Tipo", "Servicios", "Gasto", "% del gasto"],
-    tipos.map((t) => [TIPO_LABEL[t.tipo] || t.tipo, t.servicios, moneda(t.gasto), porcentaje(t.gasto, suma(tipos, "gasto"))]),
+    tipos.map((t) => [tipoLabel(t.tipo), t.servicios, moneda(t.gasto), porcentaje(t.gasto, suma(tipos, "gasto"))]),
     {
       columnStyles: { 1: der_, 2: der_, 3: { ...der_, cellWidth: 26 } },
       total: ["Total", suma(tipos, "servicios"), moneda(suma(tipos, "gasto")), suma(tipos, "gasto") ? "100 %" : "—"],
