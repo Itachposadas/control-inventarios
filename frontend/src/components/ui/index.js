@@ -13,4 +13,5 @@ export { default as Dato } from "./Dato";
 export { default as Esqueleto } from "./Esqueleto";
 export { default as ReglasPassword } from "./ReglasPassword";
 export { default as OjoPassword } from "./OjoPassword";
+export { default as PantallaTransicion } from "./PantallaTransicion";
 export { inputClass, Section, Field, TextArea, AvisoCampo } from "./Formulario";

@@ -8,6 +8,8 @@ import { ROLE_COLOR, ROLE_LABEL, ROLES, VEHICULOS_BASE } from "../config/roles";
 import { ESTADO_LABEL, SOLICITUDES_BASE, formatFecha } from "../config/solicitudes";
 import { generalApi } from "../api/general";
 import { TEMAS, useTema } from "../config/tema";
+import { PantallaTransicion } from "./ui";
+import { DURACION_TRANSICION, esperar } from "../utils/transicion";
 import {
   Bell, Search, Car, ClipboardList, Loader2, X, UserCog, LogOut, CheckCircle2, Wrench, ShoppingCart,
   CarFront, XCircle, Clock, CalendarX, Compass, Sun, Moon, Monitor, Inbox,
@@ -59,7 +61,13 @@ export default function Topbar({ onToggleSidebar, menuAbierto = false, onRecorri
   const userRef = useRef(null);
   useClickFuera(userRef, () => setUserMenuOpen(false));
 
-  const handleLogout = () => {
+  // Al cerrar sesión se muestra la pantalla de transición un momento antes de salir
+  const [saliendo, setSaliendo] = useState(false);
+  const handleLogout = async () => {
+    if (saliendo) return;
+    setUserMenuOpen(false);
+    setSaliendo(true);
+    await esperar(DURACION_TRANSICION);
     logout();
     navigate("/login", { replace: true });
   };
@@ -185,6 +193,7 @@ export default function Topbar({ onToggleSidebar, menuAbierto = false, onRecorri
           <Buscador role={role} autoFocus onIr={() => setBuscando(false)} />
         </div>
       )}
+      {saliendo && <PantallaTransicion texto="Cerrando sesión" detalle="Hasta pronto" />}
     </header>
   );
 }

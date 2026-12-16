@@ -4,7 +4,8 @@ import { useNavigate, Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { HOME_BY_ROLE } from "../config/roles";
 import { useSystemHealth } from "../hooks/useSystemHealth";
-import { MarcaAgua, AvisoCampo, OjoPassword } from "../components/ui";
+import { MarcaAgua, AvisoCampo, OjoPassword, PantallaTransicion } from "../components/ui";
+import { DURACION_TRANSICION, esperar } from "../utils/transicion";
 import { useCamposVacios } from "../hooks/useCamposVacios";
 import {
   User, Lock, ArrowRight, ArrowLeft, Loader2, AlertCircle, ArrowBigUp,
@@ -51,7 +52,8 @@ export default function Login() {
     if (!ok) return;
     setLoading(true);
     try {
-      const u = await login(form.identifier.trim(), form.password);
+      // La pantalla de transición dura al menos un momento, aunque el servidor responda rápido
+      const [u] = await Promise.all([login(form.identifier.trim(), form.password), esperar(DURACION_TRANSICION)]);
       navigate(u.debe_cambiar_password ? "/cambiar-password" : HOME_BY_ROLE[u.role] || "/login", { replace: true });
     } catch (err) {
       setError(err?.response?.data?.msg || "Error al iniciar sesión");
@@ -62,6 +64,7 @@ export default function Login() {
 
   return (
     <div className="min-h-screen flex flex-col lg:flex-row font-sans">
+      {loading && <PantallaTransicion texto="Ingresando" detalle="Preparando tu espacio de trabajo" />}
       {/* ══════════ PANEL GUINDA (solo escritorio) ══════════ */}
       <aside className="relative hidden lg:flex overflow-hidden bg-institucional text-white lg:w-[42%]">
         <div
