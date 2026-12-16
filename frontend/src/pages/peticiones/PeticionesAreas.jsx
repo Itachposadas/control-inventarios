@@ -12,7 +12,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useAutoActualizar } from "../../hooks/useAutoActualizar";
 import { useDebounce } from "../../hooks/useDebounce";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import DashboardLayout from "../../layouts/DashboardLayout";
 import { Boton, Alerta, Paginacion, inputClass } from "../../components/ui";
 import { peticionesApi } from "../../api/peticiones";
@@ -51,6 +51,9 @@ export default function PeticionesAreas() {
   const { role } = useAuth();
   const { menu, secondaryMenu } = menusForRole(role);
   const esMecanico = role === ROLES.MECANICO;
+  // Filtros iniciales desde la dirección (los usan las cifras del Inicio):
+  // ?plazo=por_vencer|vigente  ?orden=recientes|antiguas
+  const [params] = useSearchParams();
 
   const [estado, setEstado] = useState("pendiente");
   const [datos, setDatos] = useState(null); // página actual: { items, total, paginas, conteo, areas, ... }
@@ -62,9 +65,9 @@ export default function PeticionesAreas() {
   // Filtros (las pendientes llegan del backend de la más antigua a la más reciente)
   const [pagina, setPagina] = useState(1);
   const [q, setQ] = useState("");
-  const [plazo, setPlazo] = useState("");
+  const [plazo, setPlazo] = useState(() => (["vigente", "por_vencer"].includes(params.get("plazo")) ? params.get("plazo") : ""));
   const [area, setArea] = useState("");
-  const [orden, setOrden] = useState("antiguas");
+  const [orden, setOrden] = useState(() => (params.get("orden") === "recientes" ? "recientes" : "antiguas"));
   // Vencidas: false = las que siguen en la bandeja; true = las que ya se limpiaron
   const [verArchivadas, setVerArchivadas] = useState(false);
   const [limpiando, setLimpiando] = useState(false); // ventana de confirmación abierta

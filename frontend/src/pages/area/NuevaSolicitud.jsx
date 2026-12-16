@@ -315,7 +315,12 @@ function DatosSolicitud({ area, vehiculo, onAtras, onEnviada }) {
           </Field>
         </div>
 
-        <p className="mt-5">Sin otro particular, agradezco la atención a la presente.</p>
+        <p className="mt-5">
+          Nos comprometemos a presentar la unidad en el taller de la Coordinación de Parque Vehicular a más tardar el{" "}
+          <span className="font-semibold">{fechaCorta(fechaLimite(new Date().toISOString()))}</span>, para su revisión y diagnóstico.
+        </p>
+
+        <p className="mt-4">Sin otro particular, agradezco la atención a la presente.</p>
 
         <div className="mt-6 max-w-sm">
           <p className="font-semibold tracking-wide">A T E N T A M E N T E</p>
@@ -335,11 +340,11 @@ function DatosSolicitud({ area, vehiculo, onAtras, onEnviada }) {
         </div>
       </article>
 
-      {/* Vigencia: si la unidad no llega a tiempo, la solicitud se cancela sola */}
+      {/* Plazo para llevar la unidad, explicado sin tono de advertencia */}
       <Alerta tipo="info" icono={<Clock size={16} />} className="mt-5">
-        <span className="font-semibold">Tienes {DIAS_LIMITE} días para llevar la unidad al taller.</span>{" "}
-        A partir del día {DIAS_VIGENTE} te avisaremos que está por vencer; si la unidad no llega en ese plazo, la
-        solicitud se cancela automáticamente y tendrías que enviar una nueva.
+        <span className="font-semibold">Plazo para llevar la unidad: {DIAS_LIMITE} días.</span>{" "}
+        Te enviaremos un recordatorio a partir del día {DIAS_VIGENTE}. Si no es posible llevarla a tiempo, la
+        solicitud se cerrará y podrás enviar una nueva cuando la unidad lo necesite.
       </Alerta>
 
       <div className="mt-6 flex flex-col-reverse sm:flex-row sm:justify-end gap-2">
@@ -407,7 +412,7 @@ function Enviada({ datos, onOtra }) {
         Lleva la unidad al taller a más tardar el{" "}
         <span className="font-semibold">{fechaCorta(fechaLimite(datos.fecha))}</span>.
         <br />
-        <span className="text-xs text-slate-500">Si no llega en ese plazo, la solicitud se cancela automáticamente.</span>
+        <span className="text-xs text-slate-500">Si no es posible llevarla a tiempo, la solicitud se cerrará y podrás enviar una nueva.</span>
       </p>
       <p className="mt-3 text-xs text-slate-500">
         Con este folio puedes consultar el avance en “Seguimiento”, o desde la página de inicio con el folio y el

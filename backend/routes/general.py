@@ -22,6 +22,11 @@ def _nombre_vehiculo(v):
     return v.numero_economico or v.unidad or v.no_inventario
 
 
+# Solicitudes "nuevas" para parque vehicular: las que llegaron en estas horas y
+# todavía no se atienden (avisan en la campana y en el Inicio)
+HORAS_NUEVA = 24
+
+
 # ─── Buscador global ───
 @general_bp.route("/buscar", methods=["GET"])
 @role_required()
@@ -170,7 +175,27 @@ def notificaciones():
                 "fecha": o.created_at.isoformat() if o.created_at else None,
             })
     else:
-        # Coordinación: solicitudes por vencer (el área no ha traído la unidad)
+        # Coordinación: solicitudes que acaban de llegar (las más recientes primero)
+        nuevas = (
+            PeticionServicio.query
+            .filter(PeticionServicio.estado == "pendiente",
+                    PeticionServicio.recibida_at.is_(None),
+                    PeticionServicio.created_at >= utcnow() - timedelta(hours=HORAS_NUEVA))
+            .options(*peticion_en_lista())
+            .order_by(PeticionServicio.created_at.desc(), PeticionServicio.id.desc())
+            .all()
+        )
+        for p in nuevas:
+            falla = " ".join((p.descripcion_falla or "").split())
+            items.append({
+                "id": f"nueva-{p.id}",
+                "tipo": "nueva_solicitud",
+                "titulo": f"Nueva solicitud de {p.vehiculo.area or 'un área'}",
+                "texto": f"{p.folio} · {_nombre_vehiculo(p.vehiculo)}" + (f" · {falla[:60]}{'…' if len(falla) > 60 else ''}" if falla else ""),
+                "ruta": "/mecanico/solicitudes-areas?orden=recientes",
+                "fecha": _iso_o_none(p.created_at),
+            })
+        # Solicitudes por vencer (el área no ha traído la unidad)
         for p in por_vencer():
             vence = (vigencia.limites(p)[1] - timedelta(hours=6)).strftime("%d/%m/%Y")
             items.append({

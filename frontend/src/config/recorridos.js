@@ -30,7 +30,7 @@ const MENU = {
   "/admin/ayuda": "Guía paso por paso de cada pantalla y preguntas frecuentes.",
 
   // Parque vehicular
-  "/mecanico": "Tu resumen: solicitudes por vencer, servicios en curso y unidades que ya deben volver a revisión.",
+  "/mecanico": "Tu panel: solicitudes que están llegando, unidades por recibir, tus vehículos en el taller y lo que sigue en cada uno.",
   "/mecanico/solicitudes-areas":
     "Lo que piden las áreas. Cuando llega la unidad, aquí la atiendes y se abre su servicio.",
   "/mecanico/reparaciones":
@@ -213,9 +213,19 @@ const PANEL_ADMIN = [
 
 const PANEL_MECANICO = [
   {
+    el: t("cifras"),
+    titulo: "Resumen del día",
+    texto: "Solicitudes nuevas, unidades por recibir, las que están por vencer y tus vehículos en el taller. Toca una cifra para ir a su lista.",
+  },
+  {
+    el: t("llegando"),
+    titulo: "Solicitudes que están llegando",
+    texto: "Lo que acaban de pedir las áreas, la más reciente primero. Cuando llegue la unidad, pulsa “Atender”; con “Ver carta” revisas la solicitud. La campana también te avisa de cada solicitud nueva.",
+  },
+  {
     el: t("accesos"),
     titulo: "Accesos rápidos",
-    texto: "Lo que más usas: atender solicitudes, seguir tus reparaciones y subir fotos.",
+    texto: "Lo que más usas: solicitudes, tus reparaciones, fotos, herramientas y almacén.",
   },
   {
     el: t("rezago"),

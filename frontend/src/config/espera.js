@@ -7,6 +7,8 @@
 // La usan la bandeja de Solicitudes, el panel de control y el seguimiento del área.
 export const DIAS_VIGENTE = 8;
 export const DIAS_LIMITE = 12;
+// Una solicitud es "nueva" para parque vehicular durante estas horas (igual que la campana)
+export const HORAS_NUEVA = 24;
 
 const DIA = 86400000;
 
@@ -59,4 +61,19 @@ export function tiempoEsperando(iso) {
   if (horas < 24) return `Esperando ${horas} ${horas === 1 ? "hora" : "horas"}`;
   const dias = Math.floor(horas / 24);
   return `Esperando ${dias} ${dias === 1 ? "día" : "días"}`;
+}
+
+// ¿Llegó en las últimas HORAS_NUEVA horas y todavía no se atiende?
+export const esNueva = (p) =>
+  !p.recibida_at && Date.now() - aFecha(p.fecha).getTime() < HORAS_NUEVA * 3600000;
+
+// "Hace 5 min", "Hace 3 h", "Hace 2 días"
+export function haceCuanto(iso) {
+  const min = Math.max(0, Math.floor((Date.now() - aFecha(iso)) / 60000));
+  if (min < 1) return "Hace un momento";
+  if (min < 60) return `Hace ${min} min`;
+  const h = Math.floor(min / 60);
+  if (h < 24) return `Hace ${h} h`;
+  const d = Math.floor(h / 24);
+  return `Hace ${d} ${d === 1 ? "día" : "días"}`;
 }

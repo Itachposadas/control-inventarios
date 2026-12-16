@@ -15,7 +15,8 @@ const GUIA_MECANICO = [
     icon: <ClipboardCheck size={20} />,
     titulo: "1. Recibir la solicitud",
     pasos: [
-      "Las áreas piden servicio desde su cuenta. Entra a Solicitudes: las que están más cerca de vencer aparecen primero. Si la unidad no llega en 12 días, la solicitud se cancela sola.",
+      "Las áreas piden servicio desde su cuenta. En tu Inicio, “Solicitudes que están llegando” muestra las más recientes (las de las últimas 24 horas dicen “Nueva”) y la campana te avisa de cada una.",
+      "En Solicitudes ves todas: las que están más cerca de vencer aparecen primero. Si la unidad no llega en 12 días, la solicitud se cierra sola.",
       "En Inicio, “Rezago de las áreas” muestra las solicitudes por vencer (el área no ha traído la unidad) y qué áreas dejaron vencer solicitudes en los últimos 30 días. La campana también te avisa de las que están por vencer.",
       "Cada solicitud es una carta del área con la unidad, la falla que presenta y el nombre de quien la pide. Con “Descargar PDF” la guardas en tu equipo.",
       "Cuando llegue la unidad, pulsa “Atender” y luego “Atender y abrir servicio”. Se abre el servicio de la unidad.",

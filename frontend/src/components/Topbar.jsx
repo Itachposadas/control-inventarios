@@ -10,13 +10,15 @@ import { generalApi } from "../api/general";
 import { TEMAS, useTema } from "../config/tema";
 import {
   Bell, Search, Car, ClipboardList, Loader2, X, UserCog, LogOut, CheckCircle2, Wrench, ShoppingCart,
-  CarFront, XCircle, Clock, CalendarX, Compass, Sun, Moon, Monitor,
+  CarFront, XCircle, Clock, CalendarX, Compass, Sun, Moon, Monitor, Inbox,
 } from "lucide-react";
 
 const ICONO_TEMA = { claro: <Sun size={14} />, oscuro: <Moon size={14} />, sistema: <Monitor size={14} /> };
 
 // Ícono y color de cada tipo de aviso de la campana
 const TIPO_AVISO = {
+  // Parque vehicular: solicitud que acaba de llegar de un área
+  nueva_solicitud: { icono: <Inbox size={16} />, color: "bg-institucional/10 text-institucional" },
   orden_compra: { icono: <ShoppingCart size={16} />, color: "bg-amber-100 text-amber-900" },
   reasignada: { icono: <Wrench size={16} />, color: "bg-blue-100 text-blue-700" },
   en_taller: { icono: <Wrench size={16} />, color: "bg-amber-100 text-amber-900" },
@@ -31,7 +33,7 @@ const TIPO_AVISO = {
 
 const TEXTOS_CAMPANA = {
   admin: { subtitulo: "Órdenes de compra por atender", vacio: "No hay órdenes de compra por atender" },
-  mecanico: { subtitulo: "Solicitudes por vencer y tus servicios", vacio: "No hay avisos por ahora" },
+  mecanico: { subtitulo: "Solicitudes nuevas, por vencer y tus servicios", vacio: "No hay avisos por ahora" },
   area: { subtitulo: "Tus solicitudes y vehículos", vacio: "No tienes avisos por ahora" },
 };
 

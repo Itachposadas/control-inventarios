@@ -8,7 +8,7 @@ import { jsPDF } from "jspdf";
 import { autoTable } from "jspdf-autotable";
 import { MARGEN, aFecha, cantidad, logos, pie } from "./pdfComun";
 import { autorizaEn } from "./titular";
-import { DIAS_LIMITE, fechaLimite } from "../config/espera";
+import { fechaLimite } from "../config/espera";
 
 const NEGRO = [0, 0, 0];
 const SOMBRA = [215, 215, 215]; // encabezados grises como en el papel
@@ -121,12 +121,12 @@ export async function descargarSolicitudPdf(p, ventana) {
   }
   y += 4;
 
-  // Vigencia de la solicitud
+  // Plazo para llevar la unidad: redactado como compromiso del área (sin advertencias)
   if (p.fecha) {
     const limite = fechaLimite(p.fecha).toLocaleDateString("es-MX", { day: "numeric", month: "long", year: "numeric" });
     parrafo(
-      `La unidad deberá presentarse en el taller a más tardar el ${limite} (${DIAS_LIMITE} días naturales a partir ` +
-      "de esta solicitud). De no presentarse en ese plazo, la solicitud se cancelará automáticamente."
+      `Nos comprometemos a presentar la unidad en el taller de la Coordinación de Parque Vehicular a más tardar ` +
+      `el ${limite}, para su revisión y diagnóstico.`
     );
     y += 2;
   }
