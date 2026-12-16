@@ -101,6 +101,11 @@ export function useTema() {
   return { preferencia: pref, activo, cambiar: cambiarTema };
 }
 
+/** true si ahora mismo se ve en oscuro (ya considera que las páginas públicas van en claro). */
+export function useModoOscuro() {
+  return useSyncExternalStore(suscribir, () => document.documentElement.classList.contains("dark"));
+}
+
 /** Lee un color del tema actual como "rgb(...)" (para gráficas, que no usan clases). */
 export function colorTema(variable, alfa = 1) {
   const v = getComputedStyle(document.documentElement).getPropertyValue(`--${variable}`).trim();

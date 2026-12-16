@@ -6,6 +6,8 @@ export const LOGOS = [
     clave: "ayuntamiento",
     nombre: "Logo del H. Ayuntamiento de Atlacomulco",
     original: "/logo-atlacomulco.png",
+    // Versión con letras claras para el modo oscuro (fondo transparente)
+    oscuro: "/logo-atlacomulco-oscuro.png",
     usos: "Menú lateral, inicio de sesión, página de inicio, formatos en pantalla y esquina derecha de los documentos PDF.",
     recomendacion: "PNG o JPG horizontal con fondo blanco o transparente.",
   },
@@ -34,3 +36,6 @@ export const LOGOS = [
 ];
 
 export const ORIGINAL = Object.fromEntries(LOGOS.map((l) => [l.clave, l.original]));
+
+// Logotipos que tienen versión para el modo oscuro (clave → imagen)
+export const ORIGINAL_OSCURO = Object.fromEntries(LOGOS.filter((l) => l.oscuro).map((l) => [l.clave, l.oscuro]));
