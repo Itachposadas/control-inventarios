@@ -484,7 +484,11 @@ const CONFIGURACION = [
 ];
 
 const REGISTRO_DIRECTO = [
-  { el: t("unidad"), titulo: "Elige la unidad", texto: "Busca el vehículo por placas, inventario, nombre o área." },
+  {
+    el: t("unidad"),
+    titulo: "Elige la unidad",
+    texto: "Filtra por área o busca por placas, inventario o nombre. “Ampliar” muestra todas en una tabla con más datos.",
+  },
   {
     el: t("registro"),
     titulo: "Registro de la unidad",
