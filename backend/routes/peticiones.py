@@ -6,7 +6,9 @@
 from datetime import timedelta
 from flask import Blueprint, request, jsonify
 from extensions import db
-from models import PeticionServicio, PeticionMaterial, Vehiculo, Solicitud, utcnow, _iso, nuevo_codigo_consulta
+from models import (
+    PeticionServicio, PeticionMaterial, Vehiculo, Solicitud, utcnow, _iso, nuevo_codigo_consulta, modo_interno_activo,
+)
 from auth_utils import role_required, get_current_user
 from validacion import validar_nombre
 from paginacion import pide_pagina, paginar
@@ -408,6 +410,10 @@ def obtener(peticion_id):
 @role_required("mecanico")
 def recibir(peticion_id):
     """"Atender": parque vehicular recibe la solicitud y se abre el servicio (paso Diagnóstico)."""
+    # En operación interna no se atienden solicitudes: la unidad se registra directamente
+    if modo_interno_activo():
+        return jsonify({"msg": "En operación interna no se atienden solicitudes de las áreas. "
+                               "Registra la unidad desde Registro directo."}), 409
     user = get_current_user()
     p = db.session.get(PeticionServicio, peticion_id)
     if not p:

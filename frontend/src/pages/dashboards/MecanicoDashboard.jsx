@@ -16,10 +16,11 @@ import { peticionesApi } from "../../api/peticiones";
 import { pasoSiguiente, EN_TALLER } from "../../config/solicitudes";
 import { HORAS_NUEVA, esNueva, haceCuanto, plazoDe, textoVence } from "../../config/espera";
 import { useAuth } from "../../context/AuthContext";
+import { useModoInterno } from "../../hooks/useModoInterno";
 import { descargarSolicitudPdf } from "../../utils/pdfs";
 import {
   Inbox, Camera, ArrowRight, Hammer, CarFront, ChevronRight, CheckCircle2, Wrench, Package, ClipboardCheck,
-  Building2, UserRound,
+  Building2, UserRound, ClipboardPen,
 } from "lucide-react";
 import { Alerta, Boton, BotonVer } from "../../components/ui";
 import { Cifras, Cifra } from "../../components/dashboard/Cifras";
@@ -31,10 +32,15 @@ import Esqueleto from "../../components/ui/Esqueleto";
 
 const BANDEJA = "/mecanico/solicitudes-areas";
 
+// soloModoNormal: se ocultan en operación interna; soloModoInterno: solo se ven en ella
 const ACCESOS = [
-  { to: BANDEJA, icon: <Inbox size={20} />, titulo: "Solicitudes", texto: "Atender lo que piden las áreas" },
+  { to: BANDEJA, icon: <Inbox size={20} />, titulo: "Solicitudes", texto: "Atender lo que piden las áreas", soloModoNormal: true },
+  {
+    to: "/mecanico/registro-directo", icon: <ClipboardPen size={20} />, titulo: "Registro directo",
+    texto: "Registrar una unidad sin solicitud", soloModoInterno: true,
+  },
   { to: "/mecanico/reparaciones", icon: <Wrench size={20} />, titulo: "Mis reparaciones", texto: "Seguir cada servicio" },
-  { to: "/mecanico/evidencia", icon: <Camera size={20} />, titulo: "Tomar fotos", texto: "Llegada, reparación y final" },
+  { to: "/mecanico/evidencia", icon: <Camera size={20} />, titulo: "Tomar fotos", texto: "Llegada, reparación y final", soloModoNormal: true },
   { to: "/mecanico/herramientas", icon: <Hammer size={20} />, titulo: "Préstamo de herramientas", texto: "Anotar o recibir" },
   { to: "/mecanico/almacen", icon: <Package size={20} />, titulo: "Almacén", texto: "Existencias y movimientos" },
 ];
@@ -46,6 +52,9 @@ export default function MecanicoDashboard() {
   const navigate = useNavigate();
   const { user } = useAuth();
   const [recibiendo, setRecibiendo] = useState(null);
+  // Operación interna: no se atienden solicitudes de las áreas, solo registros directos
+  const interno = useModoInterno() === true;
+  const accesos = ACCESOS.filter((a) => (a.soloModoInterno ? interno : a.soloModoNormal ? !interno : true));
 
   // Solicitudes pendientes, la más reciente primero (la primera página basta para el panel)
   const bandeja = useDatos("mecanico:llegando", () => peticionesApi.pagina({ estado: "pendiente", pagina: 1, orden: "recientes" }), {
@@ -65,6 +74,7 @@ export default function MecanicoDashboard() {
 
   const activas = (servicios.datos || []).filter((s) => EN_TALLER.includes(s.estado));
   const listas = activas.filter((s) => s.estado === "reparacion" && (s.fotos_tipos || []).includes("final"));
+  const directos = activas.filter((s) => s.modalidad === "directa");
   const nombre = (user?.nombre_completo || user?.username || "").split(" ")[0];
 
   const alAtender = () => {
@@ -80,6 +90,32 @@ export default function MecanicoDashboard() {
       subtitle={`Panel de parque vehicular · ${hoy()}`}
     >
       {/* ─── Cifras del día ─── */}
+      {interno ? (
+        <Cifras etiqueta="Resumen del día" className="mb-6">
+          <Cifra
+            etiqueta="Mis vehículos en el taller"
+            valor={servicios.cargando ? "—" : activas.length}
+            detalle="Registros directos y servicios que siguen abiertos"
+            onClick={() => navigate("/mecanico/reparaciones")}
+          />
+          <Cifra
+            etiqueta="Registros directos abiertos"
+            valor={servicios.cargando ? "—" : directos.length}
+            detalle="Unidades registradas en operación interna"
+            onClick={() => navigate("/mecanico/reparaciones")}
+          />
+          <Cifra
+            etiqueta="En revisión"
+            valor={servicios.cargando ? "—" : directos.filter((s) => s.estado === "diagnostico").length}
+            detalle="Registros directos sin reparación aún"
+          />
+          <Cifra
+            etiqueta="En reparación"
+            valor={servicios.cargando ? "—" : directos.filter((s) => s.estado === "reparacion").length}
+            detalle="Registros directos en reparación"
+          />
+        </Cifras>
+      ) : (
       <Cifras etiqueta="Resumen del día" className="mb-6">
         <Cifra
           etiqueta="Solicitudes nuevas"
@@ -106,9 +142,33 @@ export default function MecanicoDashboard() {
           onClick={() => navigate("/mecanico/reparaciones")}
         />
       </Cifras>
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 items-start mb-8">
-        {/* ─── Solicitudes que están llegando ─── */}
+        {/* ─── Operación interna: en lugar de las solicitudes, el registro directo ─── */}
+        {interno ? (
+          <section data-tour="llegando" className="tarjeta lg:col-span-2 p-6 flex flex-col sm:flex-row sm:items-center gap-5">
+            <span className="w-14 h-14 rounded-2xl bg-institucional/10 text-institucional flex items-center justify-center shrink-0">
+              <ClipboardPen size={28} />
+            </span>
+            <div className="min-w-0 flex-1">
+              <h2 className="text-base font-semibold text-slate-900">Operación interna</h2>
+              <p className="mt-1 text-sm text-slate-600">
+                Las solicitudes de las áreas no se atienden mientras esté activa. Cuando llegue una unidad, regístrala
+                directamente con su falla, diagnóstico y reparación.
+              </p>
+            </div>
+            <Boton
+              tamano="lg"
+              onClick={() => navigate("/mecanico/registro-directo")}
+              icono={<ClipboardPen size={18} />}
+              className="shrink-0"
+            >
+              Nuevo registro directo
+            </Boton>
+          </section>
+        ) : (
+        /* ─── Solicitudes que están llegando ─── */
         <section data-tour="llegando" className="tarjeta lg:col-span-2" aria-labelledby="titulo-llegando">
           <div className="px-5 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -140,12 +200,13 @@ export default function MecanicoDashboard() {
             </ul>
           )}
         </section>
+        )}
 
         {/* ─── Accesos rápidos ─── */}
         <nav data-tour="accesos" aria-label="Accesos rápidos" className="tarjeta p-2">
           <p className="px-3 pt-2 pb-1 text-xs font-medium text-slate-500">Accesos rápidos</p>
           <ul>
-            {ACCESOS.map((a) => (
+            {accesos.map((a) => (
               <li key={a.to}>
                 <button
                   onClick={() => navigate(a.to)}
