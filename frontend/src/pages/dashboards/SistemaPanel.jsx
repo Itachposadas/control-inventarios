@@ -4,7 +4,7 @@
 // diaria del taller: eso es de administración y coordinación.
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ChevronRight, Image, Settings, ToggleRight, Type, UserCheck, Users } from "lucide-react";
+import { ChevronRight, Image, ListChecks, Settings, ToggleRight, Type, UserCheck, Users } from "lucide-react";
 import DashboardLayout from "../../layouts/DashboardLayout";
 import { SISTEMA_MENU, SISTEMA_SECONDARY_MENU } from "../../config/menus";
 import { configuracionApi } from "../../api/configuracion";
@@ -40,6 +40,12 @@ const APARTADOS = [
     icono: <ToggleRight size={20} />,
     titulo: "Módulos",
     texto: "Encender o apagar almacén, herramientas, taller foráneo, fotos y consulta de folio.",
+  },
+  {
+    to: "/sistema/campos",
+    icono: <ListChecks size={20} />,
+    titulo: "Campos de formularios",
+    texto: "Qué datos se piden al registrar vehículos y en las solicitudes, y cuáles son obligatorios.",
   },
   {
     to: "/sistema/configuracion",

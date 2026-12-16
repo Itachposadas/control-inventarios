@@ -9,7 +9,7 @@ import { conTextos, useTextos } from "../../utils/textos";
 import {
   ClipboardPlus, Stethoscope, CheckCircle2, History, Car, Camera, ClipboardCheck, ClipboardList,
   DollarSign, Undo2, UserCog, Users, ChevronDown, LifeBuoy, Truck, Hammer, ShoppingCart, Package, UserCheck,
-  Image, Settings, Type, ToggleRight,
+  Image, Settings, Type, ToggleRight, ListChecks,
 } from "lucide-react";
 
 const GUIA_MECANICO = [
@@ -298,6 +298,16 @@ const GUIA_SISTEMA = [
       "Si apagas la evidencia fotográfica, ya no se piden fotos para entregar un vehículo.",
     ],
     nota: "Apagar un módulo no borra nada: lo ya capturado sigue en el expediente de cada unidad y vuelve a aparecer al encenderlo.",
+  },
+  {
+    icon: <ListChecks size={20} />,
+    titulo: "Campos de formularios",
+    pasos: [
+      "En Campos de formularios eliges qué datos se piden al registrar o editar un vehículo y en la solicitud de servicio de las áreas.",
+      "Cada campo puede ser obligatorio (no se puede dejar vacío), opcional u oculto (ya no aparece).",
+      "Pulsa “Guardar cambios”. Los campos que el sistema necesita, como el No. de inventario o la falla, siempre son obligatorios.",
+    ],
+    nota: "Ocultar un campo no borra los datos que ya se habían guardado en él.",
   },
   {
     icon: <Settings size={20} />,

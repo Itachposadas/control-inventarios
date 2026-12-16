@@ -1021,6 +1021,20 @@ class ModuloSistema(db.Model):
     actualizado_por = db.relationship("Usuario", foreign_keys=[actualizado_por_id])
 
 
+class CampoFormulario(db.Model):
+    """Modo de un campo de formulario elegido por el superusuario (ver campos.py):
+    obligatorio, opcional u oculto. Sin registro se usa el predeterminado."""
+    __tablename__ = "campos_formulario"
+
+    formulario = db.Column(db.String(40), primary_key=True)
+    campo = db.Column(db.String(40), primary_key=True)
+    modo = db.Column(db.String(12), nullable=False)
+    actualizado_por_id = db.Column(db.Integer, db.ForeignKey("usuarios.id"), nullable=True)
+    updated_at = db.Column(db.DateTime, default=utcnow, onupdate=utcnow)
+
+    actualizado_por = db.relationship("Usuario", foreign_keys=[actualizado_por_id])
+
+
 # ─── Configuración del sistema ───
 class ConfiguracionSistema(db.Model):
     """Una sola fila (id = 1) con el modo de funcionamiento. Operación interna:

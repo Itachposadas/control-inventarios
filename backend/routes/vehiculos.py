@@ -29,6 +29,21 @@ def _np(valor):
     return np, None
 
 
+def _aplicar_campos(data, creando):
+    """Campos configurados por el superusuario (campos.py): quita los ocultos (al
+    editar no se tocan sus valores guardados) y exige los obligatorios.
+    Devuelve el mensaje de error o None."""
+    from campos import FORMULARIOS, modos_de
+
+    for campo, modo in modos_de("vehiculo").items():
+        if modo == "oculto":
+            data.pop(campo, None)
+        elif modo == "obligatorio" and (creando or campo in data):
+            if texto(str(data.get(campo) if data.get(campo) is not None else "")) in (None, ""):
+                return f"El campo «{FORMULARIOS['vehiculo'][campo][0]}» es obligatorio"
+    return None
+
+
 # ─── Rutas específicas PRIMERO (importante el orden) ───
 @vehiculos_bp.route("/areas", methods=["GET"])
 @role_required("admin", "superusuario")  # el superusuario las usa al crear cuentas de área
@@ -100,6 +115,9 @@ def get_vehiculo(vehiculo_id):
 @role_required("admin")
 def crear_vehiculo():
     data = request.get_json() or {}
+    error = _aplicar_campos(data, creando=True)
+    if error:
+        return jsonify({"msg": error}), 400
 
     no_inventario = texto(data.get("no_inventario"))
     area = texto(data.get("area"))
@@ -143,6 +161,9 @@ def editar_vehiculo(vehiculo_id):
         return jsonify({"msg": "Vehículo no encontrado"}), 404
 
     data = request.get_json() or {}
+    error = _aplicar_campos(data, creando=False)
+    if error:
+        return jsonify({"msg": error}), 400
 
     # Campos de texto
     for campo in CAMPOS_TEXTO:

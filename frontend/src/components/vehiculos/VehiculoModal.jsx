@@ -1,13 +1,23 @@
 // src/components/vehiculos/VehiculoModal.jsx
-import { useEffect, useState } from "react";
+// Los campos opcionales pueden ser obligatorios u ocultos según lo que configure
+// el superusuario en Campos de formularios (config/campos.js).
+import { Children, useEffect, useState } from "react";
 import { Plus } from "lucide-react";
 import { vehiculosApi } from "../../api/vehiculos";
 import { Modal, Boton, Alerta, AvisoCampo, inputClass } from "../ui";
 import { useCamposVacios } from "../../hooks/useCamposVacios";
+import { useCampos } from "../../utils/campos";
+import { FORMULARIOS } from "../../config/campos";
+
+// Nombre de cada campo configurable (para el aviso "Rellena este campo...")
+const NOMBRE_CAMPO = Object.fromEntries(
+  FORMULARIOS.find((f) => f.clave === "vehiculo").campos.map((c) => [c.clave, c.nombre])
+);
 
 export default function VehiculoModal({ open, onClose, onSave, vehiculo = null }) {
   const editando = Boolean(vehiculo);
   const { errores, validar, limpiar, reiniciar } = useCamposVacios();
+  const modos = useCampos("vehiculo");
 
   const [form, setForm] = useState({
     np: "",
@@ -66,8 +76,12 @@ export default function VehiculoModal({ open, onClose, onSave, vehiculo = null }
     e.preventDefault();
     setError("");
 
+    const obligatorios = Object.keys(NOMBRE_CAMPO).filter((c) => modos[c] === "obligatorio");
     const ok = validar({
       no_inventario: !form.no_inventario.trim() && "Rellena este campo con el No. de inventario de la unidad",
+      ...Object.fromEntries(
+        obligatorios.map((c) => [c, !String(form[c] ?? "").trim() && `Rellena este campo: ${NOMBRE_CAMPO[c].toLowerCase()}`])
+      ),
       area: !form.area.trim() && (nuevaArea ? "Escribe el nombre de la nueva área" : "Elige el área de la unidad"),
     });
     if (!ok) return;
@@ -89,6 +103,8 @@ export default function VehiculoModal({ open, onClose, onSave, vehiculo = null }
         color: form.color.trim(),
         estado: form.estado,
       };
+      // Los campos ocultos no se envían: así no se borra lo que ya tenían
+      Object.keys(NOMBRE_CAMPO).forEach((c) => modos[c] === "oculto" && delete payload[c]);
 
       await onSave(payload);
       onClose();
@@ -125,45 +141,27 @@ export default function VehiculoModal({ open, onClose, onSave, vehiculo = null }
             />
             {errores.no_inventario && <AvisoCampo>{errores.no_inventario}</AvisoCampo>}
           </div>
-          <Campo nombre="numero_economico" etiqueta="No. económico" maxLength={50} form={form} onChange={handleChange} />
-          <Campo nombre="placas" etiqueta="Placas" maxLength={30} form={form} onChange={handleChange} />
+          <Campo nombre="numero_economico" etiqueta="No. económico" maxLength={50} modos={modos} errores={errores} form={form} onChange={handleChange} />
+          <Campo nombre="placas" etiqueta="Placas" maxLength={30} modos={modos} errores={errores} form={form} onChange={handleChange} />
         </Grupo>
 
         <Grupo titulo="Unidad">
-          <Campo nombre="unidad" etiqueta="Tipo de unidad" maxLength={150} form={form} onChange={handleChange} />
-          <Campo nombre="marca" etiqueta="Marca" maxLength={100} form={form} onChange={handleChange} />
-          <Campo nombre="modelo" etiqueta="Año (modelo)" maxLength={30} form={form} onChange={handleChange} />
-          <Campo nombre="color" etiqueta="Color" maxLength={50} form={form} onChange={handleChange} />
-          <div className="sm:col-span-2">
-            <Label htmlFor="veh-descripcion">Descripción</Label>
-            <input
-              name="descripcion"
-              id="veh-descripcion"
-              maxLength={255}
-              value={form.descripcion}
-              onChange={handleChange}
-              className={inputClass}
-            />
-          </div>
+          <Campo nombre="unidad" etiqueta="Tipo de unidad" maxLength={150} modos={modos} errores={errores} form={form} onChange={handleChange} />
+          <Campo nombre="marca" etiqueta="Marca" maxLength={100} modos={modos} errores={errores} form={form} onChange={handleChange} />
+          <Campo nombre="modelo" etiqueta="Año (modelo)" maxLength={30} modos={modos} errores={errores} form={form} onChange={handleChange} />
+          <Campo nombre="color" etiqueta="Color" maxLength={50} modos={modos} errores={errores} form={form} onChange={handleChange} />
+          <Campo nombre="descripcion" etiqueta="Descripción" maxLength={255} className="sm:col-span-2" modos={modos} errores={errores} form={form} onChange={handleChange} />
         </Grupo>
 
         <Grupo titulo="Datos técnicos">
-          <Campo nombre="serie" etiqueta="No. de serie" maxLength={100} form={form} onChange={handleChange} />
-          <Campo nombre="no_motor" etiqueta="No. de motor" maxLength={100} form={form} onChange={handleChange} />
-          <div>
-            <Label htmlFor="veh-np">No. progresivo</Label>
-            <input
-              name="np"
-              id="veh-np"
-              type="number"
-              min={1}
-              max={999999}
-              step={1}
-              value={form.np}
-              onChange={handleChange}
-              className={inputClass}
-            />
-          </div>
+          <Campo nombre="serie" etiqueta="No. de serie" maxLength={100} modos={modos} errores={errores} form={form} onChange={handleChange} />
+          <Campo nombre="no_motor" etiqueta="No. de motor" maxLength={100} modos={modos} errores={errores} form={form} onChange={handleChange} />
+          <Campo
+            nombre="np"
+            etiqueta="No. progresivo"
+            extra={{ type: "number", min: 1, max: 999999, step: 1 }}
+            modos={modos} errores={errores} form={form} onChange={handleChange}
+          />
         </Grupo>
 
         <Grupo titulo="Asignación">
@@ -261,8 +259,10 @@ function Label({ children, required = false, htmlFor }) {
   );
 }
 
-// Bloque de campos con su título (fieldset: el lector de pantalla anuncia el grupo)
+// Bloque de campos con su título (fieldset: el lector de pantalla anuncia el grupo).
+// Si el superusuario ocultó todos sus campos, no se muestra.
 function Grupo({ titulo, children }) {
+  if (!Children.toArray(children).length) return null;
   return (
     <fieldset>
       <legend className="mb-3 text-xs font-semibold text-slate-500">{titulo}</legend>
@@ -271,18 +271,26 @@ function Grupo({ titulo, children }) {
   );
 }
 
-function Campo({ nombre, etiqueta, maxLength, form, onChange }) {
+// Campo configurable: oculto no se dibuja; obligatorio lleva asterisco y aviso
+function Campo({ nombre, etiqueta, maxLength, extra = {}, className = "", modos, errores, form, onChange }) {
+  const modo = modos[nombre] || "opcional";
+  if (modo === "oculto") return null;
+  const error = errores[nombre];
   return (
-    <div>
-      <Label htmlFor={`veh-${nombre}`}>{etiqueta}</Label>
+    <div className={className} data-error={error ? "" : undefined}>
+      <Label htmlFor={`veh-${nombre}`} required={modo === "obligatorio"}>{etiqueta}</Label>
       <input
         name={nombre}
         id={`veh-${nombre}`}
         maxLength={maxLength}
         value={form[nombre]}
         onChange={onChange}
+        required={modo === "obligatorio"}
+        aria-invalid={error ? true : undefined}
         className={inputClass}
+        {...extra}
       />
+      {error && <AvisoCampo>{error}</AvisoCampo>}
     </div>
   );
 }

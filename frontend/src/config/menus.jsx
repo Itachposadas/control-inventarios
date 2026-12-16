@@ -75,6 +75,8 @@ export const SISTEMA_MENU = [
   { label: "Textos institucionales", to: "/sistema/textos", icon: <Type size={18} /> },
   // Encender o apagar partes del sistema (almacén, herramientas, taller foráneo...)
   { label: "Módulos", to: "/sistema/modulos", icon: <ToggleRight size={18} /> },
+  // Qué campos se piden en los formularios y cuáles son obligatorios
+  { label: "Campos de formularios", to: "/sistema/campos", icon: <ListChecks size={18} /> },
   // Modo de funcionamiento: operación normal u operación interna
   { label: "Modo de operación", to: "/sistema/configuracion", icon: <Settings size={18} /> },
 ];

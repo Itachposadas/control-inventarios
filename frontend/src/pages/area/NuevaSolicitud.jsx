@@ -22,6 +22,7 @@ import {
 import { nombreVehiculo } from "../../utils/vehiculo";
 import { normalizar } from "../../utils/formato";
 import { useTextos } from "../../utils/textos";
+import { useCampos } from "../../utils/campos";
 
 const PASOS = ["Vehículo", "Carta de solicitud"];
 
@@ -236,6 +237,8 @@ function DatosSolicitud({ area, vehiculo, onAtras, onEnviada }) {
   const [error, setError] = useState("");
   const [enviando, setEnviando] = useState(false);
   const { errores, validar, limpiar } = useCamposVacios();
+  // Nombre de quien solicita: obligatorio, opcional u oculto (lo decide el superusuario)
+  const modoSolicitante = useCampos("solicitud").solicitante_nombre || "obligatorio";
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -244,7 +247,10 @@ function DatosSolicitud({ area, vehiculo, onAtras, onEnviada }) {
       falla: !falla.trim()
         ? "Rellena este campo: describe qué le pasa a la unidad"
         : falla.trim().length < MIN_FALLA && "Describe la falla con un poco más de detalle",
-      solicitante: solicitante.trim().length < 3 && "Rellena este campo con tu nombre completo",
+      solicitante:
+        (modoSolicitante === "obligatorio" || (modoSolicitante === "opcional" && solicitante.trim())) &&
+        solicitante.trim().length < 3 &&
+        "Rellena este campo con tu nombre completo",
     });
     if (!ok) return;
 
@@ -253,7 +259,7 @@ function DatosSolicitud({ area, vehiculo, onAtras, onEnviada }) {
       const r = await areaApi.enviar({
         vehiculo_id: vehiculo.id,
         descripcion_falla: falla.trim(),
-        solicitante_nombre: solicitante.trim(),
+        solicitante_nombre: modoSolicitante === "oculto" ? null : solicitante.trim() || null,
       });
       onEnviada(r);
     } catch (err) {
@@ -326,19 +332,26 @@ function DatosSolicitud({ area, vehiculo, onAtras, onEnviada }) {
 
         <div className="mt-6 max-w-sm">
           <p className="font-semibold tracking-wide">A T E N T A M E N T E</p>
-          <Field label="Nombre completo de quien solicita" required error={errores.solicitante} className="mt-3">
-            <input
-              value={solicitante}
-              onChange={(e) => {
-                setSolicitante(e.target.value);
-                limpiar("solicitante");
-              }}
-              maxLength={120}
-              autoComplete="off"
-              placeholder="Nombre(s) y apellidos"
-              className={inputClass}
-            />
-          </Field>
+          {modoSolicitante !== "oculto" && (
+            <Field
+              label="Nombre completo de quien solicita"
+              required={modoSolicitante === "obligatorio"}
+              error={errores.solicitante}
+              className="mt-3"
+            >
+              <input
+                value={solicitante}
+                onChange={(e) => {
+                  setSolicitante(e.target.value);
+                  limpiar("solicitante");
+                }}
+                maxLength={120}
+                autoComplete="off"
+                placeholder="Nombre(s) y apellidos"
+                className={inputClass}
+              />
+            </Field>
+          )}
         </div>
       </article>
 

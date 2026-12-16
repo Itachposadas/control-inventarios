@@ -24,6 +24,7 @@ from routes.logos import logos_bp
 from routes.configuracion import configuracion_bp
 from routes.textos import textos_bp
 from routes.modulos import modulos_bp
+from routes.campos import campos_bp
 import validacion
 import vigencia
 
@@ -312,6 +313,7 @@ def create_app():
     app.register_blueprint(configuracion_bp)
     app.register_blueprint(textos_bp)
     app.register_blueprint(modulos_bp)
+    app.register_blueprint(campos_bp)
 
     # Módulos apagados por el superusuario: sus rutas responden 403
     from modulos import bloqueo_de_modulo

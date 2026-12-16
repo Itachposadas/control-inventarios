@@ -33,6 +33,7 @@ const MENU = {
     "Titular de la {coordinacion}: a quien van dirigidas las cartas y quien autoriza en los formatos.",
   "/sistema/logos": "Logotipos que aparecen en las pantallas y en los PDF.",
   "/sistema/modulos": "Encender o apagar partes del sistema: almacén, herramientas, taller foráneo, fotos y consulta de folio.",
+  "/sistema/campos": "Qué datos se piden en cada formulario y cuáles son obligatorios.",
   "/sistema/textos":
     "Nombres de la coordinación y del ayuntamiento, datos de contacto y pie de página del inicio.",
   "/sistema/configuracion":
@@ -524,6 +525,19 @@ const MODULOS_SISTEMA = [
   },
 ];
 
+const CAMPOS_FORMULARIO = [
+  {
+    el: t("formulario"),
+    titulo: "Campos de cada formulario",
+    texto: "Elige si cada dato es obligatorio, opcional u oculto. Ocultar un campo no borra lo que ya estaba guardado.",
+  },
+  {
+    el: t("guardar"),
+    titulo: "Guardar",
+    texto: "Los formularios cambian al guardar. Abajo de cada formulario ves los campos que siempre son obligatorios.",
+  },
+];
+
 const CONFIGURACION = [
   {
     el: t("modo"),
@@ -592,6 +606,7 @@ const RECORRIDOS = [
   ["/sistema/logos", LOGOTIPOS],
   ["/sistema/textos", TEXTOS],
   ["/sistema/modulos", MODULOS_SISTEMA],
+  ["/sistema/campos", CAMPOS_FORMULARIO],
   ["/sistema/configuracion", CONFIGURACION],
   [/^\/mecanico\/registro-directo(\/\d+)?$/, REGISTRO_DIRECTO],
   [/^\/admin\/solicitudes\/\d+$/, SERVICIO],

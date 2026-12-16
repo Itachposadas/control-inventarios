@@ -188,7 +188,12 @@ def crear_peticion():
     if not falla or len(falla) < 10:
         return jsonify({"msg": "Describe la falla que presenta la unidad (al menos 10 caracteres)"}), 400
 
-    solicitante, error = validar_nombre(data.get("solicitante_nombre"), "de quien solicita")
+    # Nombre de quien solicita: obligatorio, opcional u oculto (lo decide el superusuario)
+    from campos import modos_de
+    modo = modos_de("solicitud")["solicitante_nombre"]
+    solicitante, error = None, None
+    if modo == "obligatorio" or (modo == "opcional" and _texto(data.get("solicitante_nombre"), 120)):
+        solicitante, error = validar_nombre(data.get("solicitante_nombre"), "de quien solicita")
     if error:
         return jsonify({"msg": error}), 400
 
