@@ -2,11 +2,9 @@
 // Logotipos del sistema y de los documentos (solo admin). Si cambia la imagen
 // institucional, se sube la nueva aquí y se ve de inmediato en las pantallas y
 // en los PDF que se generen a partir de ese momento. "Restaurar original"
-// vuelve a la imagen con la que se instaló el sistema. El logo del Ayuntamiento
-// tiene además una versión para el modo oscuro (letras claras), que se cambia
-// igual, desde su propia sección en la misma tarjeta.
+// vuelve a la imagen con la que se instaló el sistema.
 import { useEffect, useRef, useState } from "react";
-import { AlertCircle, CheckCircle2, ImageUp, Loader2, Moon, RotateCcw } from "lucide-react";
+import { AlertCircle, CheckCircle2, ImageUp, Loader2, RotateCcw } from "lucide-react";
 import DashboardLayout from "../../../layouts/DashboardLayout";
 import ConfirmModal from "../../../components/ConfirmModal";
 import { Alerta, Boton, Section } from "../../../components/ui";
@@ -114,7 +112,6 @@ export default function Logotipos() {
 
 function TarjetaLogo({ logo, info, onGuardado, onError, onRestaurar }) {
   const estado = info[logo.clave] || { personalizado: false };
-  const v = logo.oscuro;
   return (
     <Section
       title={logo.nombre}
@@ -132,31 +129,6 @@ function TarjetaLogo({ logo, info, onGuardado, onError, onRestaurar }) {
         onRestaurar={onRestaurar}
       />
 
-      {/* Versión para el modo oscuro (solo los logos que la usan) */}
-      {v && (
-        <div className="mt-6 pt-5 border-t border-slate-100">
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-800">
-              <Moon size={15} className="text-institucional" /> Versión para modo oscuro
-            </h3>
-            <Insignia personalizado={info[v.clave]?.personalizado} />
-          </div>
-          <p className="mb-3 text-xs text-slate-600">
-            Se muestra en el menú cuando alguien usa el modo oscuro. Si subes un logo nuevo arriba y no subes su
-            versión oscura, en modo oscuro se verá el logo nuevo sobre una placa clara.
-          </p>
-          <ImagenLogo
-            clave={v.clave}
-            nombre={`${logo.nombre} (modo oscuro)`}
-            recomendacion={v.recomendacion}
-            fondoOscuro
-            estado={info[v.clave] || { personalizado: false }}
-            onGuardado={onGuardado}
-            onError={onError}
-            onRestaurar={onRestaurar}
-          />
-        </div>
-      )}
     </Section>
   );
 }
@@ -174,7 +146,7 @@ function Insignia({ personalizado }) {
 }
 
 // Vista previa, datos de la imagen subida y botones Cambiar imagen / Restaurar original
-function ImagenLogo({ clave, nombre, recomendacion, silueta = false, fondoOscuro = false, estado, onGuardado, onError, onRestaurar }) {
+function ImagenLogo({ clave, nombre, recomendacion, silueta = false, estado, onGuardado, onError, onRestaurar }) {
   const src = useLogo(clave);
   const input = useRef(null);
   const [subiendo, setSubiendo] = useState(false);
@@ -200,8 +172,7 @@ function ImagenLogo({ clave, nombre, recomendacion, silueta = false, fondoOscuro
     }
   };
 
-  // Cuadrícula para notar si la imagen tiene fondo transparente; la versión
-  // oscura se ve sobre el mismo fondo oscuro del sistema
+  // Cuadrícula para notar si la imagen tiene fondo transparente
   const cuadricula = (fondo, cuadro) => ({
     backgroundColor: fondo,
     backgroundImage:
@@ -215,7 +186,7 @@ function ImagenLogo({ clave, nombre, recomendacion, silueta = false, fondoOscuro
     <div className="flex flex-col sm:flex-row gap-5">
       <div
         className="sm:w-64 h-40 shrink-0 rounded-xl border border-slate-200 flex items-center justify-center p-4"
-        style={fondoOscuro ? cuadricula("#161D28", "#1C2431") : cuadricula("#fff", "#f1f5f9")}
+        style={cuadricula("#fff", "#f1f5f9")}
       >
         {silueta ? (
           // Así se ve en el sistema: solo la silueta, con el color institucional

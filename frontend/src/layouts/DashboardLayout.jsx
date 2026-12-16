@@ -4,7 +4,6 @@ import { X } from "lucide-react";
 import { useNavigate, useLocation } from "react-router-dom";
 import Topbar from "../components/Topbar";
 import SystemStatus from "../components/layout/SystemStatus";
-import Logo from "../components/ui/Logo";
 import { useRecorrido } from "../hooks/useRecorrido";
 import { precargar } from "../config/pantallas";
 
@@ -60,18 +59,14 @@ export default function DashboardLayout({
           ${sidebarOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"}
         `}
       >
-        {/* Logo */}
+        {/* Nombre de la Coordinación (sin logo: se lee igual en modo claro y oscuro) */}
         <div className="h-16 px-4 border-b border-slate-200 flex items-center gap-3">
-          <Logo
-            clave="ayuntamiento"
-            alt="Logo Atlacomulco"
-            className="h-11 w-auto object-contain shrink-0"
-          />
+          <span aria-hidden className="h-10 w-1 rounded-full bg-institucional shrink-0" />
           <div className="min-w-0">
-            <p className="text-sm whitespace-nowrap text-institucional font-semibold leading-tight">
-              Parque Vehicular
+            <p className="text-[13px] text-institucional font-semibold leading-tight">
+              Coordinación de Parque Vehicular
             </p>
-            <p className="text-xs text-slate-500 leading-tight truncate">
+            <p className="mt-0.5 text-xs text-slate-500 leading-tight truncate">
               Atlacomulco
             </p>
           </div>

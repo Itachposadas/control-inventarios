@@ -956,8 +956,7 @@ class TitularCoordinacion(db.Model):
 
 # Logotipos que el administrador puede cambiar desde "Logotipos". Mientras una
 # clave no tenga registro se usa la imagen original de frontend/public.
-# ayuntamiento_oscuro: versión del logo del Ayuntamiento para el modo oscuro (letras claras)
-LOGOS = ("ayuntamiento", "ayuntamiento_oscuro", "logotipo_municipal", "gobierno_estado", "marca_agua")
+LOGOS = ("ayuntamiento", "logotipo_municipal", "gobierno_estado", "marca_agua")
 
 
 class LogoSistema(db.Model):

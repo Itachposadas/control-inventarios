@@ -6,14 +6,7 @@ export const LOGOS = [
     clave: "ayuntamiento",
     nombre: "Logo del H. Ayuntamiento de Atlacomulco",
     original: "/logo-atlacomulco.png",
-    // Versión con letras claras para el modo oscuro: también se puede cambiar
-    // en Logotipos (se guarda como otro logotipo, con su propia clave)
-    oscuro: {
-      clave: "ayuntamiento_oscuro",
-      original: "/logo-atlacomulco-oscuro.png",
-      recomendacion: "PNG con fondo transparente y letras claras (blancas o grises claras), para que se lea sobre fondo oscuro.",
-    },
-    usos: "Menú lateral, inicio de sesión, página de inicio, formatos en pantalla y esquina derecha de los documentos PDF.",
+    usos: "Inicio de sesión, página de inicio, formatos en pantalla y esquina derecha de los documentos PDF.",
     recomendacion: "PNG o JPG horizontal con fondo blanco o transparente.",
   },
   {
@@ -40,10 +33,5 @@ export const LOGOS = [
   },
 ];
 
-// Imagen original de cada logotipo, incluidas las versiones para modo oscuro
-export const ORIGINAL = Object.fromEntries(
-  LOGOS.flatMap((l) => [[l.clave, l.original], ...(l.oscuro ? [[l.oscuro.clave, l.oscuro.original]] : [])])
-);
-
-// Logotipos que tienen versión para el modo oscuro: clave → clave de su versión oscura
-export const VERSION_OSCURA = Object.fromEntries(LOGOS.filter((l) => l.oscuro).map((l) => [l.clave, l.oscuro.clave]));
+// Imagen original de cada logotipo
+export const ORIGINAL = Object.fromEntries(LOGOS.map((l) => [l.clave, l.original]));
