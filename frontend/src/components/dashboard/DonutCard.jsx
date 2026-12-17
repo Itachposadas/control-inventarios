@@ -3,17 +3,20 @@ import { Chart as ChartJS, ArcElement, Tooltip, Legend } from "chart.js";
 import { Doughnut } from "react-chartjs-2";
 import { SERIES_GRAFICAS, SERIE_OTRAS } from "../../config/colors";
 import { colorTema, useTema } from "../../config/tema";
+import { useColores } from "../../utils/colores";
 
 ChartJS.register(ArcElement, Tooltip, Legend);
 
 // Color fijo por posición (no se repite): 6 áreas + "Otras" en gris neutro.
 // La paleta está validada para daltonismo y la leyenda muestra nombre y
 // porcentaje, así que nadie depende solo del color.
-const colorDe = (item, i) => (item.otras ? SERIE_OTRAS : SERIES_GRAFICAS[i]);
+// La primera serie usa el color principal (lo elige el superusuario).
+const colorDe = (item, i, principal) => (item.otras ? SERIE_OTRAS : i === 0 ? principal : SERIES_GRAFICAS[i]);
 
 export default function DonutCard({ data = [] }) {
   // Se vuelve a dibujar al cambiar el tema (claro u oscuro)
   useTema();
+  const { principal } = useColores();
   // Tomamos las 6 áreas con más vehículos + "Otras"
   const sorted = [...data].sort((a, b) => b.total - a.total);
   const top = sorted.slice(0, 6);
@@ -29,7 +32,7 @@ export default function DonutCard({ data = [] }) {
     datasets: [
       {
         data: items.map((i) => i.total),
-        backgroundColor: items.map(colorDe),
+        backgroundColor: items.map((item, i) => colorDe(item, i, principal)),
         // 2 px de separación entre rebanadas, del color de la tarjeta
         borderColor: colorTema("f-white"),
         borderWidth: 2,
@@ -86,7 +89,7 @@ export default function DonutCard({ data = [] }) {
                       <span
                         className="w-2.5 h-2.5 rounded-full shrink-0"
                         style={{
-                          background: colorDe(item, i),
+                          background: colorDe(item, i, principal),
                         }}
                       />
                       <span className="text-slate-600 truncate">

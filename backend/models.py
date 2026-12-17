@@ -1061,6 +1061,19 @@ class PaginaInicio(db.Model):
     actualizado_por = db.relationship("Usuario", foreign_keys=[actualizado_por_id])
 
 
+class ColoresSistema(db.Model):
+    """Colores elegidos por el superusuario (ver colores.py): un solo registro
+    (id=1) en JSON. Sin registro se usan los originales."""
+    __tablename__ = "colores_sistema"
+
+    id = db.Column(db.Integer, primary_key=True)
+    datos = db.Column(db.Text, nullable=False)
+    actualizado_por_id = db.Column(db.Integer, db.ForeignKey("usuarios.id"), nullable=True)
+    updated_at = db.Column(db.DateTime, default=utcnow, onupdate=utcnow)
+
+    actualizado_por = db.relationship("Usuario", foreign_keys=[actualizado_por_id])
+
+
 class CatalogoSistema(db.Model):
     """Catálogo editado por el superusuario (ver catalogos.py), guardado como JSON.
     Sin registro se usa el predeterminado."""

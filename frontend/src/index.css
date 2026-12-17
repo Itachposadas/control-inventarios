@@ -91,13 +91,13 @@ td, th {
   font-variant-numeric: tabular-nums;
 }
 
-/* Selección de texto con el guinda institucional */
+/* Selección de texto con el color principal (lo puede cambiar el superusuario) */
 ::selection {
-  background: rgba(159, 34, 65, 0.16);
+  background: rgb(var(--f-institucional) / 0.16);
   color: rgb(var(--t-slate-800));
 }
 .dark ::selection {
-  background: rgba(236, 138, 163, 0.3);
+  background: rgb(var(--t-institucional) / 0.3);
 }
 
 /* ─── Modo oscuro: lo que no sale de las clases de color ─── */
@@ -276,12 +276,12 @@ button:not(:disabled):active {
   color: #334155;
 }
 .driver-popover.recorrido .driver-popover-footer .driver-popover-next-btn {
-  background: #9f2241;
-  border-color: #9f2241;
+  background: rgb(var(--f-institucional));
+  border-color: rgb(var(--f-institucional));
   color: #fff;
 }
 .driver-popover.recorrido .driver-popover-footer .driver-popover-next-btn:hover {
-  background: #7d1a33;
+  background: rgb(var(--f-institucional-dark));
 }
 .driver-popover.recorrido .driver-popover-close-btn {
   color: #94a3b8;
@@ -301,8 +301,8 @@ button:not(:disabled):active {
   color: rgb(var(--t-slate-700));
 }
 .dark .driver-popover.recorrido .driver-popover-footer .driver-popover-next-btn {
-  background: #9f2241;
-  border-color: #9f2241;
+  background: rgb(var(--f-institucional));
+  border-color: rgb(var(--f-institucional));
   color: #fff;
 }
 .dark .driver-popover.recorrido .driver-popover-arrow-side-top { border-top-color: rgb(var(--f-white)); }

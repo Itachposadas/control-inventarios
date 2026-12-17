@@ -10,15 +10,17 @@ import { cargarModulos } from "./utils/modulos";
 import { cargarCampos } from "./utils/campos";
 import { cargarCatalogos } from "./utils/catalogos";
 import { cargarInicio } from "./utils/inicio";
+import { cargarColores } from "./utils/colores";
 
 // Lo que configura el superusuario: logotipos, textos institucionales, módulos,
-// campos de formularios, catálogos y página de inicio (sin esperar: mientras tanto se usa la caché)
+// campos de formularios, catálogos, página de inicio y colores (sin esperar: mientras tanto se usa la caché)
 cargarLogos();
 cargarTextos();
 cargarModulos();
 cargarCampos();
 cargarCatalogos();
 cargarInicio();
+cargarColores();
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>

@@ -6,7 +6,7 @@ import {
   LayoutDashboard, Car, Users, BarChart3,
   UserCog, HelpCircle,
   Wrench, History, Camera, Truck, Hammer, Inbox, Plus, ListChecks, ShoppingCart, Package, UserCheck, Image,
-  Settings, ClipboardPen, Type, ToggleRight, BookOpen, FileText, PanelsTopLeft,
+  Settings, ClipboardPen, Type, ToggleRight, BookOpen, FileText, PanelsTopLeft, Palette,
 } from "lucide-react";
 import { ROLES } from "./roles";
 
@@ -80,6 +80,7 @@ export const SISTEMA_MENU = [
   // Checklist de accesorios, talleres foráneos, tipos de servicio y prioridades
   { label: "Catálogos", to: "/sistema/catalogos", icon: <BookOpen size={18} /> },
   { label: "Página de inicio", to: "/sistema/inicio", icon: <PanelsTopLeft size={18} /> },
+  { label: "Colores", to: "/sistema/colores", icon: <Palette size={18} /> },
   { label: "Aviso de privacidad", to: "/sistema/aviso", icon: <FileText size={18} /> },
   // Modo de funcionamiento: operación normal u operación interna
   { label: "Modo de operación", to: "/sistema/configuracion", icon: <Settings size={18} /> },

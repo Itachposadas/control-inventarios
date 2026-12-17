@@ -6,7 +6,6 @@
 // Los colores van fijos (no con las clases del tema) para que se vea igual en
 // modo claro y oscuro. Se monta en <body> para quedar encima de todo.
 import { createPortal } from "react-dom";
-import { INSTITUCIONAL } from "../../config/colors";
 import { useLogo } from "../../utils/logos";
 import { useTextos } from "../../utils/textos";
 
@@ -30,7 +29,7 @@ export default function PantallaTransicion({ texto, detalle }) {
       aria-live="polite"
       className="transicion fixed inset-0 z-[100] flex flex-col items-center justify-center px-6 text-center"
       style={{
-        backgroundColor: INSTITUCIONAL.DEFAULT,
+        backgroundColor: "rgb(var(--f-institucional))",
         backgroundImage:
           "radial-gradient(120% 120% at 50% 40%, rgba(255,255,255,0.10) 0%, rgba(0,0,0,0.45) 100%)",
         color: "#fff",
@@ -73,7 +72,7 @@ export default function PantallaTransicion({ texto, detalle }) {
           <div
             aria-hidden
             className="h-[68%] aspect-[416/650]"
-            style={{ ...mascara, backgroundColor: INSTITUCIONAL.DEFAULT }}
+            style={{ ...mascara, backgroundColor: "rgb(var(--f-institucional))" }}
           />
         </div>
       </div>

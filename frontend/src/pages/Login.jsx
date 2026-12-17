@@ -263,7 +263,7 @@ export default function Login() {
                   className="group w-full flex items-center justify-center gap-2 mt-2
                              py-3 rounded-xl bg-institucional hover:bg-institucional-dark active:bg-institucional-dark
                              text-white font-semibold text-sm
-                             shadow-[0_6px_16px_-6px_rgba(159,34,65,0.55)]
+                             shadow-[0_6px_16px_-6px_rgb(var(--f-institucional)/0.55)]
                              disabled:bg-slate-300 disabled:shadow-none disabled:cursor-not-allowed
                              focus:outline-none focus-visible:ring-4 focus-visible:ring-institucional/25
                              transition"

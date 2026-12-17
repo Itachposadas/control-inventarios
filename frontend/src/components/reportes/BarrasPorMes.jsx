@@ -6,26 +6,25 @@ import {
   Chart as ChartJS, CategoryScale, LinearScale, BarElement, Tooltip,
 } from "chart.js";
 import { Bar } from "react-chartjs-2";
-import { INSTITUCIONAL } from "../../config/colors";
 import { colorTema, useTema } from "../../config/tema";
+import { barraOscura, useColores } from "../../utils/colores";
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, Tooltip);
 
-const GUINDA = INSTITUCIONAL.DEFAULT;
-// En modo oscuro el guinda se aclara un poco para destacar sobre la tarjeta (≥ 3:1)
-const GUINDA_OSCURO = "#D3567A";
 
 // formato: texto del valor en el globo; formatoEje: en las marcas del eje (por omisión, el mismo)
 const BarrasPorMes = forwardRef(function BarrasPorMes({ labels, values, formato = (v) => v, formatoEje }, ref) {
   const { activo } = useTema();
   const oscuro = activo === "oscuro";
+  // Color principal (lo elige el superusuario); en modo oscuro se aclara para destacar (≥ 3:1)
+  const c = useColores();
   const ejes = colorTema("t-slate-500");
   const data = {
     labels,
     datasets: [{
       data: values,
-      backgroundColor: oscuro ? GUINDA_OSCURO : GUINDA,
-      hoverBackgroundColor: oscuro ? "#E07090" : INSTITUCIONAL.dark,
+      backgroundColor: oscuro ? barraOscura(c) : c.principal,
+      hoverBackgroundColor: oscuro ? c.principal_claro : c.principal_oscuro,
       borderRadius: { topLeft: 4, topRight: 4 },
       borderSkipped: "bottom",
       maxBarThickness: 32,

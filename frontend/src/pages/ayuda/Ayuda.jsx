@@ -9,7 +9,7 @@ import { conTextos, useTextos } from "../../utils/textos";
 import {
   ClipboardPlus, Stethoscope, CheckCircle2, History, Car, Camera, ClipboardCheck, ClipboardList,
   DollarSign, Undo2, UserCog, Users, ChevronDown, LifeBuoy, Truck, Hammer, ShoppingCart, Package, UserCheck,
-  Image, Settings, Type, ToggleRight, ListChecks, BookOpen, FileText, PanelsTopLeft,
+  Image, Settings, Type, ToggleRight, ListChecks, BookOpen, FileText, PanelsTopLeft, Palette,
 } from "lucide-react";
 
 const GUIA_MECANICO = [
@@ -320,6 +320,16 @@ const GUIA_SISTEMA = [
       "Pulsa “Guardar cambios”. Con “Usar la original” regresa todo a como venía.",
     ],
     nota: "Si ocultas todos los botones para ingresar, solo se podrá entrar escribiendo /login al final de la dirección del sistema.",
+  },
+  {
+    icon: <Palette size={20} />,
+    titulo: "Colores",
+    pasos: [
+      "En Colores eliges el color principal del sistema (botones, menú, enlaces y portada del inicio) y el fondo de las pantallas.",
+      "Pulsa uno de los colores listos o escribe el código del color (#RRGGBB). El tono oscuro y el claro se calculan solos.",
+      "A la derecha ves cómo queda. Pulsa “Guardar cambios” para aplicarlo a todos.",
+    ],
+    nota: "El sistema no deja guardar un color principal muy claro ni un fondo muy oscuro, porque los textos no se leerían.",
   },
   {
     icon: <FileText size={20} />,

@@ -69,7 +69,7 @@ export default function EncabezadoPublico() {
         <div
           className="flex items-center gap-2 sm:gap-4 rounded-full border border-white/60 bg-white/95
                      py-1.5 sm:py-2 pl-3.5 pr-1.5 sm:pl-5 sm:pr-2 backdrop-blur-md backdrop-saturate-150
-                     shadow-[0_8px_30px_-10px_rgba(74,15,31,0.35)]"
+                     shadow-[0_8px_30px_-10px_rgb(var(--f-institucional-dark)/0.35)]"
         >
           {!barra.nombre ? (
             <span className="mr-auto" />
@@ -131,7 +131,7 @@ export default function EncabezadoPublico() {
             onClick={() => navigate("/login")}
             className="group inline-flex items-center gap-2 shrink-0 rounded-full px-4 sm:px-5 py-2.5 sm:py-3
                        bg-institucional text-white text-sm font-bold
-                       shadow-[0_6px_18px_-6px_rgba(159,34,65,0.7)]
+                       shadow-[0_6px_18px_-6px_rgb(var(--f-institucional)/0.7)]
                        hover:bg-institucional-dark hover:-translate-y-px active:translate-y-0 active:scale-[0.98]
                        focus:outline-none focus-visible:ring-4 focus-visible:ring-institucional/25
                        transition-[transform,background-color] duration-200"
@@ -170,7 +170,7 @@ export default function EncabezadoPublico() {
             id="menu-publico"
             aria-label="Menú"
             className="lg:hidden mt-2 rounded-3xl border border-slate-200 bg-white p-2
-                       shadow-[0_16px_40px_-14px_rgba(74,15,31,0.4)] animate-pop origin-top"
+                       shadow-[0_16px_40px_-14px_rgb(var(--f-institucional-dark)/0.4)] animate-pop origin-top"
           >
             {/* En celular el nombre del sistema no cabe en la barra: va aquí */}
             {barra.nombre && (

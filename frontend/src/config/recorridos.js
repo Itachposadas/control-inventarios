@@ -35,6 +35,7 @@ const MENU = {
   "/sistema/modulos": "Encender o apagar partes del sistema: almacén, herramientas, taller foráneo, fotos y consulta de folio.",
   "/sistema/campos": "Qué datos se piden en cada formulario y cuáles son obligatorios.",
   "/sistema/inicio": "Qué se muestra en la página pública de inicio y con qué textos: barra, portada, pasos y pie.",
+  "/sistema/colores": "Color principal (botones, menú, portada) y fondo de las pantallas, con vista previa.",
   "/sistema/aviso": "Texto del aviso de privacidad público y cómo se ve: tipo de letra, tamaños y alineación.",
   "/sistema/catalogos":
     "Listas de los formularios: accesorios del formato de ingreso, talleres foráneos, tipos de servicio y prioridades.",
@@ -590,6 +591,17 @@ const PAGINA_INICIO = [
   { el: t("guardar"), titulo: "Guardar", texto: "Los cambios se ven en la página pública al guardar." },
 ];
 
+const COLORES = [
+  {
+    el: t("principal"),
+    titulo: "Color principal",
+    texto: "Elige uno de los colores listos o cualquier otro. Debe ser oscuro para que el texto blanco de los botones se lea.",
+  },
+  { el: t("fondo"), titulo: "Fondo", texto: "El color detrás de las tarjetas; debe ser claro." },
+  { el: t("vista-previa"), titulo: "Vista previa", texto: "Así se verán el inicio y las pantallas, antes de guardar." },
+  { el: t("guardar"), titulo: "Guardar", texto: "Al guardar se aplican en todo el sistema. “Usar los originales” regresa al guinda." },
+];
+
 const AVISO_PRIVACIDAD = [
   {
     el: t("estilo"),
@@ -684,6 +696,7 @@ const RECORRIDOS = [
   ["/sistema/campos", CAMPOS_FORMULARIO],
   ["/sistema/catalogos", CATALOGOS],
   ["/sistema/inicio", PAGINA_INICIO],
+  ["/sistema/colores", COLORES],
   ["/sistema/aviso", AVISO_PRIVACIDAD],
   ["/sistema/configuracion", CONFIGURACION],
   [/^\/mecanico\/registro-directo(\/\d+)?$/, REGISTRO_DIRECTO],

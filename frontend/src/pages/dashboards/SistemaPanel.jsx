@@ -5,7 +5,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
-  BookOpen, ChevronRight, FileText, Image, PanelsTopLeft, ListChecks, Settings, ToggleRight, Type, UserCheck, Users,
+  BookOpen, ChevronRight, FileText, Image, Palette, PanelsTopLeft, ListChecks, Settings, ToggleRight, Type, UserCheck, Users,
 } from "lucide-react";
 import DashboardLayout from "../../layouts/DashboardLayout";
 import { SISTEMA_MENU, SISTEMA_SECONDARY_MENU } from "../../config/menus";
@@ -60,6 +60,12 @@ const APARTADOS = [
     icono: <PanelsTopLeft size={20} />,
     titulo: "Página de inicio",
     texto: "Barra de navegación, portada, pasos de «Cómo funciona» y pie: mostrar, ocultar y editar textos.",
+  },
+  {
+    to: "/sistema/colores",
+    icono: <Palette size={20} />,
+    titulo: "Colores",
+    texto: "Color principal y fondo de todo el sistema, con vista previa.",
   },
   {
     to: "/sistema/aviso",
