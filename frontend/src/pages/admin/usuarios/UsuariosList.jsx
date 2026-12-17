@@ -9,10 +9,11 @@ import { ROLES } from "../../../config/roles";
 import UsuarioModal from "../../../components/usuarios/UsuarioModal";
 import ConfirmModal from "../../../components/ConfirmModal";
 import CambiarPasswordModal from "../../../components/usuarios/CambiarPasswordModal";
+import RestablecerPasswordsModal from "../../../components/usuarios/RestablecerPasswordsModal";
 import { usuariosApi } from "../../../api/usuarios";
 import {
   Users, Plus, Search, X, Eye, Pencil, Trash2, Shield, ShieldCheck, Package, Wrench, Building2,
-  KeyRound, CheckCircle2,
+  KeyRound, CheckCircle2, KeySquare,
 } from "lucide-react";
 
 import { Boton, Alerta, Paginacion, Acciones } from "../../../components/ui";
@@ -57,6 +58,7 @@ export default function UsuariosList() {
   const [errorAccion, setError] = useState(""); // p. ej. no se pudo eliminar
   const [cambiarPassword, setCambiarPassword] = useState(null); // usuario
   const [avisoOk, setAvisoOk] = useState("");
+  const [restablecer, setRestablecer] = useState(false); // solo superusuario
   const error = errorAccion || errorCarga;
 
   // Al cambiar los filtros se vuelve a la página 1
@@ -171,6 +173,18 @@ useEffect(() => {
               <option value="false">Inactivos</option>
             </select>
 
+            {role === ROLES.SUPERUSUARIO && (
+              <Boton
+                data-tour="restablecer"
+                variante="secundario"
+                onClick={() => { setAvisoOk(""); setRestablecer(true); }}
+                icono={<KeySquare size={16} />}
+                className="shrink-0"
+                title="Restablecer contraseñas"
+              >
+                <span className="hidden sm:inline">Restablecer contraseñas</span>
+              </Boton>
+            )}
             <Boton data-tour="nuevo" onClick={handleNuevo} icono={<Plus size={16} />} className="shrink-0">
               Nuevo<span className="hidden sm:inline"> usuario</span>
             </Boton>
@@ -335,6 +349,10 @@ useEffect(() => {
         onSave={handleSave}
         usuario={usuarioEditando}
       />
+
+      {restablecer && (
+        <RestablecerPasswordsModal onClose={() => setRestablecer(false)} onHecho={cargarUsuarios} />
+      )}
 
       <CambiarPasswordModal
         usuario={cambiarPassword}

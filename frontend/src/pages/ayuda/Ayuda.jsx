@@ -256,6 +256,7 @@ const GUIA_SISTEMA = [
       "Crea las cuentas de administración, coordinación y áreas en Usuarios.",
       "Si alguien deja de trabajar, desactiva su cuenta. Las cuentas con servicios registrados no se pueden eliminar para no perder el historial.",
       "Si alguien olvidó su contraseña (administración, coordinación o un área), abre su cuenta en Usuarios y pulsa “Cambiar contraseña”. Es temporal: entrégasela y al entrar tendrá que cambiarla.",
+      "Para entregar el sistema o reiniciar los accesos de todos, pulsa “Restablecer contraseñas” en Usuarios: eliges qué cuentas (áreas, administración, coordinación), el sistema les pone una contraseña temporal y descarga un PDF con todas. Ese PDF es la única copia: guárdalo bien.",
       "Si una cuenta quedó bloqueada por intentos fallidos, ábrela en Usuarios y pulsa “Desbloquear”.",
     ],
     nota: "Las contraseñas deben tener al menos 8 caracteres, con letras y números, y no contener el nombre de usuario.",

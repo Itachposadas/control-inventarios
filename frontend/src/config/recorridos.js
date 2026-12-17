@@ -297,6 +297,11 @@ const VEHICULO = [
 
 const USUARIOS = [
   { el: t("filtros"), titulo: "Buscar y filtrar", texto: "Busca por nombre o usuario y filtra por rol o estado." },
+  {
+    el: t("restablecer"),
+    titulo: "Restablecer contraseñas",
+    texto: "Pone contraseñas temporales a todas las cuentas de áreas, administración o coordinación y descarga un PDF para entregarlas.",
+  },
   { el: t("nuevo"), titulo: "Nuevo usuario", texto: "Crea la cuenta de un mecánico, de un área o de otro administrador." },
   {
     el: t("tabla"),

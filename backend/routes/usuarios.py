@@ -1,4 +1,5 @@
 # backend/routes/usuarios.py
+import secrets
 from flask import Blueprint, request, jsonify
 from flask_jwt_extended import get_jwt_identity
 from seguridad import error_password
@@ -253,6 +254,74 @@ def editar_usuario(user_id):
 
     db.session.commit()
     return jsonify(user.to_dict()), 200
+
+
+# ─── Restablecer contraseñas de varias cuentas (solo superusuario) ───
+# Para entregar el sistema o reiniciar accesos: pone una contraseña temporal a
+# todas las cuentas activas de los roles elegidos (nunca a superusuarios ni a la
+# propia). Devuelve las contraseñas UNA sola vez para imprimirlas en el PDF.
+ROLES_RESTABLECER = ("admin", "mecanico", "area")
+_LETRAS = "abcdefghjkmnpqrstuvwxyz"  # sin i, l, o: no se confunden al leer
+_DIGITOS = "23456789"                # sin 0 ni 1
+
+
+def _password_temporal(usuario):
+    while True:
+        pw = "".join(secrets.choice(_LETRAS) for _ in range(4)) + "-" + "".join(secrets.choice(_DIGITOS) for _ in range(4))
+        if not error_password(pw, usuario):
+            return pw
+
+
+@usuarios_bp.route("/restablecer-contrasenas", methods=["POST"])
+@role_required("superusuario")
+def restablecer_contrasenas():
+    data = request.get_json() or {}
+    roles = data.get("roles")
+    if not isinstance(roles, list) or not roles or any(r not in ROLES_RESTABLECER for r in roles):
+        return jsonify({"msg": "Elige a qué cuentas se les cambia la contraseña"}), 400
+    modo = data.get("modo")
+    if modo not in ("distinta", "misma"):
+        return jsonify({"msg": "Elige cómo se asignan las contraseñas"}), 400
+
+    yo = get_current_user()
+    cuentas = (
+        Usuario.query.filter(Usuario.role.in_(roles), Usuario.activo.is_(True), Usuario.id != yo.id)
+        .order_by(Usuario.role, Usuario.area, Usuario.username)
+        .all()
+    )
+    if not cuentas:
+        return jsonify({"msg": "No hay cuentas activas con esos roles"}), 400
+
+    comun = None
+    if modo == "misma":
+        comun = data.get("password")
+        if not isinstance(comun, str) or not comun:
+            return jsonify({"msg": "Escribe la contraseña que tendrán todas las cuentas"}), 400
+        error = error_password(comun)
+        if error:
+            return jsonify({"msg": error}), 400
+        for u in cuentas:
+            if error_password(comun, u.username):
+                return jsonify({"msg": f"La contraseña no debe contener el nombre de usuario (cuenta {u.username})"}), 400
+
+    resultado = []
+    for u in cuentas:
+        pw = comun or _password_temporal(u.username)
+        u.set_password(pw)
+        u.debe_cambiar_password = True
+        u.intentos_fallidos = 0
+        u.bloqueado_hasta = None
+        u.cerrar_sesiones()
+        _desbloquear(u)
+        resultado.append({
+            "username": u.username,
+            "nombre_completo": u.nombre_completo,
+            "role": u.role,
+            "area": u.area,
+            "password": pw,
+        })
+    db.session.commit()
+    return jsonify({"cuentas": resultado}), 200
 
 
 def _desbloquear(user):

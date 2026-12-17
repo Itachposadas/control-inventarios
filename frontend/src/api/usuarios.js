@@ -13,4 +13,9 @@ export const usuariosApi = {
     request(`/usuarios/${id}`, { method: "PUT", body: payload }),
 
   eliminar: (id) => request(`/usuarios/${id}`, { method: "DELETE" }),
+
+  // Solo superusuario: {roles: ["admin","mecanico","area"], modo: "distinta"|"misma", password?}
+  // → {cuentas: [{username, nombre_completo, role, area, password}]} (las contraseñas solo vienen aquí)
+  restablecerContrasenas: (payload) =>
+    request("/usuarios/restablecer-contrasenas", { method: "POST", body: payload }),
 };
