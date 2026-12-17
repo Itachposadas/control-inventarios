@@ -9,7 +9,7 @@ import { conTextos, useTextos } from "../../utils/textos";
 import {
   ClipboardPlus, Stethoscope, CheckCircle2, History, Car, Camera, ClipboardCheck, ClipboardList,
   DollarSign, Undo2, UserCog, Users, ChevronDown, LifeBuoy, Truck, Hammer, ShoppingCart, Package, UserCheck,
-  Image, Settings, Type, ToggleRight, ListChecks, BookOpen, FileText,
+  Image, Settings, Type, ToggleRight, ListChecks, BookOpen, FileText, PanelsTopLeft,
 } from "lucide-react";
 
 const GUIA_MECANICO = [
@@ -309,6 +309,17 @@ const GUIA_SISTEMA = [
       "Pulsa “Guardar cambios”. Los campos que el sistema necesita, como el No. de inventario o la falla, siempre son obligatorios.",
     ],
     nota: "Ocultar un campo no borra los datos que ya se habían guardado en él.",
+  },
+  {
+    icon: <PanelsTopLeft size={20} />,
+    titulo: "Página de inicio",
+    pasos: [
+      "En Página de inicio decides qué se ve en la página pública: la barra de navegación y cada uno de sus enlaces, la portada, la sección «Cómo funciona» y el pie.",
+      "Cada parte tiene un interruptor para mostrarla u ocultarla, y sus textos se editan ahí mismo. Un texto vacío no se muestra.",
+      "En «Cómo funciona» puedes agregar, quitar u ordenar los pasos y elegir el icono de cada uno.",
+      "Pulsa “Guardar cambios”. Con “Usar la original” regresa todo a como venía.",
+    ],
+    nota: "Si ocultas todos los botones para ingresar, solo se podrá entrar escribiendo /login al final de la dirección del sistema.",
   },
   {
     icon: <FileText size={20} />,

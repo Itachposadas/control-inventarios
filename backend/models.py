@@ -1048,6 +1048,19 @@ class AvisoPrivacidad(db.Model):
     actualizado_por = db.relationship("Usuario", foreign_keys=[actualizado_por_id])
 
 
+class PaginaInicio(db.Model):
+    """Página de inicio pública configurada por el superusuario (ver inicio.py):
+    un solo registro (id=1) en JSON. Sin registro se usa la original."""
+    __tablename__ = "pagina_inicio"
+
+    id = db.Column(db.Integer, primary_key=True)
+    datos = db.Column(db.Text, nullable=False)
+    actualizado_por_id = db.Column(db.Integer, db.ForeignKey("usuarios.id"), nullable=True)
+    updated_at = db.Column(db.DateTime, default=utcnow, onupdate=utcnow)
+
+    actualizado_por = db.relationship("Usuario", foreign_keys=[actualizado_por_id])
+
+
 class CatalogoSistema(db.Model):
     """Catálogo editado por el superusuario (ver catalogos.py), guardado como JSON.
     Sin registro se usa el predeterminado."""

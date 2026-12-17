@@ -34,6 +34,7 @@ const MENU = {
   "/sistema/logos": "Logotipos que aparecen en las pantallas y en los PDF.",
   "/sistema/modulos": "Encender o apagar partes del sistema: almacén, herramientas, taller foráneo, fotos y consulta de folio.",
   "/sistema/campos": "Qué datos se piden en cada formulario y cuáles son obligatorios.",
+  "/sistema/inicio": "Qué se muestra en la página pública de inicio y con qué textos: barra, portada, pasos y pie.",
   "/sistema/aviso": "Texto del aviso de privacidad público y cómo se ve: tipo de letra, tamaños y alineación.",
   "/sistema/catalogos":
     "Listas de los formularios: accesorios del formato de ingreso, talleres foráneos, tipos de servicio y prioridades.",
@@ -569,6 +570,26 @@ const CATALOGOS = [
   },
 ];
 
+const PAGINA_INICIO = [
+  {
+    el: t("barra"),
+    titulo: "Barra de navegación",
+    texto: "Muestra u oculta la barra completa o cada enlace: Cómo funciona, Aviso de privacidad, Consultar folio e Ingresar.",
+  },
+  {
+    el: t("portada"),
+    titulo: "Portada",
+    texto: "Edita el título, subtítulo y nota; oculta la etiqueta, los iconos, el logotipo de fondo o los botones.",
+  },
+  {
+    el: t("como-funciona"),
+    titulo: "Cómo funciona",
+    texto: "Edita, agrega u ordena los pasos y elige el icono de cada uno. También puedes ocultar toda la sección.",
+  },
+  { el: t("pie"), titulo: "Pie de página", texto: "Muestra u oculta los logotipos, el enlace al aviso y la leyenda de derechos." },
+  { el: t("guardar"), titulo: "Guardar", texto: "Los cambios se ven en la página pública al guardar." },
+];
+
 const AVISO_PRIVACIDAD = [
   {
     el: t("estilo"),
@@ -662,6 +683,7 @@ const RECORRIDOS = [
   ["/sistema/modulos", MODULOS_SISTEMA],
   ["/sistema/campos", CAMPOS_FORMULARIO],
   ["/sistema/catalogos", CATALOGOS],
+  ["/sistema/inicio", PAGINA_INICIO],
   ["/sistema/aviso", AVISO_PRIVACIDAD],
   ["/sistema/configuracion", CONFIGURACION],
   [/^\/mecanico\/registro-directo(\/\d+)?$/, REGISTRO_DIRECTO],

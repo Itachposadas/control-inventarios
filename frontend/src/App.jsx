@@ -61,6 +61,7 @@ const Modulos = lazy(PANTALLAS.Modulos);
 const Campos = lazy(PANTALLAS.Campos);
 const Catalogos = lazy(PANTALLAS.Catalogos);
 const AvisoEditor = lazy(PANTALLAS.AvisoEditor);
+const InicioEditor = lazy(PANTALLAS.InicioEditor);
 const Configuracion = lazy(PANTALLAS.Configuracion);
 // Registro directo de parque vehicular en operación interna
 const RegistroDirecto = lazy(PANTALLAS.RegistroDirecto);
@@ -127,6 +128,7 @@ export default function App() {
           <Route path="/sistema/campos" element={solo([SUPERUSUARIO], <Campos />)} />
           <Route path="/sistema/catalogos" element={solo([SUPERUSUARIO], <Catalogos />)} />
           <Route path="/sistema/aviso" element={solo([SUPERUSUARIO], <AvisoEditor />)} />
+          <Route path="/sistema/inicio" element={solo([SUPERUSUARIO], <InicioEditor />)} />
           <Route path="/sistema/configuracion" element={solo([SUPERUSUARIO], <Configuracion />)} />
           <Route path="/sistema/mi-cuenta" element={solo([SUPERUSUARIO], <MiCuenta />)} />
           <Route path="/sistema/ayuda" element={solo([SUPERUSUARIO], <Ayuda />)} />

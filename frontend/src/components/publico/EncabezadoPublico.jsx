@@ -4,6 +4,7 @@
 // Es fija, así que cada página deja espacio arriba (pt-28 aprox.).
 // En pantallas angostas los enlaces pasan a un menú desplegable (botón ☰).
 // "Consultar folio" abre el seguimiento público de una solicitud.
+// El superusuario muestra u oculta la barra y cada enlace (Página de inicio).
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { LogIn, Menu, X, ChevronRight, Search } from "lucide-react";
@@ -11,11 +12,8 @@ import Logo from "../ui/Logo";
 import ConsultaFolio from "./ConsultaFolio";
 import { useTextos } from "../../utils/textos";
 import { useModulos } from "../../utils/modulos";
-
-const ENLACES = [
-  { to: "/#como-funciona", label: "Cómo funciona" },
-  { to: "/aviso-privacidad", label: "Aviso de privacidad" },
-];
+import { useInicio } from "../../utils/inicio";
+import { INICIO_ORIGINAL } from "../../config/inicio";
 
 // Subrayado animado al pasar el mouse (clase .subrayado en index.css), alineado
 // con el texto: --subrayado-margen igual al relleno lateral (px-3.5)
@@ -26,7 +24,16 @@ const ENLACE = `subrayado [--subrayado-margen:0.875rem] hidden lg:inline-flex wh
 export default function EncabezadoPublico() {
   const tx = useTextos();
   // Consulta pública de folio: el superusuario puede apagarla (Módulos)
-  const conConsulta = useModulos().consulta_folio !== false;
+  const { barra, como_funciona } = useInicio();
+  const conConsulta = useModulos().consulta_folio !== false && barra.consultar_folio;
+  const ENLACES = [
+    barra.como_funciona && como_funciona.mostrar && { to: "/#como-funciona", label: "Cómo funciona" },
+    barra.aviso && { to: "/aviso-privacidad", label: "Aviso de privacidad" },
+  ].filter(Boolean);
+  const textoIngresar = barra.texto_ingresar || INICIO_ORIGINAL.barra.texto_ingresar;
+  const ingresarOriginal = textoIngresar === INICIO_ORIGINAL.barra.texto_ingresar;
+  // El menú de celular lleva los enlaces y, si se muestra, el nombre del sistema
+  const conMenu = ENLACES.length > 0;
   const navigate = useNavigate();
   const { pathname, hash } = useLocation();
   const [abierto, setAbierto] = useState(false);
@@ -54,6 +61,8 @@ export default function EncabezadoPublico() {
     };
   }, [abierto]);
 
+  if (!barra.mostrar) return null;
+
   return (
     <header className="fixed inset-x-0 top-2.5 sm:top-3.5 z-40">
       <div ref={caja} className="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8">
@@ -62,6 +71,9 @@ export default function EncabezadoPublico() {
                      py-1.5 sm:py-2 pl-3.5 pr-1.5 sm:pl-5 sm:pr-2 backdrop-blur-md backdrop-saturate-150
                      shadow-[0_8px_30px_-10px_rgba(74,15,31,0.35)]"
         >
+          {!barra.nombre ? (
+            <span className="mr-auto" />
+          ) : (
           <Link to="/" className="flex items-center gap-3.5 min-w-0 mr-auto">
             <Logo
               clave="ayuntamiento"
@@ -78,6 +90,7 @@ export default function EncabezadoPublico() {
               </span>
             </span>
           </Link>
+          )}
 
           <nav className="flex items-center gap-1" aria-label="Principal">
             {ENLACES.map((e) => (
@@ -113,6 +126,7 @@ export default function EncabezadoPublico() {
           </button>
           )}
 
+          {barra.ingresar && (
           <button
             onClick={() => navigate("/login")}
             className="group inline-flex items-center gap-2 shrink-0 rounded-full px-4 sm:px-5 py-2.5 sm:py-3
@@ -124,11 +138,19 @@ export default function EncabezadoPublico() {
           >
             <LogIn size={17} className="transition-transform duration-200 group-hover:translate-x-0.5" />
             {/* En celular el texto corto deja espacio al botón del menú */}
-            <span className="sm:hidden">Ingresar</span>
-            <span className="hidden sm:inline">Ingresar al sistema</span>
+            {ingresarOriginal ? (
+              <>
+                <span className="sm:hidden">Ingresar</span>
+                <span className="hidden sm:inline">{textoIngresar}</span>
+              </>
+            ) : (
+              <span className="truncate max-w-[9rem] sm:max-w-none">{textoIngresar}</span>
+            )}
           </button>
+          )}
 
           {/* Menú para pantallas angostas */}
+          {conMenu && (
           <button
             onClick={() => setAbierto((a) => !a)}
             aria-expanded={abierto}
@@ -140,9 +162,10 @@ export default function EncabezadoPublico() {
           >
             {abierto ? <X size={20} /> : <Menu size={20} />}
           </button>
+          )}
         </div>
 
-        {abierto && (
+        {abierto && conMenu && (
           <nav
             id="menu-publico"
             aria-label="Menú"
@@ -150,10 +173,12 @@ export default function EncabezadoPublico() {
                        shadow-[0_16px_40px_-14px_rgba(74,15,31,0.4)] animate-pop origin-top"
           >
             {/* En celular el nombre del sistema no cabe en la barra: va aquí */}
+            {barra.nombre && (
             <p className="sm:hidden px-4 pt-2.5 pb-3 border-b border-slate-100 mb-1">
               <span className="block text-sm font-bold text-slate-900">{tx.nombre_sistema}</span>
               <span className="block text-xs font-medium text-institucional">{tx.ayuntamiento}</span>
             </p>
+            )}
             {ENLACES.map((e) => (
               <Link
                 key={e.to}
