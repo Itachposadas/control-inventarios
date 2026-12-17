@@ -9,7 +9,7 @@ import { conTextos, useTextos } from "../../utils/textos";
 import {
   ClipboardPlus, Stethoscope, CheckCircle2, History, Car, Camera, ClipboardCheck, ClipboardList,
   DollarSign, Undo2, UserCog, Users, ChevronDown, LifeBuoy, Truck, Hammer, ShoppingCart, Package, UserCheck,
-  Image, Settings, Type, ToggleRight, ListChecks, BookOpen,
+  Image, Settings, Type, ToggleRight, ListChecks, BookOpen, FileText,
 } from "lucide-react";
 
 const GUIA_MECANICO = [
@@ -309,6 +309,17 @@ const GUIA_SISTEMA = [
       "Pulsa “Guardar cambios”. Los campos que el sistema necesita, como el No. de inventario o la falla, siempre son obligatorios.",
     ],
     nota: "Ocultar un campo no borra los datos que ya se habían guardado en él.",
+  },
+  {
+    icon: <FileText size={20} />,
+    titulo: "Aviso de privacidad",
+    pasos: [
+      "En Aviso de privacidad editas el texto de la página pública del aviso, sección por sección.",
+      "En Presentación eliges el tipo de letra, el tamaño del texto y de los títulos, y si va justificado. A la derecha ves cómo queda.",
+      "Deja un renglón en blanco entre párrafos y empieza un renglón con “- ” para hacer una lista. Lo que va entre [corchetes] se resalta como pendiente.",
+      "Cuando la Unidad de Transparencia apruebe el texto, quita la casilla de “Borrador” y guarda.",
+    ],
+    nota: "Los nombres del Ayuntamiento, de la coordinación y del sistema se pueden poner con las palabras entre llaves que indica la pantalla: así cambian solos si se editan en Textos institucionales.",
   },
   {
     icon: <BookOpen size={20} />,

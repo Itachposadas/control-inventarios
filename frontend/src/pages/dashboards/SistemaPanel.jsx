@@ -5,7 +5,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
-  BookOpen, ChevronRight, Image, ListChecks, Settings, ToggleRight, Type, UserCheck, Users,
+  BookOpen, ChevronRight, FileText, Image, ListChecks, Settings, ToggleRight, Type, UserCheck, Users,
 } from "lucide-react";
 import DashboardLayout from "../../layouts/DashboardLayout";
 import { SISTEMA_MENU, SISTEMA_SECONDARY_MENU } from "../../config/menus";
@@ -54,6 +54,12 @@ const APARTADOS = [
     icono: <BookOpen size={20} />,
     titulo: "Catálogos",
     texto: "Accesorios del formato de ingreso, talleres foráneos, tipos de servicio y prioridades.",
+  },
+  {
+    to: "/sistema/aviso",
+    icono: <FileText size={20} />,
+    titulo: "Aviso de privacidad",
+    texto: "Texto del aviso público, tipo de letra, tamaños y alineación.",
   },
   {
     to: "/sistema/configuracion",

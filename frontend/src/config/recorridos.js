@@ -34,6 +34,7 @@ const MENU = {
   "/sistema/logos": "Logotipos que aparecen en las pantallas y en los PDF.",
   "/sistema/modulos": "Encender o apagar partes del sistema: almacén, herramientas, taller foráneo, fotos y consulta de folio.",
   "/sistema/campos": "Qué datos se piden en cada formulario y cuáles son obligatorios.",
+  "/sistema/aviso": "Texto del aviso de privacidad público y cómo se ve: tipo de letra, tamaños y alineación.",
   "/sistema/catalogos":
     "Listas de los formularios: accesorios del formato de ingreso, talleres foráneos, tipos de servicio y prioridades.",
   "/sistema/textos":
@@ -568,6 +569,29 @@ const CATALOGOS = [
   },
 ];
 
+const AVISO_PRIVACIDAD = [
+  {
+    el: t("estilo"),
+    titulo: "Presentación",
+    texto: "Elige el tipo de letra, el tamaño del texto y de los títulos, y si el texto va justificado.",
+  },
+  {
+    el: t("secciones"),
+    titulo: "Secciones",
+    texto: "Edita el título y el texto de cada sección; ordénalas con las flechas, agrega o quita. Un renglón que empieza con “- ” se vuelve lista.",
+  },
+  {
+    el: t("vista-previa"),
+    titulo: "Vista previa",
+    texto: "Así se verá el aviso en la página pública, mientras escribes.",
+  },
+  {
+    el: t("guardar"),
+    titulo: "Guardar",
+    texto: "Los cambios se publican al guardar. “Usar el original” regresa el texto y la presentación de fábrica.",
+  },
+];
+
 const CONFIGURACION = [
   {
     el: t("modo"),
@@ -638,6 +662,7 @@ const RECORRIDOS = [
   ["/sistema/modulos", MODULOS_SISTEMA],
   ["/sistema/campos", CAMPOS_FORMULARIO],
   ["/sistema/catalogos", CATALOGOS],
+  ["/sistema/aviso", AVISO_PRIVACIDAD],
   ["/sistema/configuracion", CONFIGURACION],
   [/^\/mecanico\/registro-directo(\/\d+)?$/, REGISTRO_DIRECTO],
   [/^\/admin\/solicitudes\/\d+$/, SERVICIO],
