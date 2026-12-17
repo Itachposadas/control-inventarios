@@ -124,6 +124,23 @@ useEffect(() => {
       title="Usuarios"
       subtitle="Gestión de cuentas del sistema"
     >
+      {/* Acciones en su propia fila: junto a los filtros no cabían */}
+      <div className="mb-4 flex flex-col-reverse sm:flex-row sm:justify-end gap-2">
+        {role === ROLES.SUPERUSUARIO && (
+          <Boton
+            data-tour="restablecer"
+            variante="secundario"
+            onClick={() => { setAvisoOk(""); setRestablecer(true); }}
+            icono={<KeySquare size={16} />}
+          >
+            Restablecer contraseñas
+          </Boton>
+        )}
+        <Boton data-tour="nuevo" onClick={handleNuevo} icono={<Plus size={16} />}>
+          Nuevo usuario
+        </Boton>
+      </div>
+
       <div className="tarjeta p-4 mb-5">
         <div data-tour="filtros" className="grid grid-cols-1 md:grid-cols-12 gap-3">
           <div className="md:col-span-5">
@@ -159,12 +176,12 @@ useEffect(() => {
             </select>
           </div>
 
-          <div className="md:col-span-4 flex gap-2">
+          <div className="md:col-span-4">
             <select
               aria-label="Filtrar por estado de la cuenta"
               value={filters.activo}
               onChange={(e) => setFilters({ ...filters, activo: e.target.value })}
-              className="flex-1 min-w-0 px-3 py-2 rounded-lg border border-slate-200 bg-slate-50
+              className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-slate-50
                          text-sm text-slate-700 cursor-pointer
                          focus:outline-none focus:bg-white focus:border-institucional"
             >
@@ -172,22 +189,6 @@ useEffect(() => {
               <option value="true">Activos</option>
               <option value="false">Inactivos</option>
             </select>
-
-            {role === ROLES.SUPERUSUARIO && (
-              <Boton
-                data-tour="restablecer"
-                variante="secundario"
-                onClick={() => { setAvisoOk(""); setRestablecer(true); }}
-                icono={<KeySquare size={16} />}
-                className="shrink-0"
-                title="Restablecer contraseñas"
-              >
-                <span className="hidden sm:inline">Restablecer contraseñas</span>
-              </Boton>
-            )}
-            <Boton data-tour="nuevo" onClick={handleNuevo} icono={<Plus size={16} />} className="shrink-0">
-              Nuevo<span className="hidden sm:inline"> usuario</span>
-            </Boton>
           </div>
         </div>
 

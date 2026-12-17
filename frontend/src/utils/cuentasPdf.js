@@ -31,7 +31,6 @@ export async function descargarCuentasPdf(cuentas, { misma = false } = {}) {
   texto("DOCUMENTO CONFIDENCIAL", ancho / 2, 55.5, { negrita: true, tam: 9, alinear: "center" });
 
   const indicaciones = [
-    `Dirección del sistema: ${window.location.origin}`,
     "Cada contraseña es temporal: al iniciar sesión por primera vez, el sistema pide cambiarla por una propia.",
     "Entregue a cada área solo su renglón. Las contraseñas anteriores ya no funcionan.",
   ];
