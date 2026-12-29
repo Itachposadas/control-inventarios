@@ -35,10 +35,11 @@ export const solicitudesApi = {
   directoEditar: (id, payload) => request(`/solicitudes/${id}/directo`, { method: "PUT", body: payload }),
 
   // ─── Evidencia fotográfica (tipo: "llegada" | "reparacion" | "final") ───
-  subirFoto: (id, tipo, archivo) => {
+  // onProgreso(porcentaje): avance de la subida, de 0 a 100 (opcional)
+  subirFoto: (id, tipo, archivo, onProgreso = null) => {
     const form = new FormData();
     form.append("foto", archivo, archivo.name || `${tipo}.jpg`);
-    return request(`/solicitudes/${id}/fotos/${tipo}`, { method: "POST", body: form });
+    return request(`/solicitudes/${id}/fotos/${tipo}`, { method: "POST", body: form, onProgreso });
   },
 
   verFoto: (id, tipo) => request(`/solicitudes/${id}/fotos/${tipo}`, { blob: true }),

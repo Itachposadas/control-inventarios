@@ -42,8 +42,11 @@ function apiError(status, data) {
  * - Nunca truena si la respuesta no es JSON (ej. error 500 en HTML).
  * - `body` puede ser un objeto (se envía como JSON) o un FormData (archivos).
  * - `blob: true` devuelve el contenido binario (ej. una foto) en lugar de JSON.
+ * - `onProgreso(porcentaje)`: solo con FormData; avisa cuánto se ha enviado
+ *   (0–100). fetch no informa el avance de la subida, así que en ese caso se
+ *   usa XMLHttpRequest.
  */
-export async function request(path, { method = "GET", body, auth = true, blob = false } = {}) {
+export async function request(path, { method = "GET", body, auth = true, blob = false, onProgreso = null } = {}) {
   const esFormData = body instanceof FormData;
   // Con FormData el navegador pone el Content-Type (multipart) por sí mismo
   const headers = esFormData ? {} : { "Content-Type": "application/json" };
@@ -52,20 +55,26 @@ export async function request(path, { method = "GET", body, auth = true, blob = 
     if (token) headers.Authorization = `Bearer ${token}`;
   }
 
-  let r;
-  try {
-    r = await fetch(`${API_URL}${path}`, {
-      method,
-      headers,
-      body: body === undefined ? undefined : esFormData ? body : JSON.stringify(body),
-    });
-  } catch {
-    throw apiError(0, { msg: "No se pudo conectar con el servidor" });
+  let status, ok, text;
+  if (onProgreso && esFormData) {
+    ({ status, ok, text } = await enviarConProgreso(`${API_URL}${path}`, method, headers, body, onProgreso));
+  } else {
+    let r;
+    try {
+      r = await fetch(`${API_URL}${path}`, {
+        method,
+        headers,
+        body: body === undefined ? undefined : esFormData ? body : JSON.stringify(body),
+      });
+    } catch {
+      throw apiError(0, { msg: "No se pudo conectar con el servidor" });
+    }
+    if (blob && r.ok) return r.blob();
+    status = r.status;
+    ok = r.ok;
+    text = await r.text();
   }
 
-  if (blob && r.ok) return r.blob();
-
-  const text = await r.text();
   let data;
   try {
     data = text ? JSON.parse(text) : null;
@@ -73,8 +82,8 @@ export async function request(path, { method = "GET", body, auth = true, blob = 
     data = null;
   }
 
-  if (!r.ok) {
-    if (r.status === 401 && auth) {
+  if (!ok) {
+    if (status === 401 && auth) {
       // Operación interna: el login muestra por qué se cerró la sesión del área
       if (data?.codigo === "modo_interno") {
         try {
@@ -85,13 +94,32 @@ export async function request(path, { method = "GET", body, auth = true, blob = 
       }
       window.dispatchEvent(new Event(AUTH_EXPIRED_EVENT));
     }
-    if (r.status === 403 && data?.codigo === "cambiar_password") {
+    if (status === 403 && data?.codigo === "cambiar_password") {
       window.dispatchEvent(new Event(CAMBIAR_PASSWORD_EVENT));
     }
-    throw apiError(r.status, data || { msg: `Error del servidor (${r.status})` });
+    throw apiError(status, data || { msg: `Error del servidor (${status})` });
   }
 
   return data;
+}
+
+/** Envía un FormData con XMLHttpRequest para poder informar el avance de la subida. */
+function enviarConProgreso(url, method, headers, body, onProgreso) {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open(method, url);
+    Object.entries(headers).forEach(([nombre, valor]) => xhr.setRequestHeader(nombre, valor));
+    xhr.upload.onprogress = (e) => {
+      if (e.lengthComputable) onProgreso(Math.min(100, Math.round((e.loaded / e.total) * 100)));
+    };
+    // Terminó de enviarse; falta que el servidor la guarde y responda
+    xhr.upload.onload = () => onProgreso(100);
+    xhr.onload = () =>
+      resolve({ status: xhr.status, ok: xhr.status >= 200 && xhr.status < 300, text: xhr.responseText });
+    xhr.onerror = xhr.onabort = xhr.ontimeout = () =>
+      reject(apiError(0, { msg: "No se pudo conectar con el servidor" }));
+    xhr.send(body);
+  });
 }
 
 /** Arma "?a=1&b=2" ignorando valores vacíos. */

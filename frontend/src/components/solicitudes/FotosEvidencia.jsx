@@ -6,7 +6,7 @@ import { comprimirImagen } from "../../utils/comprimirImagen";
 import { formatFecha } from "../../config/solicitudes";
 import { Camera, ImagePlus, Loader2, RefreshCw, Trash2, X, CheckCircle2, CircleDashed } from "lucide-react";
 
-import { Boton } from "../ui";
+import { BotonProgreso } from "../ui";
 import ConfirmModal from "../ConfirmModal";
 export const FOTOS = [
   { tipo: "llegada",    titulo: "Llegada",    ayuda: "Cómo llegó el vehículo",         requisito: "Obligatoria para la entrega" },
@@ -86,7 +86,10 @@ export default function FotosEvidencia({ solicitud, puedeSubir, onActualizada = 
 function RanuraFoto({ def, solicitudId, foto, puedeSubir, onActualizada, onAmpliar }) {
   const camaraRef = useRef(null);
   const galeriaRef = useRef(null);
-  const [subiendo, setSubiendo] = useState(false);
+  // Avance de la subida: null | "preparando" | 0–100 (ver BotonProgreso)
+  const [progreso, setProgreso] = useState(null);
+  const [quitando, setQuitando] = useState(false);
+  const subiendo = progreso !== null || quitando;
   const [error, setError] = useState("");
   const [confirmarQuitar, setConfirmarQuitar] = useState(false);
   const url = useFotoUrl(solicitudId, def.tipo, foto ? `${foto.id}-${foto.fecha}` : null);
@@ -96,15 +99,16 @@ function RanuraFoto({ def, solicitudId, foto, puedeSubir, onActualizada, onAmpli
     e.target.value = ""; // permite volver a elegir el mismo archivo
     if (!archivo) return;
     setError("");
-    setSubiendo(true);
+    setProgreso("preparando");
     try {
       const comprimida = await comprimirImagen(archivo);
-      const actualizada = await solicitudesApi.subirFoto(solicitudId, def.tipo, comprimida);
+      setProgreso(0);
+      const actualizada = await solicitudesApi.subirFoto(solicitudId, def.tipo, comprimida, setProgreso);
       onActualizada(actualizada);
     } catch (err) {
       setError(err.message || "No se pudo subir la foto");
     } finally {
-      setSubiendo(false);
+      setProgreso(null);
     }
   };
 
@@ -112,13 +116,13 @@ function RanuraFoto({ def, solicitudId, foto, puedeSubir, onActualizada, onAmpli
   const handleQuitar = async () => {
     setConfirmarQuitar(false);
     setError("");
-    setSubiendo(true);
+    setQuitando(true);
     try {
       onActualizada(await solicitudesApi.quitarFoto(solicitudId, def.tipo));
     } catch (err) {
       setError(err.message || "No se pudo quitar la foto");
     } finally {
-      setSubiendo(false);
+      setQuitando(false);
     }
   };
 
@@ -182,14 +186,15 @@ function RanuraFoto({ def, solicitudId, foto, puedeSubir, onActualizada, onAmpli
           <input ref={camaraRef} type="file" accept="image/*" capture="environment" hidden onChange={handleArchivo} />
           <input ref={galeriaRef} type="file" accept="image/*" hidden onChange={handleArchivo} />
 
-          <Boton
-            tamano="sm"
+          {/* Muestra el avance aunque la foto se haya elegido desde Galería */}
+          <BotonProgreso
+            progreso={progreso}
             onClick={() => camaraRef.current?.click()}
             disabled={subiendo}
             icono={foto ? <RefreshCw size={13} /> : <Camera size={13} />}
           >
             {foto ? "Cambiar" : "Tomar foto"}
-          </Boton>
+          </BotonProgreso>
           <button
             type="button"
             onClick={() => galeriaRef.current?.click()}
