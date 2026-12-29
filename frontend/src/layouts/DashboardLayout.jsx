@@ -1,5 +1,5 @@
 // src/layouts/DashboardLayout.jsx
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { X, ShieldAlert } from "lucide-react";
 import { useNavigate, useLocation } from "react-router-dom";
 import Topbar from "../components/Topbar";
@@ -97,6 +97,38 @@ export default function DashboardLayout({
     return current.startsWith(item.to + "/");
   };
 
+  // Pestaña deslizante: un fondo que se mueve detrás de la opción activa del
+  // menú principal. Se mide la opción activa y la pestaña se desliza a su lugar.
+  const listaRef = useRef(null);
+  const [pestana, setPestana] = useState(null); // { top, height } o null si no hay opción activa
+  // La primera vez aparece en su lugar (sin deslizarse desde arriba)
+  const [pestanaLista, setPestanaLista] = useState(false);
+  const opcionesMenu = menu.map((item) => item.to || item.label).join("|");
+
+  useLayoutEffect(() => {
+    const lista = listaRef.current;
+    if (!lista) return undefined;
+    const medir = () => {
+      const activo = lista.querySelector('[data-activo="true"]');
+      setPestana((antes) => {
+        if (!activo) return antes && { ...antes, oculta: true };
+        const nueva = { top: activo.offsetTop, height: activo.offsetHeight, oculta: false };
+        return antes && !antes.oculta && antes.top === nueva.top && antes.height === nueva.height ? antes : nueva;
+      });
+    };
+    medir();
+    // Si cambia el tamaño (texto más grande, insignias), se vuelve a medir
+    const observador = typeof ResizeObserver !== "undefined" ? new ResizeObserver(medir) : null;
+    observador?.observe(lista);
+    return () => observador?.disconnect();
+  }, [location.pathname, opcionesMenu]);
+
+  useEffect(() => {
+    if (!pestana || pestanaLista) return undefined;
+    const id = requestAnimationFrame(() => setPestanaLista(true));
+    return () => cancelAnimationFrame(id);
+  }, [pestana, pestanaLista]);
+
   return (
     <div className="min-h-screen bg-fondo flex">
       {/* ══════════ SIDEBAR ══════════ */}
@@ -128,13 +160,26 @@ export default function DashboardLayout({
             Navegación
           </p>
 
-          <ul className="space-y-1 px-2">
+          <ul ref={listaRef} className="relative flex flex-col gap-1 px-2">
+            {/* Pestaña deslizante (detrás de la opción activa) */}
+            {pestana && (
+              <li
+                aria-hidden
+                className={`pointer-events-none absolute left-2 right-2 top-0 rounded-lg bg-institucional shadow-sm
+                  ${pestanaLista
+                    ? "transition-[transform,height,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+                    : ""}
+                  ${pestana.oculta ? "opacity-0" : "opacity-100"}`}
+                style={{ transform: `translateY(${pestana.top}px)`, height: pestana.height }}
+              />
+            )}
             {menu.map((item) => {
               const active = isActive(item);
               return (
                 <li key={item.label}>
                   <button
                     data-tour={`menu:${item.to}`}
+                    data-activo={active}
                     onMouseEnter={() => item.to && precargar(item.to)}
                     onFocus={() => item.to && precargar(item.to)}
                     onClick={() => {
@@ -147,7 +192,7 @@ export default function DashboardLayout({
                       text-sm font-medium transition text-left relative
                       ${
                         active
-                          ? "bg-institucional text-white shadow-sm"
+                          ? `text-white ${pestana && !pestana.oculta ? "" : "bg-institucional shadow-sm"}`
                           : "text-slate-700 hover:bg-institucional/5 hover:text-institucional"
                       }
                     `}
